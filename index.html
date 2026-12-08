@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumai · Orbital return and payload custody</title>
+<meta name="claude:search" content="Company website for Lumai, a London spacecraft company building a reusable lifting-body return vehicle and MissionOS custody software. Visitors rotate a 3D model of the vehicle, compare lifting and ballistic re-entry on a live chart, and see the programme and team. Dark, minimal, product-launch style landing page.">
+<meta name="description" content="Lumai builds a reusable lifting-body spacecraft and MissionOS, the software that brings living biology home from orbit intact, with proof.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Lumai · Return from orbit. Gently.">
+<meta property="og:description" content="A reusable lifting-body spacecraft and the custody software that brings living biology home from orbit.">
+<meta property="og:url" content="https://lumai.tech/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.20/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/400.css">
+<style>
+:root{--bg:#000;--bg2:#0b0b0c;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.12);--ac:#5cf2b4;--paper:#f5f5f7;--ink:#1d1d1f;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:60px}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.k{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:1.03;text-wrap:balance}
+h2{font-size:clamp(38px,6vw,72px)}
+h3{font-size:20px;letter-spacing:-.015em;line-height:1.25}
+.sub{font-size:clamp(18px,2vw,22px);color:var(--mu);line-height:1.45;max-width:640px;letter-spacing:-.01em;margin-top:18px}
+.ic{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:980px;padding:12px 22px;font-size:15px;font-weight:500;transition:transform .2s,background .2s;white-space:nowrap;min-height:44px}
+.pill.solid{background:#f5f5f7;color:#000}.pill.solid:hover{background:#fff;transform:translateY(-1px)}
+.pill.ghost{border:1px solid rgba(255,255,255,.3)}.pill.ghost:hover{border-color:#fff}
+.pill.sm{padding:7px 15px;font-size:13px;min-height:34px}
+section{padding:clamp(90px,12vw,150px) 0}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.3V5a2 2 0 1 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-chain" viewBox="0 0 24 24"><path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></symbol>
+  <symbol id="i-vial" viewBox="0 0 24 24"><path d="M8.5 3h7M10 3v13.5a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3 2.2 4 6 4 10l-1.8 3.5H9.8L8 12.5c0-4 1-7.8 4-10z"/><circle cx="12" cy="9" r="1.6"/><path d="M10 16l-1.5 4.5M14 16l1.5 4.5"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.8 12c0-2.6 4.1-4.7 9.2-4.7s9.2 2.1 9.2 4.7-4.1 4.7-9.2 4.7S2.8 14.6 2.8 12z"/><circle cx="19.5" cy="9.4" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.6 5 5 5 10a5 5 0 0 1-10 0c0-2.8 1.6-4 2.2-5.8.9 1 1.6 1.8 2.8 1.8.2-2 -.8-3.8 0-6z"/></symbol>
+  <symbol id="i-land" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4 16c5-1 9-3.5 13-9"/><path d="M13.5 7H17v3.5"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><path d="M6 21h12M9 21v-2.5a6.5 6.5 0 0 0 9.5-5.8"/><path d="M9.6 3.2l4.2 2.1-3.4 6.8-4.2-2.1z"/><path d="M8 13.5l3 1.5"/></symbol>
+  <symbol id="i-cells" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.3"/><circle cx="16.2" cy="9.5" r="2.6"/><circle cx="12" cy="16.3" r="3"/></symbol>
+  <symbol id="i-blob" viewBox="0 0 24 24"><path d="M12 3.5c4.5 0 7.5 3.2 7.5 7.4 0 4.6-3.4 9.6-7.6 9.6S4.5 16.4 4.5 12C4.5 7.4 7.6 3.5 12 3.5z"/><circle cx="10" cy="10" r="1.3"/><circle cx="14.4" cy="12.6" r="1.6"/><circle cx="10.6" cy="15.4" r="1"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 15c3 0 3.2-6 6.3-6s3.2 6 6.3 6 3.2-6 6.4-6"/><path d="M2.5 19.5h19"/></symbol>
+</svg>
+
+<style>
+nav{position:fixed;inset:0 0 auto 0;z-index:50;height:52px;background:rgba(0,0,0,.7);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ln)}
+nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-weight:600;letter-spacing:.32em;font-size:15px}
+.links{display:flex;gap:28px;font-size:13px;color:#d2d2d7}.links a:hover{color:#fff}
+@media(max-width:820px){.links{display:none}}
+.hero{min-height:100svh;padding:92px 0 0;text-align:center;display:flex;flex-direction:column}
+.hero h1{font-size:clamp(44px,7.6vw,100px);margin:14px 0 0}
+.hero .sub{margin:20px auto 0}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.stage{position:relative;flex:1;min-height:300px;max-height:620px;margin-top:10px}
+.stage .gl{position:absolute;inset:0}
+.hud{position:absolute;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);pointer-events:none;line-height:1.7}
+.hud b{color:var(--fg);font-weight:400}
+.hud.tl{top:10px;left:24px;text-align:left}.hud.bl{bottom:8px;left:24px;text-align:left}.hud.br{bottom:8px;right:24px;text-align:right}
+.seg{position:absolute;top:8px;right:24px;display:flex;background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:980px;padding:3px;font-size:12px}
+.seg button{border:0;background:none;color:var(--mu);padding:6px 12px;border-radius:980px;cursor:pointer;font:inherit;min-height:30px}
+.seg button.on{background:#f5f5f7;color:#000}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin-top:8px}
+.specs div{padding:22px 10px;text-align:center}
+.specs div+div{border-left:1px solid var(--ln)}
+.specs b{display:block;font-size:clamp(22px,3vw,34px);font-weight:600;letter-spacing:-.03em}
+.specs span{font-size:13px;color:var(--mu)}
+@media(max-width:600px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.specs div:nth-child(3){border-left:0}.specs div:nth-child(n+3){border-top:1px solid var(--ln)}.hud.tl{display:none}}
+</style>
+<nav><div class="wrap">
+  <a href="#top" class="logo">LUMAI</a>
+  <div class="links"><a href="#proof">Vehicle</a><a href="#missionos">MissionOS</a><a href="#custody">Custody</a><a href="#programme">Programme</a><a href="#team">Team</a></div>
+  <a class="pill solid sm" href="missionos/index.html">Fly the demo</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="k">Orbital return &amp; payload custody</div>
+    <h1>Return from orbit.<br>Gently.</h1>
+    <p class="sub">A reusable lifting-body spacecraft, and the software that brings living biology home intact, with proof.</p>
+    <div class="ctas"><a class="pill solid" href="missionos/index.html">Fly the demo &rarr;</a><a class="pill ghost" href="#proof">Why lift matters</a></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="gl" id="gl" aria-label="3D model of the Lumai Return lifting-body spacecraft"></div>
+    <div class="hud tl">Lumai Return<br><b>OML baseline</b></div>
+    <div class="seg" role="group" aria-label="View"><button class="on" data-m="render">Render</button><button data-m="sections">Sections</button></div>
+    <div class="hud bl">Drag to rotate</div>
+    <div class="hud br">Fins &amp; flaps indicative</div>
+  </div>
+  <div class="wrap">
+    <div class="specs">
+      <div><b>1.20 m</b><span>length</span></div>
+      <div><b>0.65 m</b><span>span</span></div>
+      <div><b id="vol">135 L</b><span>moulded volume</span></div>
+      <div><b>&lt; 4 g</b><span>entry load, target</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.proof h2 em{font-style:normal;color:var(--mu)}
+.panel{margin-top:48px;border:1px solid var(--ln);border-radius:24px;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0))}
+.lg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.lg i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:7px;border-radius:2px}
+.fig{position:relative;height:clamp(220px,32vw,320px);margin-top:12px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.nums div{background:rgba(255,255,255,.04);border-radius:16px;padding:16px}
+.nums b{display:block;font-size:clamp(20px,2.6vw,28px);letter-spacing:-.02em;font-weight:600;white-space:nowrap}
+.nums b small{font-size:.6em;color:var(--mu);font-weight:500;margin-left:4px}
+.nums span{font-size:13px;color:var(--mu)}
+.foot{font-size:12.5px;color:var(--mu);margin-top:16px;max-width:820px}
+@media(max-width:560px){.nums{grid-template-columns:1fr}}
+</style>
+<section class="proof" id="proof">
+  <div class="wrap">
+    <div class="reveal">
+      <h2><span id="pg0">8.8 g</span>. <em>Or</em> <span id="pg1">1.4 g</span>.</h2>
+      <p class="sub">Same vehicle, same entry. With lift off, it falls like a capsule. With lift on, it flies home.</p>
+    </div>
+    <div class="panel reveal">
+      <div class="lg"><span><i style="background:#5cf2b4"></i>Lumai, lift on</span><span><i style="background:#ff6b5b"></i>Capsule, lift off</span><span><i style="background:#ffd60a"></i>Typical payload limit</span></div>
+      <div class="fig"><canvas id="gchart" aria-label="Deceleration versus time for lifting and ballistic entry"></canvas></div>
+      <div class="nums">
+        <div><b id="n-g">-</b><span>peak load</span></div>
+        <div><b id="n-t">-</b><span>entry time</span></div>
+        <div><b id="n-q">-</b><span>peak heat flux</span></div>
+      </div>
+      <p class="foot">Computed live in your browser from our analysis baseline: 120 kg, entry at 80 km and 7.5 km/s, planar point-mass model, Sutton-Graves heating. Gliding lowers peak heating but soaks up more total heat, so the heat shield is sized for the whole flight. An engineering estimate, not a flight prediction.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#missionos{background:var(--bg2)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
+.tile{border:1px solid var(--ln);border-radius:22px;padding:28px 24px;background:rgba(255,255,255,.02)}
+.tile .ic{color:var(--ac)}
+.tile h3{margin:18px 0 8px}
+.tile p{color:var(--mu);font-size:15.5px}
+@media(max-width:820px){.tiles{grid-template-columns:1fr}}
+.cta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:36px}
+.cta-row span{font-size:13px;color:var(--mu)}
+</style>
+<section id="missionos">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>The experiment<br>flies itself.</h2>
+      <p class="sub">MissionOS runs the payload, the vehicle and the paperwork. No crew, no ground team on call.</p>
+    </div>
+    <div class="tiles reveal">
+      <div class="tile"><svg class="ic"><use href="#i-temp"/></svg><h3>Run</h3><p>Holds 37 °C and 5 % CO₂ and runs the customer's protocol on orbit.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-shield"/></svg><h3>Protect</h3><p>Catches a fault and fixes it on board, long before the next ground pass.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-chain"/></svg><h3>Prove</h3><p>Writes every reading into a signed, tamper-evident record that ships with the samples.</p></div>
+    </div>
+    <div class="cta-row reveal"><a class="pill solid" href="missionos/index.html">Fly the demo mission &rarr;</a><span>60 seconds, in your browser, no login.</span></div>
+  </div>
+</section>
+
+<style>
+.paper{background:var(--paper);color:var(--ink)}
+.paper .sub{color:#6e6e73}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:56px;position:relative}
+.journey::before{content:"";position:absolute;left:8%;right:8%;top:31px;height:1px;background:#c7c7cc}
+.step{text-align:center;position:relative}
+.step .dot{width:62px;height:62px;border-radius:50%;background:#fff;border:1px solid #d2d2d7;display:grid;place-items:center;margin:0 auto;color:#1d1d1f}
+.step span{display:block;margin-top:12px;font-size:14px;font-weight:500}
+@media(max-width:600px){.journey{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}.journey::before{display:none}}
+.alcoa{display:flex;flex-wrap:wrap;gap:8px;margin-top:44px}
+.alcoa span{border-radius:980px;padding:8px 14px;background:#fff;border:1px solid #e0e0e5;font-size:14px}
+.alcoa span b{color:#0a7d55;font-weight:600;margin-right:2px}
+.paper .foot{color:#6e6e73}
+</style>
+<section id="custody" class="paper">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Built like a medical device.<br>Flown like a spacecraft.</h2>
+      <p class="sub">Biology from orbit is only worth something if you can prove what happened to it. MissionOS keeps one unbroken, signed record from the bench to the lab.</p>
+    </div>
+    <div class="journey reveal">
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-vial"/></svg></div><span>Load</span></div>
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-rocket"/></svg></div><span>Launch</span></div>
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-orbit"/></svg></div><span>Orbit</span></div>
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-flame"/></svg></div><span>Entry</span></div>
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-land"/></svg></div><span>Landing</span></div>
+      <div class="step"><div class="dot"><svg class="ic"><use href="#i-scope"/></svg></div><span>Lab</span></div>
+    </div>
+    <div class="alcoa reveal" aria-label="ALCOA+ data integrity principles">
+      <span><b>A</b>ttributable</span><span><b>L</b>egible</span><span><b>C</b>ontemporaneous</span><span><b>O</b>riginal</span><span><b>A</b>ccurate</span><span>+ Complete</span><span>+ Consistent</span><span>+ Enduring</span><span>+ Available</span>
+    </div>
+    <p class="foot reveal">Designed around ALCOA+, the data-integrity principles used in regulated life-science work. MissionOS is in development and not yet validated for GxP use.</p>
+  </div>
+</section>
+
+<section id="payloads">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Biology is<br>customer one.</h2>
+      <p class="sub">Microgravity changes how cells grow. Bringing them back intact turns an experiment into a product.</p>
+    </div>
+    <div class="tiles reveal">
+      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Cell &amp; tissue manufacturing</h3><p>Liver tissue and cardiac vesicles grown in 3D, without scaffolds or stirring.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Disease models</h3><p>Organoids and tumour models, back intact for histology and sequencing.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-wave"/></svg><h3>Flight test data</h3><p>Real hypersonic entry data and returned materials from every flight.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#programme{background:var(--bg2)}
+.tline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:56px;position:relative}
+.tline::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,var(--ac) 0 33%,#3a3a3c 33%)}
+.ev{padding-right:14px;position:relative}
+.ev i{display:block;width:16px;height:16px;border-radius:50%;background:#000;border:2px solid #48484a;position:relative}
+.ev.done i{background:var(--ac);border-color:var(--ac)}
+.ev .d{font-family:var(--mono);font-size:12px;color:var(--mu);margin-top:16px;letter-spacing:.06em}
+.ev p{font-size:15.5px;margin-top:6px;line-height:1.35}
+@media(max-width:820px){.tline{grid-template-columns:1fr;row-gap:0}.tline::before{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,var(--ac) 0 33%,#3a3a3c 33%)}.ev{display:grid;grid-template-columns:16px 1fr;column-gap:18px;padding:0 0 22px}.ev .d{margin-top:0}.ev p{grid-column:2}.ev i{grid-row:1/3}}
+</style>
+<section id="programme">
+  <div class="wrap">
+    <div class="reveal"><h2>One test at a time.</h2></div>
+    <div class="tline reveal">
+      <div class="ev done"><i></i><div class="d">2026 · DONE</div><p>Parametric geometry and entry toolchain</p></div>
+      <div class="ev done"><i></i><div class="d">2026 · DONE</div><p>MissionOS ground demonstrator</p></div>
+      <div class="ev"><i></i><div class="d">Q1 2027</div><p>400 N engine hot-fire, Westcott</p></div>
+      <div class="ev"><i></i><div class="d">Q1 2027</div><p>Subscale autonomous flight</p></div>
+      <div class="ev"><i></i><div class="d">2027</div><p>Heat-shield coupons and entry CFD</p></div>
+      <div class="ev"><i></i><div class="d">2028 · TARGET</div><p>First orbital return</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:52px}
+.pp{text-align:left}
+.av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:26px;letter-spacing:-.02em;background:radial-gradient(circle at 30% 25%,#3a3a3c,#141416 70%);border:1px solid var(--ln);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.pp h3{margin-top:16px;font-size:18px}
+.pp .r{font-size:13px;color:var(--ac);margin-top:2px}
+.pp p{font-size:14px;color:var(--mu);margin-top:8px;line-height:1.45}
+@media(max-width:980px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="team">
+  <div class="wrap">
+    <div class="reveal"><h2>Doctors, engineers<br>and flight people.</h2></div>
+    <div class="team reveal">
+      <div class="pp"><div class="av">CL</div><h3>Chris Law</h3><div class="r">Founder &amp; CEO</div><p>Doctor and bioengineer. Founded Apian, which flew the world's first chemotherapy by drone.</p></div>
+      <div class="pp"><div class="av">KK</div><h3>Kiki Krishnan</h3><div class="r">Aero Lead</div><p>Former Senior Aerodynamics Lead at Orbex.</p></div>
+      <div class="pp"><div class="av">AW</div><h3>Alex Walsh</h3><div class="r">Propulsion</div><p>Bristol aerospace PhD. Former Head of Propulsion, Bristol HyPower.</p></div>
+      <div class="pp"><div class="av">SS</div><h3>Sam Suchal</h3><div class="r">Structures</div><p>Previously Mercedes-AMG High Performance Powertrains and Tokamak Energy.</p></div>
+      <div class="pp"><div class="av">RS</div><h3>Ruth Singh</h3><div class="r">Chief Science Advisor</div><p>Space biology, NASA GeneLab and Weill Cornell.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{text-align:center;border-top:1px solid var(--ln)}
+.contact h2{font-size:clamp(52px,9vw,108px)}
+.contact .sub{margin:18px auto 34px}
+.contact .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.contact .mail{margin-top:26px;font-family:var(--mono);font-size:14px;color:var(--mu)}
+footer{border-top:1px solid var(--ln);padding:28px 0 46px;font-size:12px;color:var(--mu)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+<section class="contact" id="contact">
+  <div class="wrap reveal">
+    <h2>Fly with us.</h2>
+    <p class="sub">Payload partners, engineers and investors.</p>
+    <div class="ctas">
+      <a class="pill solid" href="mailto:christopher@lumai.tech?subject=Flying%20a%20payload%20with%20Lumai">Fly a payload</a>
+      <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Joining%20Lumai">Join the team</a>
+      <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Investing%20in%20Lumai">Invest</a>
+    </div>
+    <div class="mail">christopher@lumai.tech</div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Lumai.tech Ltd · Registered in England &amp; Wales, No. 16574177 · London · Backed by Antler</span><span><a href="missionos/index.html">MissionOS demo</a></span></div></footer>
+
+<script src="assets/lumai-sim.js"></script>
+<script src="assets/geometry.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vehicle.js"></script>
+<script src="assets/vehicle3d.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  const G = window.LUMAI_GEOMETRY;
+  if (G && G.volume_m3) $("#vol").textContent = Math.round(G.volume_m3 * 1000) + " L";
+  let view = null;
+  try { view = LumaiVehicle3D.mount($("#gl"), G, { yaw: 28, pitch: 16 }); } catch (e) { console.warn(e); }
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
+    if (view) view.setMode(b.dataset.m);
+  }));
+
+  const lift = LumaiSim.simulateEntry({ ld: 0.85 }), ball = LumaiSim.simulateEntry({ ld: 0 });
+  const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  $("#pg0").textContent = f1(ball.peak_g) + " g"; $("#pg1").textContent = f1(lift.peak_g) + " g";
+  $("#n-g").innerHTML = f1(lift.peak_g) + "<small>vs " + f1(ball.peak_g) + " g</small>";
+  $("#n-t").innerHTML = Math.round(lift.duration_s / 60) + " min<small>vs " + Math.round(ball.duration_s / 60) + " min</small>";
+  $("#n-q").innerHTML = Math.round(lift.peak_heat_w_cm2) + "<small>vs " + Math.round(ball.peak_heat_w_cm2) + " W/cm²</small>";
+
+  const gc = $("#gchart"), g2 = gc.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  const draw = () => {
+    const W = gc.clientWidth, H = gc.clientHeight; gc.width = W * dpr; gc.height = H * dpr; g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
+    const pl = 34, pb = 22, pt = 8, pr = 6, tmax = Math.ceil(lift.duration_s / 60) * 60, gmax = 10;
+    const X = (t) => pl + (W - pl - pr) * t / tmax, Y = (g) => pt + (H - pt - pb) * (1 - g / gmax);
+    g2.font = "11px " + getComputedStyle(document.body).getPropertyValue("--mono"); g2.lineWidth = 1;
+    for (let g = 0; g <= gmax; g += (W < 520 ? 5 : 2)) { g2.strokeStyle = "rgba(255,255,255,.07)"; g2.beginPath(); g2.moveTo(pl, Y(g)); g2.lineTo(W - pr, Y(g)); g2.stroke(); g2.fillStyle = "#86868b"; g2.fillText(g + "g", 2, Y(g) + 4); }
+    for (let m = 0; m <= tmax / 60; m += 5) g2.fillText(m + " min", Math.min(X(m * 60), W - 44), H - 4);
+    g2.setLineDash([4, 4]); g2.strokeStyle = "rgba(255,214,10,.6)"; g2.beginPath(); g2.moveTo(pl, Y(4)); g2.lineTo(W - pr, Y(4)); g2.stroke(); g2.setLineDash([]);
+    const line = (sim, col) => { const s = sim.series; g2.strokeStyle = col; g2.lineWidth = 2.2; g2.beginPath(); s.t.forEach((t, i) => i ? g2.lineTo(X(t), Y(s.g[i])) : g2.moveTo(X(t), Y(s.g[i]))); g2.stroke(); };
+    line(ball, "#ff6b5b"); line(lift, "#5cf2b4");
+  };
+  const ro = new ResizeObserver(draw); ro.observe(gc);
+}
+</script>
+</body>
+</html>
