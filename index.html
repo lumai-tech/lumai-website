@@ -4,398 +4,296 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumai · Return from orbit, gently</title>
-<meta name="claude:search" content="Company website for Lumai, a London spacecraft company bringing living cells and medicines home from orbit in a reusable lifting-body vehicle. Visitors scroll through a 3D flight from deorbit burn through plasma entry and parafoil landing, then see entry physics, a video of the MissionOS customer view, the signed batch record and regulatory approach, and medical use cases. Black and white, cinematic product-launch style.">
-<meta name="description" content="Lumai brings cells, tissues and medicines home from orbit in a reusable lifting-body spacecraft, with a signed chain of custody from orbit to lab.">
+<meta name="claude:search" content="Company website for Lumai, a London spacecraft company bringing living medicine home from orbit in a reusable lifting-body vehicle. A scroll-driven 3D flight over a real Earth from deorbit to parafoil landing, vehicle specifications, a simple g-load comparison, the MissionOS customer view and the real demonstrator, medical use cases, a three-step plan with a fleet in orbit, and the founder. Black, minimal, Apple and SpaceX style.">
+<meta name="description" content="Lumai builds a reusable spacecraft that brings living medicine home from orbit, gently, with every second on the record.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Lumai · Return from orbit. Gently.">
-<meta property="og:description" content="A reusable lifting-body spacecraft and the custody software that bring medicine home from orbit.">
+<meta property="og:description" content="A reusable spacecraft that brings living medicine home from orbit.">
+<meta property="og:image" content="https://lumai.tech/assets/fleet.jpg">
 <meta property="og:url" content="https://lumai.tech/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/bg-orbit.jpg" as="image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.20/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/400.css">
 <style>
-/* VOICE: calm, exact, cinematic. IDEA: the page is the flight, orbit to lab. PICTURE: the real OML flying through each phase.
-   COLOUR: black, white and greys; warm plasma only where physics puts it, amber only for a limit. TYPE: SF Pro / Inter, JetBrains Mono for numbers. */
-:root{--bg:#000;--bg2:#0a0a0b;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.12);--ac:#f5f5f7;--ac2:#ffffff;--gr:#8e8e93;--paper:#f5f5f7;--ink:#1d1d1f;
---sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+/* VOICE: calm, exact, few words. IDEA: the page is the flight, then the proof. PICTURE: the real vehicle over the real Earth.
+   COLOUR: black, white, greys; warm plasma only where physics puts it. TYPE: one family, Inter (SF Pro on Apple), numbers tabular. */
+:root{--bg:#000;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.12);--paper:#f5f5f7;--ink:#1d1d1f;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-.ic{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:60px}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:56px}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-.k{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
-h1,h2,h3{font-weight:600;letter-spacing:-.04em;line-height:1.02;text-wrap:balance}
-h2{font-size:clamp(40px,6.4vw,80px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+h2{font-size:clamp(40px,6vw,76px)}
 h3{font-size:21px;letter-spacing:-.02em;line-height:1.2}
-.sub{font-size:clamp(18px,2vw,22px);color:var(--mu);line-height:1.45;max-width:620px;letter-spacing:-.01em;margin-top:20px}
+.sub{font-size:clamp(19px,2vw,23px);color:var(--mu);line-height:1.4;max-width:620px;margin-top:18px;letter-spacing:-.012em}
 .sub b{color:var(--fg);font-weight:500}
-.pill{display:inline-flex;align-items:center;gap:8px;border-radius:980px;padding:12px 22px;font-size:15px;font-weight:500;transition:transform .25s,background .25s,box-shadow .25s;white-space:nowrap;min-height:44px}
-.pill.solid{background:#f5f5f7;color:#000}.pill.solid:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 30px rgba(255,255,255,.16)}
-.pill.ghost{border:1px solid rgba(255,255,255,.3)}.pill.ghost:hover{border-color:#fff}
-.pill.sm{padding:7px 15px;font-size:13px;min-height:34px}
-section{padding:clamp(100px,13vw,170px) 0;position:relative}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.eyebrow{font-size:14px;font-weight:600;color:var(--mu);letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:980px;padding:12px 22px;font-size:16px;font-weight:500;transition:transform .25s,background .25s;white-space:nowrap;min-height:44px}
+.pill.solid{background:#f5f5f7;color:#000}.pill.solid:hover{background:#fff;transform:translateY(-1px)}
+.pill.ghost{border:1px solid rgba(255,255,255,.35)}.pill.ghost:hover{border-color:#fff}
+.pill.sm{padding:7px 15px;font-size:13px;min-height:32px}
+section{padding:clamp(110px,14vw,180px) 0;position:relative}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+nav{position:fixed;inset:0 0 auto 0;z-index:60;height:52px;background:rgba(0,0,0,.5);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid rgba(255,255,255,.07)}
+nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1240px}
+.logo{font-weight:600;letter-spacing:.14em;font-size:16px}
+.links{display:flex;gap:30px;font-size:13px;color:#d2d2d7}.links a:hover{color:#fff}
+@media(max-width:820px){.links{display:none}}
+
+/* ---------- flight ---------- */
+.story{height:720vh;padding:0}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
+.bg{position:absolute;inset:0;pointer-events:none;background-size:cover;background-position:center bottom}
+.bg.space{background-image:url(assets/bg-orbit.jpg)}
+@media(max-aspect-ratio:3/4){.bg.space{background-image:url(assets/bg-orbit-m.jpg)}}
+.bg.entry{background:radial-gradient(60% 55% at 45% 52%,rgba(255,120,50,.3),rgba(120,30,10,.16) 45%,transparent 70%),#030202}
+.bg.sky{background-image:url(assets/bg-steer.jpg)}
+.bg.land{background-image:url(assets/bg-land.jpg);background-position:center top}
+.bg.lab{background:radial-gradient(55% 50% at 50% 46%,#2a2b2f,#0b0b0c 72%)}
+#gl{position:absolute;inset:0}
+.hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:108px 24px 0;pointer-events:none}
+.hero-copy h1{font-size:clamp(48px,8vw,108px)}
+.hero-copy .sub{margin:16px auto 0;max-width:640px}
+.hero-copy .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;pointer-events:auto}
+.cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mu);display:flex;align-items:center;gap:14px;white-space:nowrap}
+.cue span{display:inline-flex;align-items:center;gap:7px}
+.cue svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chap{position:absolute;left:max(24px,calc((100vw - 1120px)/2 + 24px));bottom:clamp(44px,11vh,120px);max-width:min(520px,calc(100vw - 48px));opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s;pointer-events:none}
+.chap.on{opacity:1;transform:none}
+.chap::before{content:"";position:absolute;inset:-60px -90px -60px -70px;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);z-index:-1}
+.chap h2{font-size:clamp(46px,6.6vw,84px)}
+.chap p{font-size:clamp(18px,1.8vw,21px);color:#e8e8ed;margin-top:12px;line-height:1.4}
+.chap .tag{display:inline-block;margin-top:12px;font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:980px;padding:4px 10px}
+.hud{position:absolute;right:max(24px,calc((100vw - 1120px)/2 + 24px));top:50%;transform:translateY(-50%);display:grid;gap:20px;text-align:right;opacity:0;transition:opacity .5s;pointer-events:none}
+.hud.on{opacity:1}
+.hud span{display:block;font-size:12px;color:rgba(255,255,255,.7)}
+.hud,.chap{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.hud b{display:block;font-weight:500;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.02em;margin-top:2px}
+.hud b small{font-size:.5em;color:var(--mu);margin-left:4px;font-weight:500}
+.rail{position:absolute;left:50%;transform:translateX(-50%);top:68px;display:flex;gap:4px;opacity:0;transition:opacity .5s;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:980px;padding:4px}
+.rail.on{opacity:1}
+.rail button{white-space:nowrap;font-size:13px;color:#a1a1a6;padding:7px 14px;border-radius:980px;transition:background .3s,color .3s;min-height:32px}
+.rail button:hover{color:#fff}
+.rail button.on{background:#f5f5f7;color:#000}
+@media(max-width:760px){
+  .hud{top:64px;right:16px;transform:none;gap:8px}.hud b{font-size:18px}.hud span{font-size:10px}
+  .rail{top:auto;bottom:14px}.rail button{font-size:11px;padding:6px 8px}
+  .chap{left:20px;bottom:70px}.chap h2{font-size:44px}
+  .story .scrim{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+  .cue .drag{display:none}
+}
+
+/* ---------- specs ---------- */
+#vehicle{padding-bottom:40px}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:56px;border-top:1px solid var(--ln)}
+.specs div{padding:30px 0 26px;border-bottom:1px solid var(--ln)}
+.specs b{display:block;font-size:clamp(40px,5vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.specs b small{font-size:.42em;font-weight:500;color:var(--mu);margin-left:6px;letter-spacing:-.01em}
+.specs span{display:block;font-size:15px;color:var(--mu);margin-top:8px}
+@media(max-width:700px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{font-size:13px;color:var(--mu);margin-top:18px}
+
+/* ---------- physics ---------- */
+.gfig{position:relative;height:clamp(240px,32vw,380px);margin-top:48px}
+.gfig canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- missionos ---------- */
+.vid{margin-top:56px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0b0c0e;box-shadow:0 40px 120px rgba(0,0,0,.85)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:1440/940;object-fit:cover;background:#000}
+.vid.m{max-width:330px;margin-left:auto;margin-right:auto;border-radius:34px}
+.vid.m video{aspect-ratio:600/1170}
+.duo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+.card{border-radius:22px;overflow:hidden;background:#0d0d0f;border:1px solid var(--ln);position:relative}
+.card.photo img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.card.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 20px;background:linear-gradient(transparent,rgba(0,0,0,.82));font-size:15px;color:#e8e8ed}
+.card.photo figcaption b{display:block;font-size:19px;color:#fff;font-weight:600;letter-spacing:-.015em}
+.card.txt{padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.card.txt h3{font-size:clamp(28px,3vw,36px);letter-spacing:-.03em;line-height:1.08}
+.card.txt p{color:var(--mu);font-size:16px;margin-top:10px}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:relative}
+.journey::before{content:"";position:absolute;left:8%;right:8%;top:21px;height:1px;background:rgba(255,255,255,.18)}
+.journey div{text-align:center;position:relative;font-size:12px;color:var(--mu)}
+.journey i{width:42px;height:42px;border-radius:50%;background:#0d0d0f;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;margin:0 auto 8px;color:#f5f5f7}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- medicine ---------- */
+#medicine{background:#000}
+.med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:56px}
+.tile{border:1px solid var(--ln);border-radius:22px;padding:30px 26px;background:rgba(255,255,255,.02)}
+.tile .ic{width:28px;height:28px}
+.tile h3{margin:22px 0 6px}
+.tile p{color:var(--mu);font-size:16px}
+@media(max-width:820px){.med{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- plan ---------- */
+#plan{padding-top:40px}
+.fleet{position:relative;height:clamp(380px,56vw,720px);background:url(assets/fleet.jpg) center/cover no-repeat}
+.fleet::after{content:"";position:absolute;inset:0;background:linear-gradient(#000 0%,transparent 18%,transparent 70%,#000 100%)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:20px}
+.steps div{border-top:1px solid rgba(255,255,255,.3);padding-top:20px}
+.steps em{font-style:normal;font-size:14px;color:var(--mu)}
+.steps h3{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.03em;margin-top:8px}
+.steps p{color:var(--mu);font-size:16px;margin-top:8px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* ---------- founder ---------- */
+.founder{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center;max-width:920px;margin-top:52px}
+.av{width:180px;height:180px;border-radius:50%;overflow:hidden;background:#1a1a1c}
+.av img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.founder h3{font-size:30px;letter-spacing:-.03em}
+.founder .r{color:var(--mu);margin-top:4px}
+.founder p{color:#d2d2d7;margin-top:16px;font-size:18px;max-width:560px}
+.founder .team{color:var(--mu);font-size:15px;margin-top:14px}
+@media(max-width:600px){.founder{grid-template-columns:minmax(0,1fr);gap:22px}.av{width:140px;height:140px}}
+
+/* ---------- fly ---------- */
+.fly{text-align:center;border-top:1px solid var(--ln)}
+.fly h2{font-size:clamp(60px,10vw,128px)}
+.fly .sub{margin:18px auto 34px}
+.fly .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.fly .mail{margin-top:24px;font-size:15px;color:var(--mu)}
+.fly .backed{margin-top:72px;font-size:13px;color:var(--mu)}
+.fly .backed b{color:var(--fg);font-weight:600}
+footer{border-top:1px solid var(--ln);padding:26px 0 44px;font-size:12px;color:var(--mu)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.3V5a2 2 0 1 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
-  <symbol id="i-chain" viewBox="0 0 24 24"><path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></symbol>
   <symbol id="i-vial" viewBox="0 0 24 24"><path d="M8.5 3h7M10 3v13.5a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></symbol>
   <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3 2.2 4 6 4 10l-1.8 3.5H9.8L8 12.5c0-4 1-7.8 4-10z"/><circle cx="12" cy="9" r="1.6"/><path d="M10 16l-1.5 4.5M14 16l1.5 4.5"/></symbol>
-  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.8 12c0-2.6 4.1-4.7 9.2-4.7s9.2 2.1 9.2 4.7-4.1 4.7-9.2 4.7S2.8 14.6 2.8 12z"/><circle cx="19.5" cy="9.4" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.8 12c0-2.6 4.1-4.7 9.2-4.7s9.2 2.1 9.2 4.7-4.1 4.7-9.2 4.7S2.8 14.6 2.8 12z"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.6 5 5 5 10a5 5 0 0 1-10 0c0-2.8 1.6-4 2.2-5.8.9 1 1.6 1.8 2.8 1.8.2-2-.8-3.8 0-6z"/></symbol>
   <symbol id="i-land" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4 16c5-1 9-3.5 13-9"/><path d="M13.5 7H17v3.5"/></symbol>
   <symbol id="i-scope" viewBox="0 0 24 24"><path d="M6 21h12M9 21v-2.5a6.5 6.5 0 0 0 9.5-5.8"/><path d="M9.6 3.2l4.2 2.1-3.4 6.8-4.2-2.1z"/><path d="M8 13.5l3 1.5"/></symbol>
   <symbol id="i-cells" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.3"/><circle cx="16.2" cy="9.5" r="2.6"/><circle cx="12" cy="16.3" r="3"/></symbol>
   <symbol id="i-blob" viewBox="0 0 24 24"><path d="M12 3.5c4.5 0 7.5 3.2 7.5 7.4 0 4.6-3.4 9.6-7.6 9.6S4.5 16.4 4.5 12C4.5 7.4 7.6 3.5 12 3.5z"/><circle cx="10" cy="10" r="1.3"/><circle cx="14.4" cy="12.6" r="1.6"/><circle cx="10.6" cy="15.4" r="1"/></symbol>
   <symbol id="i-org" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M12 20l-5-5M12 20l5-5"/></symbol>
 </svg>
 
-<style>
-nav{position:fixed;inset:0 0 auto 0;z-index:60;height:52px;background:rgba(0,0,0,.55);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid rgba(255,255,255,.08)}
-nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1240px}
-.logo{font-weight:600;letter-spacing:.34em;font-size:15px}
-.links{display:flex;gap:30px;font-size:13px;color:#d2d2d7}.links a:hover{color:#fff}
-@media(max-width:820px){.links{display:none}}
-</style>
 <nav><div class="wrap">
-  <a href="#top" class="logo">LUMAI</a>
-  <div class="links"><a href="#flight">Flight</a><a href="#proof">Physics</a><a href="#missionos">MissionOS</a><a href="#custody">Regulated</a><a href="#medicine">Medicine</a><a href="#fly">Fly with us</a></div>
+  <a href="#top" class="logo" aria-label="Lumai, home">LUMAI</a>
+  <div class="links"><a href="#vehicle">Vehicle</a><a href="#missionos">MissionOS</a><a href="#medicine">Medicine</a><a href="#plan">Plan</a><a href="#fly">Fly with us</a></div>
   <a class="pill solid sm" href="missionos/index.html">Fly the demo</a>
 </div></nav>
 
-<style>
-.story{height:720vh;padding:0}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
-.bg{position:absolute;inset:0;pointer-events:none;transition:none}
-#stars{position:absolute;inset:0;width:100%;height:100%}
-.earth{position:absolute;left:50%;top:76%;width:300vmax;height:300vmax;border-radius:50%;transform:translateX(-50%);
-  background:radial-gradient(circle at 50% 0%,#12355e 0%,#0a1c33 6%,#040a14 20%,#000 40%);
-  box-shadow:0 -1px 0 rgba(170,220,255,.65),0 -18px 60px rgba(90,170,255,.35),0 -80px 160px rgba(60,120,220,.18)}
-.bg.entry{background:radial-gradient(60% 55% at 45% 52%,rgba(255,120,50,.32),rgba(120,30,10,.18) 45%,transparent 70%),#030202}
-.bg.sky{background:linear-gradient(180deg,#01040b 0%,#06142b 45%,#123a6b 100%)}
-.bg.land{background:linear-gradient(180deg,#071426 0%,#1d4170 52%,#6f86a3 80%,#d0a57c 93%,#17130f 93.3%,#0b0a08 100%)}
-.bg.lab{background:radial-gradient(55% 50% at 50% 46%,#26272b,#0b0b0c 70%)}
-#gl{position:absolute;inset:0}
-.hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:104px 24px 0;pointer-events:none}
-.hero-copy h1{font-size:clamp(46px,8vw,108px);margin-top:14px}
-.hero-copy .sub{margin:18px auto 0;max-width:600px}
-.hero-copy .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;pointer-events:auto}
-.cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
-.cue i{width:1px;height:38px;background:linear-gradient(var(--ac),transparent);animation:cue 2s ease-in-out infinite}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.chap{position:absolute;left:max(24px,calc((100vw - 1160px)/2 + 24px));bottom:clamp(40px,10vh,110px);max-width:min(520px,calc(100vw - 48px));opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s;pointer-events:none}
-.chap.on{opacity:1;transform:none}
-.chap::before{content:"";position:absolute;inset:-60px -80px -60px -60px;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:-1}
-.chap .n{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:#a1a1a6}
-.chap h2{font-size:clamp(38px,5.6vw,72px);margin-top:12px}
-.chap p{font-size:clamp(17px,1.7vw,20px);color:#ececf0;margin-top:14px;line-height:1.45;max-width:460px}
-.chap .tag{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--mu);border:1px solid var(--ln);border-radius:980px;padding:4px 10px}
-.hud{position:absolute;right:max(24px,calc((100vw - 1160px)/2 + 24px));top:50%;transform:translateY(-50%);display:grid;gap:18px;font-family:var(--mono);text-align:right;opacity:0;transition:opacity .5s;pointer-events:none}
-.hud.on{opacity:1}
-.hud div span{display:block;font-size:10.5px;letter-spacing:.16em;color:var(--mu)}
-.hud div b{display:block;font-weight:400;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
-.hud div b small{font-size:.5em;color:var(--mu);margin-left:4px}
-.hud .cmp b{color:var(--gr);font-size:clamp(15px,1.6vw,18px)}
-.rail{position:absolute;left:50%;transform:translateX(-50%);top:70px;display:flex;gap:6px;opacity:0;transition:opacity .5s}
-.rail.on{opacity:1}
-.rail span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#5a5a5e;padding:6px 10px;border-radius:980px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .3s,border-color .3s}
-.rail span.on{color:var(--fg);border-color:rgba(255,255,255,.5)}
-.rail span.done{color:var(--mu)}
-@media(max-width:760px){
-  .hud{top:auto;bottom:auto;top:64px;right:16px;transform:none;gap:8px}
-  .hud div b{font-size:17px}.hud div span{font-size:9px}
-  .rail{display:none}
-  .chap{left:20px;bottom:28px}
-  .chap h2{font-size:38px}
-  .story .scrim{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none}
-}
-</style>
 <section class="story" id="flight">
   <div class="stage" id="top">
-    <div class="bg space" id="bg-space"><canvas id="stars"></canvas><div class="earth"></div></div>
+    <div class="bg space" id="bg-space"></div>
     <div class="bg entry" id="bg-entry" style="opacity:0"></div>
     <div class="bg sky" id="bg-sky" style="opacity:0"></div>
     <div class="bg land" id="bg-land" style="opacity:0"></div>
     <div class="bg lab" id="bg-lab" style="opacity:0"></div>
-    <div id="gl" aria-label="3D model of the Lumai Return lifting body flying from orbit to landing"></div>
+    <div id="gl" aria-label="3D model of the Lumai Return vehicle. Drag to rotate."></div>
     <div class="scrim"></div>
     <div class="hero-copy" id="hero">
-      <div class="k">Orbital return for medicine</div>
       <h1>Return from orbit.<br>Gently.</h1>
-      <p class="sub">A reusable lifting-body spacecraft that brings cells, tissues and medicines home intact, with every second on the record.</p>
-      <div class="ctas"><a class="pill solid" href="missionos/index.html">Fly the demo &rarr;</a><a class="pill ghost" href="#fly">Partner with us</a></div>
+      <p class="sub">A reusable spacecraft that brings living medicine home.</p>
+      <div class="ctas"><a class="pill solid" href="missionos/index.html">Fly the demo</a><a class="pill ghost" href="#fly">Partner with us</a></div>
     </div>
-    <div class="cue" id="cue">Scroll to fly<i></i></div>
-    <div class="rail" id="rail"><span>DEORBIT</span><span>ENTRY</span><span>STEER</span><span>LAND</span><span>HAND OVER</span></div>
-    <div class="chap" data-c="0"><div class="n">01 · DEORBIT</div><h2>Deorbit.</h2><p>A short burn lowers the orbit into the atmosphere, timed for the landing site we choose.</p></div>
-    <div class="chap" data-c="1"><div class="n">02 · ENTRY</div><h2>Belly first, at 20°.</h2><p>The black belly and nose are the heat shield, and take the plasma. The cells inside feel about <span class="js-g">1.2</span> g, where a capsule pulls <span class="js-gc">8.8</span>.</p></div>
-    <div class="chap" data-c="2"><div class="n">03 · STEER</div><h2>It flies.</h2><p>Bank reversals bleed off energy and steer it toward the landing site, flaps and rudders trimming as it goes.</p></div>
-    <div class="chap" data-c="3"><div class="n">04 · LAND</div><h2>Down, gently.</h2><p>A guided parafoil brings it to a precision landing on land, not in the sea.</p><span class="tag">CONCEPT · UNDER STUDY</span></div>
-    <div class="chap" data-c="4"><div class="n">05 · HAND OVER</div><h2>Into the lab.</h2><p>The payload cassette comes out with its full record: every reading, every decision, signed.</p></div>
+    <div class="cue" id="cue"><span class="drag"><svg><use href="#i-drag"/></svg>Drag to rotate</span><span><svg><use href="#i-down"/></svg>Scroll to fly</span></div>
+    <div class="rail" id="rail" role="tablist" aria-label="Flight phases"><button>Deorbit</button><button>Entry</button><button>Steer</button><button>Land</button><button>Hand over</button></div>
+    <div class="chap" data-c="0"><h2>Deorbit.</h2><p>A short burn, timed for the landing site.</p></div>
+    <div class="chap" data-c="1"><h2>Entry.</h2><p>Belly first, behind the heat shield. <span class="js-g">1.2</span> g on the cells.</p></div>
+    <div class="chap" data-c="2"><h2>It flies.</h2><p>Banking turns steer it to the landing site.</p></div>
+    <div class="chap" data-c="3"><h2>Land.</h2><p>A guided parafoil, onto land.</p><span class="tag">Concept</span></div>
+    <div class="chap" data-c="4"><h2>Hand over.</h2><p>Cells at 37 °C, with a signed record.</p></div>
     <div class="hud" id="hud">
-      <div><span id="h1k">ALTITUDE</span><b id="h1">400<small>km</small></b></div>
-      <div><span id="h2k">SPEED</span><b id="h2">7.67<small>km/s</small></b></div>
-      <div><span id="h3k">LOAD</span><b id="h3">0.00<small>g</small></b></div>
-      <div class="cmp"><span id="h4k">CAPSULE</span><b id="h4">-</b></div>
+      <div><span id="h1k">Altitude</span><b id="h1">400<small>km</small></b></div>
+      <div><span id="h2k">Speed</span><b id="h2">7.67<small>km/s</small></b></div>
+      <div><span id="h3k">Load</span><b id="h3">0.00<small>g</small></b></div>
     </div>
   </div>
 </section>
 
-<style>
-#proof{background:#000}
-.proof h2 em{font-style:normal;color:var(--gr)}
-.panel{margin-top:52px;border:1px solid var(--ln);border-radius:26px;padding:26px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 60%)}
-.lg{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
-.lg i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:8px;border-radius:2px}
-.fig{position:relative;height:clamp(230px,30vw,330px);margin-top:14px}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
-.nums div{background:rgba(255,255,255,.04);border-radius:18px;padding:18px}
-.nums b{display:block;font-size:clamp(22px,2.8vw,32px);letter-spacing:-.03em;font-weight:600;white-space:nowrap}
-.nums b small{font-size:.5em;color:var(--mu);font-weight:500;margin-left:6px}
-.nums span{font-size:13.5px;color:var(--mu)}
-@media(max-width:600px){.nums{grid-template-columns:minmax(0,1fr)}}
-.trade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.trade div{border-radius:18px;padding:20px;border:1px solid var(--ln)}
-.trade b{display:block;font-size:20px;letter-spacing:-.02em}
-.trade p{font-size:15px;color:var(--mu);margin-top:6px}
-.trade .hot{background:linear-gradient(135deg,rgba(255,120,50,.12),transparent 70%);border-color:rgba(255,140,80,.25)}
-@media(max-width:700px){.trade{grid-template-columns:minmax(0,1fr)}}
-.foot{font-size:12.5px;color:var(--mu);margin-top:18px;max-width:860px;line-height:1.55}
-details.code{margin-top:18px;border-top:1px solid var(--ln);padding-top:14px}
-details.code summary{cursor:pointer;font-size:15px;font-weight:500;list-style:none;display:flex;gap:10px;align-items:center;min-height:36px}
-details.code summary::before{content:"+";font-family:var(--mono);color:var(--mu);width:14px}
-details.code[open] summary::before{content:"\2212"}
-.codeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.codeg div{background:rgba(255,255,255,.04);border-radius:14px;padding:14px}
-.codeg b{display:block;font-family:var(--mono);font-weight:400;font-size:20px}
-.codeg span{font-size:12.5px;color:var(--mu)}
-@media(max-width:760px){.codeg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<section class="proof" id="proof">
+<section id="vehicle">
   <div class="wrap">
-    <div class="reveal">
-      <h2><span class="js-g1">1.2 g</span>. <em>Not <span class="js-gc1">8.8</span>.</em></h2>
-      <p class="sub">Same mass, same entry. A capsule falls. <b>Lumai flies</b>, so the biology inside barely feels it.</p>
+    <div class="reveal"><div class="eyebrow">Lumai Return</div><h2 style="margin-top:12px">Small. Reusable.<br>Built to fly home.</h2></div>
+    <div class="specs reveal">
+      <div><b>1.20<small>m</small></b><span>Length</span></div>
+      <div><b>120<small>kg</small></b><span>Entry mass</span></div>
+      <div><b>135<small>L</small></b><span>Internal volume</span></div>
+      <div><b>1.26</b><span>Lift-to-drag</span></div>
+      <div><b><span class="js-g" style="display:inline;font-size:inherit;color:inherit;margin:0">1.2</span><small>g</small></b><span>Peak load on the cells</span></div>
+      <div><b>37<small>°C</small></b><span>Payload, all the way home</span></div>
     </div>
-    <div class="panel reveal">
-      <div class="lg"><span><i style="background:#f5f5f7"></i>Lumai lifting body</span><span><i style="background:repeating-linear-gradient(90deg,#6e6e73 0 5px,transparent 5px 8px)"></i>Ballistic capsule, same mass</span><span><i style="background:rgba(255,255,255,.5)"></i>4 g, a typical payload limit</span></div>
-      <div class="fig"><canvas id="gchart" aria-label="Deceleration versus time for Lumai and a ballistic capsule"></canvas></div>
-      <div class="nums">
-        <div><b id="n-g">-</b><span>peak load on the payload</span></div>
-        <div><b id="n-t">-</b><span>time from 80 km to Mach 1.5</span></div>
-        <div><b id="n-r">-</b><span>downrange, so it can choose where to land</span></div>
-      </div>
-      <div class="trade">
-        <div><b>Gentle on the payload.</b><p>Lift spreads the deceleration over a long glide, so living cells come back intact.</p></div>
-        <div class="hot"><b>Hard on the heat shield.</b><p>A long glide soaks up <span class="js-heat">8</span>× the heat of a capsule. Solving that is our core engineering problem, and our moat.</p></div>
-      </div>
-      <details class="code">
-        <summary>Computed from our own code</summary>
-        <div class="codeg">
-          <div><b>1.26</b><span>lift-to-drag at 20°, from a 315-case hypersonic database</span></div>
-          <div><b>1.21 g</b><span>peak load, nominal entry from 80 km at 7.5 km/s</span></div>
-          <div><b>135 L</b><span>moulded volume of the 1.20 m body</span></div>
-          <div><b>Bank</b><span>guidance is required: unbanked, fast entries skip out</span></div>
-        </div>
-        <p class="foot">Lumai's analysis pipeline on our outer mould line: modified Newtonian pressures with KRD/Lees heating over 7 altitudes, 9 Mach numbers and 5 angles of attack, then point-mass entry trajectories and a 27-case corridor. The chart above uses those coefficients with simple bank guidance. Engineering estimates for early design, not flight predictions.</p>
-      </details>
-    </div>
+    <p class="note reveal">Current design, from our own analysis tools. Not yet flown.</p>
   </div>
 </section>
 
-<style>
-#missionos{background:#000}
-.vid{margin-top:56px;border-radius:20px;border:1px solid rgba(255,255,255,.14);overflow:hidden;background:#0b0c0e;box-shadow:0 40px 120px rgba(0,0,0,.85);position:relative}
-.vid video{display:block;width:100%;height:auto;aspect-ratio:1440/940;object-fit:cover;background:#000}
-.vid .lab{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#d2d2d7;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:980px;padding:5px 10px}
-.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
-.tile{border:1px solid var(--ln);border-radius:22px;padding:28px 24px;background:rgba(255,255,255,.02)}
-.tile h3{margin:18px 0 8px}
-.tile p{color:var(--mu);font-size:15.5px}
-@media(max-width:820px){.tiles3{grid-template-columns:minmax(0,1fr)}}
-.vid.m{max-width:330px;margin-left:auto;margin-right:auto;border-radius:34px;border-color:rgba(255,255,255,.2);padding:0}
-.vid.m video{aspect-ratio:600/1170}
-.vid.m .lab{left:50%;transform:translateX(-50%);bottom:14px;font-size:9px;white-space:nowrap}
-.cta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px}
-.cta-row span{font-size:13px;color:var(--mu)}
-</style>
+<section id="physics" style="padding-top:110px">
+  <div class="wrap">
+    <div class="reveal"><h2><span class="js-g">1.2</span> g. <span style="color:var(--mu)">Not <span class="js-gc">8.8</span>.</span></h2><p class="sub">Same entry. A capsule falls. <b>Lumai flies.</b></p></div>
+    <div class="gfig reveal"><canvas id="gchart" aria-label="Load on the payload during entry: Lumai peaks near 1.2 g, a capsule of the same mass near 8.8 g"></canvas></div>
+  </div>
+</section>
+
 <section id="missionos">
   <div class="wrap">
-    <div class="reveal">
-      <div class="k">MissionOS</div>
-      <h2 style="margin-top:16px">The experiment<br>runs itself.</h2>
-      <p class="sub">Your protocol runs on board. Problems get fixed before the ground hears about them. <b>You watch it live, then get one signed record of everything.</b></p>
+    <div class="reveal"><div class="eyebrow">MissionOS</div><h2 style="margin-top:12px">The experiment<br>runs itself.</h2><p class="sub">It runs your protocol, fixes faults on board and signs every second.</p></div>
+    <div class="vid reveal"><video id="mosv" muted loop playsinline preload="metadata" poster="assets/missionos-poster.jpg" aria-label="MissionOS customer view running a simulated orbital cell culture mission"><source src="assets/missionos.mp4" type="video/mp4"></video></div>
+    <div class="duo reveal">
+      <figure class="card photo"><img src="assets/demonstrator.jpg" alt="Lumai's subscale demonstrator capsule with its black LUMAI payload cassette and flight electronics" loading="lazy"><figcaption><b>Running for real.</b>MissionOS on our demonstrator, since April 2026.</figcaption></figure>
+      <div class="card txt">
+        <div><h3>Every second, signed.</h3><p>One unbroken record from your bench to your lab, designed around ALCOA+.</p></div>
+        <div class="journey" aria-label="Custody from loading to the customer's lab">
+          <div><i><svg class="ic"><use href="#i-vial"/></svg></i>Load</div><div><i><svg class="ic"><use href="#i-rocket"/></svg></i>Launch</div><div><i><svg class="ic"><use href="#i-orbit"/></svg></i>Orbit</div>
+          <div><i><svg class="ic"><use href="#i-flame"/></svg></i>Entry</div><div><i><svg class="ic"><use href="#i-land"/></svg></i>Land</div><div><i><svg class="ic"><use href="#i-scope"/></svg></i>Your lab</div>
+        </div>
+        <div><a class="pill solid" href="missionos/index.html">Fly a mission in your browser</a></div>
+      </div>
     </div>
-    <div class="vid reveal">
-      <video id="mosv" muted loop playsinline preload="metadata" poster="assets/missionos-poster.jpg" aria-label="MissionOS customer view running a simulated liver cell culture: live conditions, an oxygen fault fixed on board, customer return approval, entry, landing and a signed release record"><source src="assets/missionos.mp4" type="video/mp4"></video>
-      <span class="lab">MISSIONOS · CUSTOMER VIEW · SIMULATED MISSION</span>
-    </div>
-    <div class="tiles3 reveal">
-      <div class="tile"><svg class="ic"><use href="#i-temp"/></svg><h3>Run</h3><p>Holds the bay at 37 °C and 5 % CO₂, and runs your media exchanges and imaging on schedule.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-shield"/></svg><h3>Protect</h3><p>Catches a fault and fixes it in seconds, on board, then tells you at the next contact.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-chain"/></svg><h3>Prove</h3><p>Signs every reading, step and decision into one record you can verify yourself.</p></div>
-    </div>
-    <div class="cta-row reveal"><a class="pill solid" href="missionos/index.html">Open the live demo &rarr;</a><span>Runs in your browser: real cryptography, simulated mission. MissionOS has run on the bench since April 2026.</span></div>
   </div>
 </section>
 
-<style>
-.paper{background:var(--paper);color:var(--ink)}
-.paper .k{color:#6e6e73}.paper .sub{color:#6e6e73}.paper .sub b{color:#1d1d1f}
-.journey{position:relative;margin-top:64px}
-.jline{position:absolute;left:8%;right:8%;top:31px;height:1.5px;background:#d2d2d7;overflow:hidden}
-.jline i{position:absolute;top:0;left:-30%;width:30%;height:100%;background:linear-gradient(90deg,transparent,#1d1d1f,transparent);animation:run 3.6s linear infinite}
-@keyframes run{to{left:100%}}
-.jsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
-.js{text-align:center}
-.js .dot{width:62px;height:62px;border-radius:50%;background:#fff;border:1px solid #d2d2d7;display:grid;place-items:center;margin:0 auto;color:#1d1d1f}
-.js b{display:block;margin-top:12px;font-size:14px;font-weight:600}
-.js span{display:block;font-size:12.5px;color:#6e6e73;margin-top:2px}
-@media(max-width:700px){.jsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}.jline{display:none}}
-.reg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:56px}
-.bcard{background:#fff;border-radius:22px;padding:24px;border:1px solid #e3e3e8}
-.bcard h3{font-size:19px}
-.bcard .s{font-size:14px;color:#6e6e73;margin-top:4px}
-.brow{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid #ececf0;font-size:14px;align-items:baseline}
-.brow:first-of-type{margin-top:14px}
-.brow i{font-style:normal;font-family:var(--mono);font-size:11px;color:#6e6e73}
-.brow em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:#6e6e73;white-space:nowrap}
-.brow.dev span b{font-weight:600}
-.alcoa{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.alcoa span{border-radius:980px;padding:8px 13px;background:#f5f5f7;border:1px solid #e3e3e8;font-size:13.5px}
-.alcoa span b{color:#1d1d1f;font-weight:700}
-.bcard p.t{font-size:14.5px;color:#3a3a3c;margin-top:16px;line-height:1.5}
-@media(max-width:860px){.reg{grid-template-columns:minmax(0,1fr)}}
-.paper .foot{color:#6e6e73}
-</style>
-<section id="custody" class="paper">
-  <div class="wrap">
-    <div class="reveal">
-      <div class="k">Regulated from orbit to lab</div>
-      <h2 style="margin-top:16px">Built like a medical device.<br>Flown like a spacecraft.</h2>
-      <p class="sub">Medicine made in orbit is only worth something if a regulator can trust how it was made. <b>MissionOS keeps one unbroken, signed record from the bench to your lab.</b></p>
-    </div>
-    <div class="journey reveal">
-      <div class="jline"><i></i></div>
-      <div class="jsteps">
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-vial"/></svg></div><b>Load</b><span>sealed, hashed</span></div>
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-rocket"/></svg></div><b>Launch</b><span>rideshare</span></div>
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-orbit"/></svg></div><b>Orbit</b><span>days to weeks</span></div>
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-flame"/></svg></div><b>Entry</b><span>about 1.2 g</span></div>
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-land"/></svg></div><b>Landing</b><span>on land</span></div>
-        <div class="js"><div class="dot"><svg class="ic"><use href="#i-scope"/></svg></div><b>Your lab</b><span>signed handover</span></div>
-      </div>
-    </div>
-    <div class="reg reveal">
-      <div class="bcard">
-        <h3>The batch record writes itself.</h3>
-        <p class="s">From the live demo: an 11-day liver cell culture, run on board.</p>
-        <div class="brow"><i>PRE</i><span>Cassette sealed and hashed</span><em>signed</em></div>
-        <div class="brow"><i>D0</i><span>Culture starts at 37.0 °C and 5 % CO₂</span><em>signed</em></div>
-        <div class="brow"><i>D1–D10</i><span>Six media exchanges, 45 imaging passes</span><em>signed</em></div>
-        <div class="brow dev"><i>D10</i><span><b>Dissolved O₂ low.</b> Fixed on board in 4 s. Deviation closed.</span><em>signed</em></div>
-        <div class="brow"><i>D11</i><span>You approve the return</span><em>signed by you</em></div>
-        <div class="brow"><i>D11</i><span>Landed at 1.2 g peak. Handed over at 37 °C</span><em>signed</em></div>
-      </div>
-      <div class="bcard">
-        <h3>Ready for the regulator.</h3>
-        <p class="t">In 2026 the UK Space Agency and the MHRA set out a pathway for medicines made in space. MissionOS is built so every batch comes home with its evidence, designed around the data-integrity principles regulators use:</p>
-        <div class="alcoa" aria-label="ALCOA+ data integrity principles"><span><b>A</b>ttributable</span><span><b>L</b>egible</span><span><b>C</b>ontemporaneous</span><span><b>O</b>riginal</span><span><b>A</b>ccurate</span><span><b>+</b> Complete</span><span><b>+</b> Consistent</span><span><b>+</b> Enduring</span><span><b>+</b> Available</span></div>
-      </div>
-    </div>
-    <p class="foot reveal">ALCOA+ is the data-integrity standard in MHRA and FDA guidance for regulated medicines work. MissionOS is in development and not yet validated for GxP use.</p>
-  </div>
-</section>
-
-<style>
-#medicine{background:#000}
-.med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:56px}
-@media(max-width:820px){.med{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section id="medicine">
   <div class="wrap">
-    <div class="reveal">
-      <div class="k">What we bring home</div>
-      <h2 style="margin-top:16px">Medicine, made<br>where gravity isn't.</h2>
-      <p class="sub">In orbit, cells grow in 3D without settling or stirring. <b>We bring them home alive, with the record of how they were made.</b></p>
-    </div>
+    <div class="reveal"><h2>Medicine, made<br>where gravity isn't.</h2><p class="sub">Cells grow in 3D without settling. <b>We bring them home alive.</b></p></div>
     <div class="med reveal">
-      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Living medicines</h3><p>Liver cell spheroids for bioartificial liver support. Our first product study aims to make them with a quarter less culture medium.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Tumour models</h3><p>Tumour tissue kept alive in orbit, then returned intact for histology and sequencing.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-org"/></svg><h3>Stem-cell organoids</h3><p>Brain and liver organoids grown from stem cells, watched on orbit and returned for analysis.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Living medicines</h3><p>Liver cells for bioartificial liver support.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Tumour models</h3><p>Tumour tissue, returned intact for analysis.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-org"/></svg><h3>Organoids</h3><p>Stem-cell organoids, watched on orbit.</p></div>
     </div>
   </div>
 </section>
 
-<style>
-#programme{background:var(--bg2)}
-.tline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:60px;position:relative}
-.tline::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,#f5f5f7 0 33%,#2c2c2e 33%)}
-.ev{padding-right:14px;position:relative}
-.ev i{display:block;width:16px;height:16px;border-radius:50%;background:#000;border:2px solid #48484a;position:relative}
-.ev.done i{background:#f5f5f7;border-color:#f5f5f7;box-shadow:0 0 14px rgba(255,255,255,.35)}
-.ev.next i{border-color:#f5f5f7}
-.ev .d{font-family:var(--mono);font-size:12px;color:var(--mu);margin-top:16px;letter-spacing:.06em}
-.ev p{font-size:16px;margin-top:6px;line-height:1.35}
-@media(max-width:820px){.tline{grid-template-columns:minmax(0,1fr)}.tline::before{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,#f5f5f7 0 33%,#2c2c2e 33%)}.ev{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:18px;padding:0 0 24px}.ev .d{margin-top:0}.ev p{grid-column:2}.ev i{grid-row:1/3}}
-</style>
-<section id="programme">
+<section id="plan">
+  <div class="wrap reveal"><h2>The plan.</h2></div>
+  <div class="fleet reveal" role="img" aria-label="A fleet of Lumai vehicles in orbit above the Earth"></div>
   <div class="wrap">
-    <div class="reveal"><div class="k">Programme</div><h2 style="margin-top:16px">One test at a time.</h2></div>
-    <div class="tline reveal">
-      <div class="ev done"><i></i><div class="d">2026 · DONE</div><p>Vehicle design and entry-analysis toolchain</p></div>
-      <div class="ev done"><i></i><div class="d">APR 2026 · DONE</div><p>MissionOS on the bench: live culture telemetry, autonomous thermal control</p></div>
-      <div class="ev next"><i></i><div class="d">Q1 2027 · NEXT</div><p>Propulsion pathfinder hot-fire, Westcott</p></div>
-      <div class="ev"><i></i><div class="d">Q1 2027</div><p>Subscale autonomous flight</p></div>
-      <div class="ev"><i></i><div class="d">2027</div><p>Heat-shield coupons and entry CFD</p></div>
-      <div class="ev"><i></i><div class="d">2028 · TARGET</div><p>First orbital return</p></div>
+    <div class="steps reveal">
+      <div><em>1 · Now to 2028</em><h3>Bring living medicine home.</h3><p>Hot-fire and subscale flight in 2027. First orbital return in 2028.</p></div>
+      <div><em>2</em><h3>Fly a fleet.</h3><p>Many vehicles in orbit, so something comes home every week.</p></div>
+      <div><em>3</em><h3>Make medicine in orbit.</h3><p>At scale, with the record a regulator trusts.</p></div>
     </div>
   </div>
 </section>
 
-<style>
-.founder{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;margin-top:48px;max-width:900px}
-.av{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:36px;letter-spacing:-.02em;background:radial-gradient(circle at 30% 25%,#3a3a3c,#141416 70%);border:1px solid var(--ln);overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.05)}
-.av img{width:100%;height:100%;object-fit:cover}
-.founder h3{font-size:26px}
-.founder .r{font-size:14px;color:var(--mu);margin-top:3px}
-.founder p{color:var(--mu);margin-top:12px;font-size:16.5px;max-width:640px}
-@media(max-width:560px){.founder{grid-template-columns:minmax(0,1fr);gap:18px}}
-</style>
-<section id="founder">
+<section id="founder" style="padding-top:60px">
   <div class="wrap">
-    <div class="reveal"><div class="k">Founder</div><h2 style="margin-top:16px">Medicine,<br>meet aerospace.</h2></div>
+    <div class="reveal"><h2>Medicine,<br>meet aerospace.</h2></div>
     <div class="founder reveal">
-      <div class="av">CL</div>
+      <div class="av"><img src="assets/chris.jpg" alt="Dr Chris Law" loading="lazy"></div>
       <div><h3>Dr Chris Law</h3><div class="r">Founder &amp; CEO</div>
-        <p>Medical doctor and biomedical engineer: MBBS and BSc Bioengineering, Imperial College London and Barts. Building Lumai with a small group of aerospace engineers.</p></div>
+        <p>Medical doctor and biomedical engineer, Imperial College London and Barts.</p>
+        <p class="team">Working with engineers from Orbex, Mercedes-AMG High Performance Powertrains, Vertical Aerospace and the University of Bristol.</p></div>
     </div>
   </div>
 </section>
 
-<style>
-.fly{text-align:center;border-top:1px solid var(--ln);overflow:hidden;background:radial-gradient(70% 60% at 50% 0%,rgba(255,255,255,.07),transparent 70%),#000}
-.fly h2{font-size:clamp(56px,10vw,128px)}
-.fly .sub{margin:20px auto 36px}
-.fly .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.fly .mail{margin-top:26px;font-family:var(--mono);font-size:14px;color:var(--mu)}
-.fly .backed{margin-top:70px;font-size:13px;color:var(--mu);letter-spacing:.02em}
-.fly .backed b{color:var(--fg);font-weight:600;letter-spacing:.04em}
-footer{border-top:1px solid var(--ln);padding:26px 0 44px;font-size:12px;color:var(--mu)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-</style>
 <section class="fly" id="fly">
   <div class="wrap reveal">
-    <div class="k" style="color:#d2d2d7">First orbital return · 2028 target</div>
-    <h2 style="margin-top:16px">Fly with us.</h2>
-    <p class="sub">We are choosing a small number of partners for the first missions. Tell us what you would bring home.</p>
+    <h2>Fly with us.</h2>
+    <p class="sub">We are choosing a few partners for the first missions.</p>
     <div class="ctas">
       <a class="pill solid" href="mailto:christopher@lumai.tech?subject=Partnering%20with%20Lumai">Partner with us</a>
       <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Requesting%20a%20slot%20on%20the%20first%20Lumai%20return">Request a slot</a>
@@ -407,7 +305,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <footer><div class="wrap"><span>© 2026 Lumai · London</span><span><a href="missionos/index.html">MissionOS demo</a></span></div></footer>
 
 <script src="assets/lumai-sim.js"></script>
-<script src="assets/ledger.js"></script>
 <script src="assets/geometry.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/flight3d.js"></script>
@@ -421,39 +318,30 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   $$(".reveal").forEach((el) => io.observe(el));
 
-  /* ---- physics: repo-derived aero (alpha 20 deg) vs a same-mass capsule ---- */
+  /* physics: aero from the lumai-lifting-body database (alpha 20 deg) vs a same-mass capsule */
   const AERO = { ld: 1.26, cd: 0.109, ref_area_m2: 0.78, nose_radius_m: 0.12 };
   const CAP = { ld: 0, cd: 1.05, ref_area_m2: Math.PI * 0.325 * 0.325, nose_radius_m: 0.33 };
   const lift = LumaiSim.simulateEntry(AERO), cap = LumaiSim.simulateEntry(CAP), dob = LumaiSim.deorbit({});
   const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
   $$(".js-g").forEach((e) => e.textContent = f1(lift.peak_g)); $$(".js-gc").forEach((e) => e.textContent = f1(cap.peak_g));
-  $$(".js-g1").forEach((e) => e.textContent = f1(lift.peak_g) + " g"); $$(".js-gc1").forEach((e) => e.textContent = f1(cap.peak_g));
-  $$(".js-heat").forEach((e) => e.textContent = Math.round(lift.heat_load_j_cm2 / cap.heat_load_j_cm2));
-  $("#n-g").innerHTML = f1(lift.peak_g) + " g<small>vs " + f1(cap.peak_g) + " g</small>";
-  $("#n-t").innerHTML = Math.round(lift.duration_s / 60) + " min<small>vs " + Math.round(cap.duration_s / 60) + " min</small>";
-  $("#n-r").innerHTML = (Math.round(lift.downrange_km / 100) * 100).toLocaleString("en-GB") + " km<small>vs " + (Math.round(cap.downrange_km / 100) * 100).toLocaleString("en-GB") + "</small>";
 
-  /* ---- stars ---- */
-  const sc = $("#stars"), sx = sc.getContext("2d"), STAR = Array.from({ length: 260 }, (_, i) => [((i * 9301 + 49297) % 233280) / 233280, ((i * 7919 + 12345) % 104729) / 104729, ((i * 131) % 97) / 97]);
-  const drawStars = () => { const W = sc.clientWidth, H = sc.clientHeight; sc.width = W * dpr; sc.height = H * dpr; sx.setTransform(dpr, 0, 0, dpr, 0, 0); STAR.forEach((s) => { sx.fillStyle = "rgba(255,255,255," + (0.12 + 0.6 * s[2] * s[2]) + ")"; const r = s[2] > .92 ? 1.3 : .7; sx.beginPath(); sx.arc(s[0] * W, s[1] * H * .8, r, 0, 6.3); sx.fill(); }); };
-  new ResizeObserver(drawStars).observe(sc);
-
-  /* ---- flight story ---- */
-  const G = window.LUMAI_GEOMETRY, story = $("#flight"), chaps = $$(".chap"), rail = $$("#rail span");
+  /* flight story */
+  const G = window.LUMAI_GEOMETRY, story = $("#flight"), chaps = $$(".chap"), rail = $$("#rail button");
   let fl = null; try { fl = LumaiFlight.mount($("#gl"), G, { interactive: true, offsetY: innerWidth < 760 ? -0.06 : 0 }); } catch (e) { console.warn(e); }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const C = [[0.08, 0.22], [0.22, 0.46], [0.46, 0.64], [0.64, 0.82], [0.82, 1.0]];
+  const pAt = (p) => story.offsetTop + (story.offsetHeight - innerHeight) * p;
+  rail.forEach((b, i) => b.addEventListener("click", () => scrollTo({ top: pAt(C[i][0] + 0.035), behavior: reduce ? "auto" : "smooth" })));
   const fmt = (v, d) => v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const hud = (k1, v1, u1, k2, v2, u2, k3, v3, u3, k4, v4) => {
+  const hud = (k1, v1, u1, k2, v2, u2, k3, v3, u3) => {
     $("#h1k").textContent = k1; $("#h1").innerHTML = v1 + "<small>" + u1 + "</small>"; $("#h2k").textContent = k2; $("#h2").innerHTML = v2 + "<small>" + u2 + "</small>";
-    $("#h3k").textContent = k3; $("#h3").innerHTML = v3 + "<small>" + u3 + "</small>"; $("#h4k").textContent = k4; $("#h4").textContent = v4;
+    $("#h3k").textContent = k3; $("#h3").innerHTML = v3 + "<small>" + u3 + "</small>";
   };
-  const at = (sim, f) => { const s = sim.series, t = f * sim.duration_s; let i = 0; while (i < s.t.length - 1 && s.t[i + 1] < t) i++; return { h: s.h[i] / 1000, v: s.v[i] / 1000, g: s.g[i], q: s.q[i], bank: s.bank[i] }; };
+  const at = (sim, f) => { const s = sim.series, t = f * sim.duration_s; let i = 0; while (i < s.t.length - 1 && s.t[i + 1] < t) i++; return { h: s.h[i] / 1000, v: s.v[i] / 1000, g: s.g[i], q: s.q[i] }; };
   let lastP = -1;
   function update() {
     const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight, p = clamp(-r.top / total);
     if (Math.abs(p - lastP) < 1e-4) return; lastP = p;
-    // backgrounds
     $("#bg-space").style.opacity = 1 - ss(0.26, 0.32, p);
     $("#bg-entry").style.opacity = bell(0.22, 0.28, 0.44, 0.5, p);
     $("#bg-sky").style.opacity = bell(0.44, 0.5, 0.66, 0.72, p);
@@ -463,56 +351,53 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     $("#cue").style.opacity = 1 - ss(0, 0.03, p);
     let ci = -1; C.forEach((c, i) => { if (p >= c[0] && p < c[1]) ci = i; }); if (p >= 1) ci = 4;
     chaps.forEach((el, i) => el.classList.toggle("on", i === ci && (p - C[i][0]) > 0.015));
-    rail.forEach((el, i) => { el.classList.toggle("on", i === ci); el.classList.toggle("done", i < ci); });
+    rail.forEach((el, i) => el.classList.toggle("on", i === ci));
     $("#rail").classList.toggle("on", ci >= 0); $("#hud").classList.toggle("on", p > 0.05);
-    // vehicle
     const M = innerWidth < 760, o = { camYaw: 24, camPitch: 10, camDist: M ? 0.85 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
-    if (p < C[0][0]) { hud("ORBIT", "400", "km", "SPEED", "7.67", "km/s", "LOAD", "0.00", "g", "PAYLOAD", "37.0 °C · HELD"); }
-    else if (ci === 0) { const f = (p - C[0][0]) / (C[0][1] - C[0][0]);
+    if (p < C[0][0]) { hud("Orbit", "400", "km", "Speed", "7.67", "km/s", "Bay", "37.0", "°C"); }
+    else if (ci === 0) { const f = (p - C[0][0]) / (C[0][1] - C[0][0]), k = ss(0.15, 0.9, f);
       Object.assign(o, { camYaw: 28 + 122 * ss(0, 0.4, f), camPitch: 8, camDist: 1.55, lookY: 0.02, flame: bell(0.15, 0.25, 0.8, 0.95, f) });
-      const k = ss(0.15, 0.9, f); hud("DELTA-V", fmt(dob.dv_ms * k, 0), "m/s", "PERIGEE", fmt(400 - 350 * k, 0), "km", "PROPELLANT", fmt(dob.propellant_kg * k, 1), "kg", "BAY", "37.0 °C"); }
-    else if (ci === 1) { const f = (p - C[1][0]) / (C[1][1] - C[1][0]), s = at(lift, ss(0.05, 1, f) * 0.7), c = at(cap, Math.min(1, ss(0.05, 1, f) * 0.7 * lift.duration_s / cap.duration_s));
+      hud("Delta-v", fmt(dob.dv_ms * k, 0), "m/s", "Perigee", fmt(400 - 350 * k, 0), "km", "Bay", "37.0", "°C"); }
+    else if (ci === 1) { const f = (p - C[1][0]) / (C[1][1] - C[1][0]), s = at(lift, ss(0.05, 1, f) * 0.7);
       Object.assign(o, { camYaw: 150 - 142 * ss(0, 0.3, f), camPitch: 8 - 14 * ss(0, 0.3, f), camDist: 1.6, lookY: 0.02, alpha: 20 * ss(0, 0.25, f), glow: Math.min(1.2, 0.25 + s.q / 220) * ss(0.05, 0.2, f), flap: 6 });
-      hud("ALTITUDE", fmt(s.h, 1), "km", "SPEED", fmt(s.v, 2), "km/s", "LOAD", fmt(s.g, 2), "g", "CAPSULE NOW", fmt(c.g, 1) + " g"); }
+      hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Load", fmt(s.g, 2), "g"); }
     else if (ci === 2) { const f = (p - C[2][0]) / (C[2][1] - C[2][0]), s = at(lift, 0.7 + 0.3 * f), w = Math.sin(f * Math.PI * 2);
-      Object.assign(o, { camYaw: 8 + 30 * ss(0, 0.3, f), camPitch: -6 + 22 * ss(0, 0.3, f), camDist: 1.6, lookY: 0, alpha: 20 - 8 * f, roll: 55 * w, flap: 6 - 8 * w, rudder: 12 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
-      hud("ALTITUDE", fmt(s.h, 1), "km", "SPEED", fmt(s.v, 2), "km/s", "BANK", fmt(Math.abs(55 * w), 0), "°", "LOAD", fmt(s.g, 2) + " g"); }
-    else if (ci === 3) { const f = (p - C[3][0]) / (C[3][1] - C[3][0]), alt = 20 * (1 - ss(0, 1, f));
-      Object.assign(o, { camYaw: 38, camPitch: 8 + 6 * f, camDist: 1.6 + 1.1 * ss(0.15, 0.45, f), lookY: -0.05, alpha: 6 * (1 - f), chute: ss(0.2, 0.45, f), flap: 4 });
-      hud("ALTITUDE", fmt(alt, alt < 10 ? 2 : 1), "km", "SPEED", fmt(Math.max(0.006, 0.45 * (1 - ss(0, 0.5, f)) + 0.006), 3), "km/s", "LOAD", "1.00", "g", "PARAFOIL", f < 0.2 ? "STOWED" : "DEPLOYED"); }
+      Object.assign(o, { camYaw: 8 + 30 * ss(0, 0.3, f), camPitch: -6 + 22 * ss(0, 0.3, f), camDist: 1.6, lookY: 0, alpha: 20 - 8 * f, roll: 55 * w, flap: 6 - 12 * w, rudder: 20 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
+      hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Bank", fmt(Math.abs(55 * w), 0), "°"); }
+    else if (ci === 3) { const f = (p - C[3][0]) / (C[3][1] - C[3][0]), alt = 10 * (1 - ss(0, 1, f));
+      Object.assign(o, { camYaw: 32, camPitch: -10 - 6 * f, camDist: 1.6 + 1.1 * ss(0.15, 0.45, f), lookY: 0.02, alpha: 6 * (1 - f), chute: ss(0.2, 0.45, f), flap: 4 });
+      hud("Altitude", fmt(alt, alt < 10 ? 2 : 1), "km", "Speed", fmt(Math.max(6, 450 * (1 - ss(0, 0.5, f)) + 6), 0), "m/s", "Load", "1.00", "g"); }
     else { const f = (p - C[4][0]) / (C[4][1] - C[4][0]);
-      Object.assign(o, { camYaw: 28 - 20 * f, camPitch: 22, camDist: 1.6, lookY: 0.04, chute: 0, cassette: ss(0.15, 0.55, f) });
-      hud("STATUS", "LANDED", "", "BAY", "37.0", "°C", "RECORDS", fmt(1042 + Math.round(f * 4), 0), "", "HEAD", LEDGERHEAD.slice(0, 12) + "… SIGNED"); }
+      Object.assign(o, { camYaw: 26 - 14 * f, camPitch: 24, camDist: 1.5, lookY: 0.04, chute: 0, cassette: ss(0.1, 0.6, f) });
+      hud("Status", "Landed", "", "Bay", "37.0", "°C", "Record", "Signed", ""); }
     if (ci >= 0) { if (M) { o.camDist *= 0.62; o.shiftY = -0.06; } else { o.shiftY = -0.03; } }
     if (fl) fl.set(o);
   }
-  const LEDGERHEAD = MissionLedger.sha256hex("lumai-demo-head");
   const tick = () => { update(); requestAnimationFrame(tick); };
   if (fl && !reduce) requestAnimationFrame(tick); else { addEventListener("scroll", update, { passive: true }); update(); }
   if (fl && reduce) addEventListener("scroll", () => fl.snap && fl.snap(), { passive: true });
 
-  /* ---- entry chart ---- */
+  /* the simplest honest chart: two curves, labelled at their peaks */
   const gc = $("#gchart"), g2 = gc.getContext("2d");
   const draw = () => {
     const W = gc.clientWidth, H = gc.clientHeight; if (!W) return; gc.width = W * dpr; gc.height = H * dpr; g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
-    const pl = 34, pb = 22, pt = 8, pr = 8, tmax = Math.ceil(lift.duration_s / 300) * 300, gmax = 10;
-    const X = (t) => pl + (W - pl - pr) * t / tmax, Y = (g) => pt + (H - pt - pb) * (1 - g / gmax);
-    g2.font = "11px " + getComputedStyle(document.body).getPropertyValue("--mono"); g2.lineWidth = 1;
-    for (let g = 0; g <= gmax; g += (W < 520 ? 5 : 2)) { g2.strokeStyle = "rgba(255,255,255,.06)"; g2.beginPath(); g2.moveTo(pl, Y(g)); g2.lineTo(W - pr, Y(g)); g2.stroke(); g2.fillStyle = "#86868b"; g2.fillText(g + "g", 2, Y(g) + 4); }
-    for (let m = 0; m <= tmax / 60; m += 5) g2.fillText(m + " min", Math.min(X(m * 60), W - 44), H - 4);
-    g2.setLineDash([3, 5]); g2.strokeStyle = "rgba(255,255,255,.4)"; g2.beginPath(); g2.moveTo(pl, Y(4)); g2.lineTo(W - pr, Y(4)); g2.stroke(); g2.setLineDash([]);
-    const line = (sim, col, w, dash) => { const s = sim.series; g2.setLineDash(dash || []); g2.strokeStyle = col; g2.lineWidth = w; g2.beginPath(); s.t.forEach((t, i) => i ? g2.lineTo(X(t), Y(s.g[i])) : g2.moveTo(X(t), Y(s.g[i]))); g2.stroke(); g2.setLineDash([]); };
-    line(cap, "#6e6e73", 2, [6, 4]);
-    const grd = g2.createLinearGradient(0, Y(2), 0, Y(0)); grd.addColorStop(0, "rgba(255,255,255,.18)"); grd.addColorStop(1, "rgba(255,255,255,0)");
-    const s = lift.series; g2.fillStyle = grd; g2.beginPath(); g2.moveTo(X(0), Y(0)); s.t.forEach((t, i) => g2.lineTo(X(t), Y(s.g[i]))); g2.lineTo(X(s.t[s.t.length - 1]), Y(0)); g2.closePath(); g2.fill();
-    line(lift, "#f5f5f7", 2.6);
+    const pb = 30, pt = 34, tmax = lift.duration_s, gmax = 9.6, X = (t) => W * t / tmax, Y = (g) => pt + (H - pt - pb) * (1 - g / gmax);
+    const font = getComputedStyle(document.body).fontFamily;
+    g2.strokeStyle = "rgba(255,255,255,.18)"; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(0, Y(0)); g2.lineTo(W, Y(0)); g2.stroke();
+    g2.fillStyle = "#86868b"; g2.font = "13px " + font; g2.fillText("0", 0, H - 8); g2.textAlign = "right"; g2.fillText(Math.round(tmax / 60) + " minutes", W, H - 8); g2.textAlign = "left";
+    const line = (sim, col, w) => { const s = sim.series; g2.strokeStyle = col; g2.lineWidth = w; g2.lineJoin = "round"; g2.beginPath(); s.t.forEach((t, i) => i ? g2.lineTo(X(t), Y(s.g[i])) : g2.moveTo(X(t), Y(s.g[i]))); g2.stroke(); };
+    line(cap, "#6e6e73", 2); line(lift, "#f5f5f7", 3);
+    const pk = (sim) => { const s = sim.series; let k = 0; s.g.forEach((v, i) => { if (v > s.g[k]) k = i; }); return [X(s.t[k]), Y(s.g[k])]; };
+    const a = pk(cap), b = pk(lift);
+    g2.font = "600 15px " + font; g2.fillStyle = "#a1a1a6"; g2.fillText("Capsule  " + f1(cap.peak_g) + " g", a[0] + 12, a[1] + 4);
+    g2.fillStyle = "#f5f5f7"; g2.fillText("Lumai  " + f1(lift.peak_g) + " g", Math.min(b[0] + 12, W - 130), b[1] - 14);
   };
   new ResizeObserver(draw).observe(gc);
 
-  /* ---- MissionOS video: play only on screen, respect reduced motion ---- */
+  /* MissionOS video: phone-shaped on phones, plays only on screen */
   const mv = $("#mosv");
   if (matchMedia("(max-width: 700px)").matches) { mv.closest(".vid").classList.add("m"); mv.poster = "assets/missionos-m-poster.jpg"; mv.querySelector("source").src = "assets/missionos-m.mp4"; mv.load(); }
-  if (reduce) { mv.controls = true; } else new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const p = mv.play(); if (p && p.catch) p.catch(() => { mv.controls = true; }); } else mv.pause(); }), { threshold: .25 }).observe(mv);
+  if (reduce) { mv.controls = true; } else new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const pr = mv.play(); if (pr && pr.catch) pr.catch(() => { mv.controls = true; }); } else mv.pause(); }), { threshold: .25 }).observe(mv);
 }
 </script>
 </body>

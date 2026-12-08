@@ -1,6 +1,7 @@
 /* Lumai Return, flight-story renderer (three.js r128, vendored).
  * Body: OML sections from lumai-lifting-body (rfd.geometry.section_at, 41 sections).
- * Fins, rudders, split body flaps, nozzle, parafoil and payload cassette: indicative concept geometry.
+ * Fins, rudders, split body flaps, engine, RCS, bay door, parafoil and payload cassette: indicative concept geometry.
+ * Engine scaled from Lumai Engine 1 (42.7 mm chamber, 82.7 mm impinging-doublet injector). Cassette styled on the Lumai demonstrator.
  * Articulated: flaps and rudders deflect, plasma sheath, engine plume, parafoil deploy, cassette lift. */
 (function (root) {
   "use strict";
@@ -29,29 +30,50 @@
       box(5, 2.4, -4, 6, 5, 2.2); box(2.5, 8, 7, 2, -4, 1.8); box(8, 1, 0, -3, 7, 0.35);
       var pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.035).texture; pm.dispose();
     })();
-    var key = new T.DirectionalLight(0xffffff, 0.9); key.position.set(-2.5, 4, 3); scene.add(key);
+    var key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(-2.5, 4, 3); scene.add(key);
     var rim = new T.DirectionalLight(0xdfe8ff, 1.3); rim.position.set(3, 1.6, -3.5); scene.add(rim);
     var warm = new T.PointLight(0xff7a33, 0, 3); warm.position.set(-0.3, -0.5, 0.2); scene.add(warm);
-    scene.add(new T.HemisphereLight(0xffffff, 0x101012, 0.25));
+    scene.add(new T.HemisphereLight(0xffffff, 0x101012, 0.12));
 
     var rig = new T.Group(); scene.add(rig);           // flight attitude
     var veh = new T.Group(); rig.add(veh);
     var S = G.sections, n = S.length;
     function grid(j0, j1, colorFn) {
-      var pos = [], col = [], idx = [], w = j1 - j0 + 1;
-      for (var i = 0; i < n; i++) for (var j = j0; j <= j1; j++) { var p = S[i][j], v = P(p[0], p[1], p[2]); pos.push(v.x, v.y, v.z); var c = colorFn(p[0]); col.push(c, c, c); }
+      var pos = [], col = [], uv = [], idx = [], w = j1 - j0 + 1;
+      for (var i = 0; i < n; i++) for (var j = j0; j <= j1; j++) { var p = S[i][j], v = P(p[0], p[1], p[2]); pos.push(v.x, v.y, v.z); var c = colorFn(p[0]); col.push(c, c, c); uv.push(p[0] / G.length_m, (j - j0) / (j1 - j0)); }
       for (i = 0; i < n - 1; i++) for (j = 0; j < w - 1; j++) { var a = i * w + j, b = (i + 1) * w + j; idx.push(a, b, b + 1, a, b + 1, a + 1); }
-      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
     }
     function orient(g, probe, wantY) { if (Math.sign(g.attributes.normal.getY(probe)) !== wantY) { var ix = g.index.array; for (var k = 0; k < ix.length; k += 3) { var t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.index.needsUpdate = true; g.computeVertexNormals(); } return g; }
-    var gUp = orient(grid(0, 20, function (x) { return x < 0.06 ? 0.05 : x < 0.11 ? 0.05 + 0.95 * (x - 0.06) / 0.05 : 1; }), 20 * 21 + 10, 1);
+    var gUp = orient(grid(0, 20, function () { return 1; }), 20 * 21 + 10, 1);
+    function canvasTex(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
+    var FONT = '600 {s}px "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif';
+    function spaced(x, text, cx, cy, size, track) { x.font = FONT.replace("{s}", size); var ws = text.split("").map(function (ch) { return x.measureText(ch).width; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + track * (text.length - 1), px = cx - tot / 2; text.split("").forEach(function (ch, i) { x.fillText(ch, px, cy); px += ws[i] + track; }); }
+    var hullTex = canvasTex(2048, 1024, function (x, W, H) {
+      x.fillStyle = "#dcdde0"; x.fillRect(0, 0, W, H);
+      var U = function (m) { return m / G.length_m * W; }, V = function (j) { return H * (1 - j / 20); };
+      x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 2;
+      [0.23, 0.48, 0.80, 1.04].forEach(function (m) { x.beginPath(); x.moveTo(U(m), 0); x.lineTo(U(m), H); x.stroke(); });           // panel seams
+      [3.5, 16.5].forEach(function (j) { x.beginPath(); x.moveTo(U(0.23), V(j)); x.lineTo(W, V(j)); x.stroke(); });                  // deck chines
+      x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2.5; x.strokeRect(U(0.50), V(12.6), U(0.28), V(7.4) - V(12.6));               // payload bay door
+      x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
+      x.fillStyle = "#121214"; var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                       // wordmark aspect correction
+      [[V(5), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.56), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LUMAI", 0, 2, 58, 14); x.restore(); });
+      x.fillStyle = "rgba(0,0,0,.45)"; [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.98), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LR-1", 0, 2, 22, 4); x.restore(); });
+    });
+    var tileTex = canvasTex(1024, 512, function (x, W, H) {
+      x.fillStyle = "#0d0d0e"; x.fillRect(0, 0, W, H); var r = 7;
+      for (var a = 0; a < 48; a++) for (var b = 0; b < 24; b++) { r = (r * 16807) % 2147483647; var k = 11 + (r % 9); x.fillStyle = "rgb(" + k + "," + k + "," + (k + 1) + ")"; x.fillRect(a * W / 48 + 1, b * H / 24 + 1, W / 48 - 2, H / 24 - 2); }
+    });
     var gLo = orient(grid(20, 32, function () { return 1; }), 20 * 13 + 6, -1);
-    var mWhite = new T.MeshPhysicalMaterial({ color: 0xe4e5e8, vertexColors: true, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
-    var mFin = new T.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: 0.5, clearcoat: 0.25, side: T.DoubleSide });
+    var mWhite = new T.MeshPhysicalMaterial({ color: 0xffffff, map: hullTex, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.25, envMapIntensity: 0.55 });
+    var mFin = new T.MeshPhysicalMaterial({ color: 0xd8d9dc, roughness: 0.5, clearcoat: 0.25, side: T.DoubleSide });
     var mRud = new T.MeshPhysicalMaterial({ color: 0xc9cbd0, roughness: 0.5, clearcoat: 0.2, side: T.DoubleSide });
-    var mTps = new T.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.88 });
+    var mTps = new T.MeshStandardMaterial({ color: 0xffffff, map: tileTex, roughness: 0.86 });
     var mDark = new T.MeshStandardMaterial({ color: 0x050506, roughness: 1, side: T.DoubleSide });
-    var mFlap = new T.MeshStandardMaterial({ color: 0x121214, roughness: 0.75, side: T.DoubleSide });
+    var mFlap = new T.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.7, side: T.DoubleSide });
+    var mEdge = new T.LineBasicMaterial({ color: 0x8a8d94, transparent: true, opacity: 0.85 }), mEdgeD = new T.LineBasicMaterial({ color: 0x3a3c40 });
+    var mHinge = new T.MeshStandardMaterial({ color: 0x55575c, roughness: 0.35, metalness: 0.85 });
     var mMetal = new T.MeshStandardMaterial({ color: 0xa8aab0, roughness: 0.28, metalness: 0.9, side: T.DoubleSide });
     veh.add(new T.Mesh(gUp, mWhite)); veh.add(new T.Mesh(gLo, mTps));
     var last = S[n - 1], shp = new T.Shape(); last.forEach(function (p, k) { if (k === 0) shp.moveTo(p[1], p[2] - CZ); else shp.lineTo(p[1], p[2] - CZ); });
@@ -67,7 +89,7 @@
     function hinged(ptsOML, axisA, axisB, thick, mat) { // returns group pivoting on axis A->B
       var a = P(axisA[0], axisA[1], axisA[2]), b = P(axisB[0], axisB[1], axisB[2]);
       var loc = ptsOML.map(function (p) { return P(p[0], p[1], p[2]).sub(a); });
-      var grp = new T.Group(); grp.position.copy(a); grp.add(new T.Mesh(slabGeo(loc, thick), mat));
+      var grp = new T.Group(), sg = slabGeo(loc, thick); grp.position.copy(a); grp.add(new T.Mesh(sg, mat)); grp.add(new T.LineSegments(new T.EdgesGeometry(sg, 25), mat === mFlap ? mEdge : mEdgeD));
       grp.userData.axis = new T.Vector3().subVectors(b, a).normalize(); return grp;
     }
     var rudders = [], flaps = [];
@@ -76,25 +98,39 @@
       function rp(x) { return [x, y0, upperZ(secAt(G, x), y0) - 0.006]; }
       var r0 = rp(0.80);
       function tp(x) { return [x, r0[1] + s * Math.sin(cant) * span, r0[2] + Math.cos(cant) * span]; }
-      veh.add(new T.Mesh(slabGeo([rp(0.80), rp(1.10), tp(1.135), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.008), mFin));
+      var fg = slabGeo([rp(0.80), rp(1.10), tp(1.135), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.008);
+      veh.add(new T.Mesh(fg, mFin)); veh.add(new T.LineSegments(new T.EdgesGeometry(fg, 25), mEdgeD));
+      var le = slabGeo([rp(0.80), rp(0.835), tp(0.80 + span * sw + 0.03), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.0095); veh.add(new T.Mesh(le, mTps)); // leading-edge heat shield
       var rud = hinged([rp(1.10), rp(1.20), tp(1.215), tp(1.135)], rp(1.10), tp(1.135), 0.007, mRud); veh.add(rud); rudders.push(rud);
     });
-    var hx = 1.19, ch = 0.085, hs = S[n - 1];
+    var hx = 1.185, ch = 0.11, hs = S[n - 1];
     [1, -1].forEach(function (s) {
       var ya = 0.03 * s, yb = 0.27 * s, za = lowerZ(hs, ya) + 0.004, zb = lowerZ(hs, yb) + 0.004, zm = lowerZ(hs, 0.15 * s) + 0.004;
-      var fl = hinged([[hx, ya, za], [hx, yb, zb], [hx + ch, yb, zb], [hx + ch, ya, za]], [hx, ya, (za + zm) / 2], [hx, yb, (zb + zm) / 2], 0.008, mFlap);
+      var fl = hinged([[hx, ya, za], [hx, yb, zb], [hx + ch, yb, zb], [hx + ch, ya, za]], [hx, ya, (za + zm) / 2], [hx, yb, (zb + zm) / 2], 0.012, mFlap);
       veh.add(fl); flaps.push(fl);
+      var h0 = P(hx, ya, (za + zm) / 2), h1 = P(hx, yb, (zb + zm) / 2), rod = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, h0.distanceTo(h1), 12), mHinge);
+      rod.position.copy(h0).add(h1).multiplyScalar(0.5); rod.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3().subVectors(h1, h0).normalize()); veh.add(rod);
+      [0.09, 0.2].forEach(function (yy) { var f = new T.Mesh(new T.BoxGeometry(0.05, 0.014, 0.022), mHinge); f.position.copy(P(hx - 0.02, yy * s, lowerZ(hs, yy * s) + 0.012)); veh.add(f); }); // actuator fairings
     });
-    var prof = [[0.016, 0], [0.019, 0.008], [0.026, 0.025], [0.034, 0.045], [0.04, 0.066]].map(function (q) { return new T.Vector2(q[0], q[1]); });
-    var noz = new T.Mesh(new T.LatheGeometry(prof, 40), mMetal); noz.rotation.z = -Math.PI / 2; noz.position.copy(P(1.2, 0, 0)); veh.add(noz);
+    // Engine: 82.7 mm injector flange with 8 bolts, short chamber stub, bell nozzle with heat tint.
+    var mFlange = new T.MeshStandardMaterial({ color: 0x2c2d31, roughness: 0.45, metalness: 0.8 });
+    var flange = new T.Mesh(new T.CylinderGeometry(0.0414, 0.0414, 0.01, 40), mFlange); flange.rotation.z = Math.PI / 2; flange.position.copy(P(1.203, 0, 0)); veh.add(flange);
+    for (var b8 = 0; b8 < 8; b8++) { var an = b8 / 8 * Math.PI * 2, bolt = new T.Mesh(new T.CylinderGeometry(0.0032, 0.0032, 0.006, 8), mMetal); bolt.rotation.z = Math.PI / 2; bolt.position.copy(P(1.209, 0.034 * Math.cos(an), 0.034 * Math.sin(an))); veh.add(bolt); }
+    var chamber = new T.Mesh(new T.CylinderGeometry(0.0214, 0.0214, 0.03, 32), mFlange); chamber.rotation.z = Math.PI / 2; chamber.position.copy(P(1.222, 0, 0)); veh.add(chamber);
+    var prof = [[0.0214, 0], [0.0186, 0.006], [0.0098, 0.014], [0.0078, 0.018], [0.0102, 0.024], [0.0158, 0.036], [0.0215, 0.05], [0.026, 0.064], [0.0272, 0.068]].map(function (q) { return new T.Vector2(q[0], q[1]); });
+    var ng = new T.LatheGeometry(prof, 48), ncol = [], npos = ng.attributes.position;
+    for (var q8 = 0; q8 < npos.count; q8++) { var yy = npos.getY(q8) / 0.068, tint = Math.exp(-Math.pow((yy - 0.3) / 0.18, 2)); ncol.push(0.42 + 0.35 * tint, 0.42 + 0.2 * tint, 0.46 - 0.12 * tint); }
+    ng.setAttribute("color", new T.Float32BufferAttribute(ncol, 3));
+    var noz = new T.Mesh(ng, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.85, side: T.DoubleSide })); noz.rotation.z = -Math.PI / 2; noz.position.copy(P(1.237, 0, 0)); veh.add(noz);
+    [[0.19, 0.06], [-0.19, 0.06], [0.2, -0.05], [-0.2, -0.05]].forEach(function (r4) { var c4 = new T.Mesh(new T.CylinderGeometry(0.0025, 0.0065, 0.014, 12, 1, true), mMetal); var dir = new T.Vector3(0.6, r4[1] > 0 ? 0.55 : -0.55, r4[0] > 0 ? 0.6 : -0.6).normalize(); c4.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir); c4.position.copy(P(1.196, r4[0], r4[1])); veh.add(c4); }); // RCS
 
     // engine plume (additive)
     function gradTex(stops) { var c = document.createElement("canvas"); c.width = 8; c.height = 256; var x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); x.fillStyle = g; x.fillRect(0, 0, 8, 256); var t = new T.CanvasTexture(c); return t; }
     // In vacuum a small engine's plume is faint and wide: a hot nozzle exit and a pale, fast-expanding cone.
     var plumeMat = new T.MeshBasicMaterial({ map: gradTex([[0, "rgba(255,248,240,1)"], [0.08, "rgba(210,226,255,0.7)"], [0.35, "rgba(165,195,255,0.22)"], [1, "rgba(130,165,255,0)"]]), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, opacity: 0 });
-    var plume = new T.Mesh(new T.CylinderGeometry(0.04, 0.27, 0.44, 32, 1, true), plumeMat); plume.rotation.z = Math.PI / 2; plume.position.copy(P(1.262 + 0.22, 0, 0)); veh.add(plume);
+    var plume = new T.Mesh(new T.CylinderGeometry(0.04, 0.27, 0.44, 32, 1, true), plumeMat); plume.rotation.z = Math.PI / 2; plume.position.copy(P(1.305 + 0.22, 0, 0)); veh.add(plume);
     var exitTex = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,236,210,1)"); g.addColorStop(0.35, "rgba(255,170,110,0.45)"); g.addColorStop(1, "rgba(255,120,60,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-    var exitGlow = new T.Sprite(new T.SpriteMaterial({ map: exitTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); exitGlow.scale.set(0.16, 0.16, 1); exitGlow.position.copy(P(1.266, 0, 0)); veh.add(exitGlow);
+    var exitGlow = new T.Sprite(new T.SpriteMaterial({ map: exitTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); exitGlow.scale.set(0.16, 0.16, 1); exitGlow.position.copy(P(1.302, 0, 0)); veh.add(exitGlow);
 
     // plasma sheath: windward-weighted fresnel shell
     var sheathMat = new T.ShaderMaterial({
@@ -110,12 +146,28 @@
     var wake = new T.Mesh(new T.PlaneGeometry(2.6, 0.42), new T.MeshBasicMaterial({ map: wakeTex, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, side: T.DoubleSide })); wake.position.set(1.55, -0.02, 0); scene.add(wake);
 
     // payload cassette rising from the crown
-    var cas = new T.Group();
-    var casBody = new T.Mesh(new T.BoxGeometry(0.26, 0.09, 0.16), new T.MeshPhysicalMaterial({ color: 0x1c1d20, roughness: 0.35, metalness: 0.4, clearcoat: 0.6 }));
-    var casEdge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(0.262, 0.092, 0.162)), new T.LineBasicMaterial({ color: 0x6ee7f9, transparent: true, opacity: 0.9 }));
-    var casLight = new T.Mesh(new T.PlaneGeometry(0.2, 0.012), new T.MeshBasicMaterial({ color: 0x6ee7f9 })); casLight.position.set(0, 0, 0.0815);
-    cas.add(casBody); cas.add(casEdge); cas.add(casLight); cas.visible = false; veh.add(cas);
-    var casBase = P(0.62, 0, upperZ(secAt(G, 0.62), 0) - 0.05);
+    // bay door on the crown (opens away from the viewer), dark cavity beneath
+    function patch(x0, x1, j0, j1, lift) { var pos = [], idx = [], nx = 10, nj = j1 - j0;
+      for (var a = 0; a <= nx; a++) { var xx = x0 + (x1 - x0) * a / nx, sc = secAt(G, xx); for (var jj = j0; jj <= j1; jj++) { var pp = sc[jj], vv = P(xx, pp[1], pp[2] + lift); pos.push(vv.x, vv.y, vv.z); } }
+      for (a = 0; a < nx; a++) for (var c = 0; c < nj; c++) { var i0 = a * (nj + 1) + c, i1 = (a + 1) * (nj + 1) + c; idx.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1); }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+    var cavity = new T.Mesh(patch(0.505, 0.775, 8, 12, 0.0008), new T.MeshBasicMaterial({ color: 0x050506, side: T.DoubleSide })); cavity.visible = false; veh.add(cavity);
+    var hingeA = P(0.5, -0.06, upperZ(secAt(G, 0.64), -0.06) + 0.0015), door = new T.Group(); door.position.copy(hingeA); veh.add(door);
+    var dg = patch(0.505, 0.775, 8, 12, 0.0018); dg.translate(-hingeA.x, -hingeA.y, -hingeA.z);
+    door.add(new T.Mesh(dg, new T.MeshPhysicalMaterial({ color: 0xdcdde0, roughness: 0.48, clearcoat: 0.3, side: T.DoubleSide }))); door.add(new T.LineSegments(new T.EdgesGeometry(dg, 30), mEdgeD));
+    // cassette: black slotted body with embossed wordmark on a white frame, like the demonstrator
+    var slotTex = canvasTex(1024, 512, function (x, W, H) {
+      x.fillStyle = "#26262a"; x.fillRect(0, 0, W, H);
+      for (var c = 0; c < 9; c++) { var sx = 70 + c * (W - 140) / 8; x.fillStyle = "#000"; x.fillRect(sx - 10, 40, 20, 150); x.fillRect(sx - 10, H - 190, 20, 150); x.fillStyle = "#4a4a50"; x.fillRect(sx + 8, 40, 3, 150); x.fillRect(sx + 8, H - 190, 3, 150); }
+      x.textBaseline = "middle"; x.fillStyle = "#0a0a0b"; spaced(x, "LUMAI", W / 2 + 3, H / 2 + 4, 120, 30); x.fillStyle = "#55555c"; spaced(x, "LUMAI", W / 2 - 1, H / 2 - 1, 120, 30); x.fillStyle = "#2c2c31"; spaced(x, "LUMAI", W / 2, H / 2, 120, 30);
+    });
+    var mCas = new T.MeshPhysicalMaterial({ color: 0xffffff, map: slotTex, roughness: 0.55, metalness: 0.1, clearcoat: 0.2 }), mCasPlain = new T.MeshPhysicalMaterial({ color: 0x26262a, roughness: 0.55 });
+    var cas = new T.Group(), casBody = new T.Mesh(new T.BoxGeometry(0.2, 0.1, 0.13), [mCasPlain, mCasPlain, mCasPlain, mCasPlain, mCas, mCas]);
+    var mFrame = new T.MeshPhysicalMaterial({ color: 0xf4f4f6, roughness: 0.4, clearcoat: 0.4 });
+    var casFrame = new T.Mesh(new T.BoxGeometry(0.21, 0.018, 0.14), mFrame); casFrame.position.y = -0.058;
+    [-1, 1].forEach(function (e) { var h = new T.Mesh(new T.BoxGeometry(0.012, 0.016, 0.07), mFrame); h.position.set(0.075 * e, 0.058, 0); cas.add(h); }); var bar = new T.Mesh(new T.BoxGeometry(0.162, 0.01, 0.012), mFrame); bar.position.y = 0.066; cas.add(bar);
+    cas.add(casBody); cas.add(casFrame); cas.visible = false; veh.add(cas);
+    var casBase = P(0.64, 0, upperZ(secAt(G, 0.64), 0) - 0.075);
 
     // guided parafoil (concept)
     var chute = new T.Group(); rig.add(chute); chute.visible = false;
@@ -154,7 +206,9 @@
       shock.material.opacity = Math.min(1, cur.glow); shock.position.set(-0.5, -0.16, 0); warm.intensity = cur.glow * 3;
       wake.material.opacity = Math.min(0.9, cur.glow * 0.8); wake.visible = cur.glow > 0.01; wake.quaternion.copy(cam.quaternion); wake.rotation.z = 0; var wd = new T.Vector3(1, 0.36, 0).normalize(); wake.position.set(0.25 + 1.3 * wd.x, -0.05 + 1.3 * wd.y * 0.2, 0);
       chute.visible = cur.chute > 0.01; var c = Math.max(0.001, cur.chute); chute.scale.set(c, Math.max(0.05, c), c); chute.position.set(0, 0.15 + 0.82 * c, 0);
-      cas.visible = cur.cassette > 0.01; cas.position.set(casBase.x, casBase.y + 0.11 * cur.cassette, casBase.z);
+      var cO = Math.min(1, cur.cassette / 0.4), cU = Math.max(0, (cur.cassette - 0.3) / 0.7);
+      door.rotation.set(-1.9 * cO * cO * (3 - 2 * cO), 0, 0); cavity.visible = cur.cassette > 0.01;
+      cas.visible = cur.cassette > 0.25; cas.position.set(casBase.x, casBase.y + 0.15 * cU * cU * (3 - 2 * cU), casBase.z);
     }
     var lastT = 0, drag = false, lx = 0, ly = 0, userYaw = 0, userPitch = 0;
     if (opts.interactive) {
