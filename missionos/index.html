@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/400.css">
 <style>
 /* VOICE: mission control, calm and exact. IDEA: a flight director's console. PICTURE: two vehicles re-entering over a curved Earth.
-   COLOUR: black, white, mint for Lumai, coral for the capsule, amber for limits. TYPE: SF/Inter + JetBrains Mono. LAYOUT: picture first, lanes, evidence. */
-:root{--bg:#000;--p:#0c0c0d;--p2:#151517;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.11);--lu:#5cf2b4;--ca:#ff6b5b;--wa:#ffd60a;--er:#ff453a;--bl:#64d2ff;
+   COLOUR: black, white, ice cyan for Lumai, grey for the capsule, amber for limits, red only for a breach. TYPE: SF/Inter + JetBrains Mono. LAYOUT: picture first, lanes, evidence. */
+:root{--bg:#000;--p:#0c0c0d;--p2:#151517;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.11);--lu:#6ee7f9;--ca:#8e8e93;--wa:#ffd60a;--er:#ff453a;--bl:#64d2ff;
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
@@ -50,7 +50,7 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
 <div class="top">
   <div>
     <h1>Two vehicles. One payload.<br>Only one comes back in spec.</h1>
-    <p>Lumai and a ballistic capsule carry the same biology with the same MissionOS. Watch both come home, then check the signed evidence yourself. The physics is simulated; the cryptography is real and never leaves your browser.</p>
+    <p>Lumai and a ballistic capsule of the same mass carry the same biology with the same MissionOS. Watch both come home, then check the signed evidence yourself. The physics is simulated; the cryptography is real and never leaves your browser.</p>
   </div>
   <div class="acts">
     <button class="btn pri" id="b-fly">&#9654; Fly demo mission</button>
@@ -78,7 +78,7 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
 .banner.show{display:block}
 .banner.warn{background:rgba(255,214,10,.07);border-color:rgba(255,214,10,.3);color:#ffe27a}
 .banner.err{background:rgba(255,69,58,.08);border-color:rgba(255,69,58,.35);color:#ff8a80}
-.banner.ok{background:rgba(92,242,180,.07);border-color:rgba(92,242,180,.3);color:#a6f7d2}
+.banner.ok{background:rgba(110,231,249,.07);border-color:rgba(110,231,249,.3);color:#c3f6fd}
 </style>
 <div class="wrapg">
 <div class="main">
@@ -86,7 +86,7 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
     <canvas id="mv" aria-label="Both vehicles' trajectories over a curved Earth"></canvas>
     <div class="ov tl">Phase <b id="ph">Ready</b></div>
     <div class="ov tr"><span id="rate" class="mono" style="font-size:11px"></span><button class="chip" id="b-skip" disabled>Skip to deorbit &#9193;</button></div>
-    <div class="ov bl" id="vleg"><span style="color:var(--lu)">&#9644; Lumai lifting body</span> &nbsp; <span style="color:var(--ca)">&#9644; Ballistic capsule</span></div>
+    <div class="ov bl" id="vleg"><span style="color:var(--lu)">&#9644; Lumai lifting body</span> &nbsp; <span style="color:var(--ca)">&#9644; Ballistic capsule, same mass</span></div>
   </div>
   <div class="faults" id="faults">
     <button class="fb" data-f="co2">Inject CO₂ fault</button><button class="fb" data-f="heat">Heater failure</button><button class="fb" data-f="link">Drop ground link</button>
@@ -101,7 +101,7 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
 .lane .nm{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
 .lane .nm i{width:9px;height:9px;border-radius:50%}
 .st{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;border:1px solid var(--ln);border-radius:980px;padding:4px 9px;color:var(--mu);white-space:nowrap}
-.st.ok{color:var(--lu);border-color:rgba(92,242,180,.4)}.st.bad{color:var(--er);border-color:rgba(255,69,58,.45)}.st.live{color:var(--fg)}
+.st.ok{color:var(--lu);border-color:rgba(110,231,249,.4)}.st.bad{color:var(--er);border-color:rgba(255,69,58,.45)}.st.live{color:var(--fg)}
 .gm{margin-top:14px}
 .gm .row{display:flex;justify-content:space-between;align-items:baseline}
 .gm .now{font-family:var(--mono);font-size:clamp(26px,3.4vw,34px);letter-spacing:-.03em}
@@ -117,7 +117,7 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
 @media(max-width:620px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:12px}.lane .nm{font-size:13.5px}.st{font-size:9.5px;padding:3px 7px}.gm .row{flex-wrap:wrap}.gm .pkv{width:100%}}
 .vd{display:none;margin-top:12px;border-radius:12px;padding:10px 12px;font-size:13px}
 .vd.show{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.vd.ok{background:rgba(92,242,180,.09);color:#a6f7d2}.vd.bad{background:rgba(255,69,58,.1);color:#ff8a80}
+.vd.ok{background:rgba(110,231,249,.09);color:#c3f6fd}.vd.bad{background:rgba(255,69,58,.1);color:#ff8a80}
 .vd button{border:1px solid currentColor;border-radius:980px;padding:6px 12px;font-size:12px;white-space:nowrap;min-height:32px}
 </style>
   <div class="lanes" id="lanes"></div>
@@ -156,13 +156,13 @@ header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:cen
 .e .d{display:none;white-space:pre-wrap;word-break:break-all;color:var(--mu);margin-top:6px;background:var(--p2);border-radius:8px;padding:8px}
 .e.open .d{display:block}
 .e.buf .h::after{content:" · held on board";color:var(--wa)}
-.e.new{animation:fl .8s ease-out}@keyframes fl{from{background:rgba(92,242,180,.12)}to{background:transparent}}
+.e.new{animation:fl .8s ease-out}@keyframes fl{from{background:rgba(110,231,249,.12)}to{background:transparent}}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bt button{border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:11px 8px;font-size:13px;font-weight:500;min-height:44px}
 .bt button.w{grid-column:1/-1}
 .bt button:disabled{opacity:.35;cursor:not-allowed}
 .vres{font-family:var(--mono);font-size:11.5px;line-height:1.6;border-radius:12px;padding:10px 12px;display:none}
-.vres.show{display:block}.vres.ok{background:rgba(92,242,180,.08);color:#a6f7d2}.vres.bad{background:rgba(255,69,58,.1);color:#ff8a80}
+.vres.show{display:block}.vres.ok{background:rgba(110,231,249,.08);color:#c3f6fd}.vres.bad{background:rgba(255,69,58,.1);color:#ff8a80}
 .note{font-size:12px;color:var(--mu);line-height:1.5}
 </style>
 <aside class="side">
@@ -211,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--lu);min-height:28px}
     <div class="lim3"><div><span class="lbl">Temp °C</span><b id="lim-t"></b></div><div><span class="lbl">CO₂ %</span><b id="lim-c"></b></div><div><span class="lbl">Max load</span><b id="lim-g"></b></div></div>
     <span class="hint">Illustrative limits, not validated biological specifications.</span>
   </div>
-  <div class="f"><div class="row"><span class="lbl">Lumai lift-to-drag (0.87 computed at 40°)</span><span class="v" id="ld-v"></span></div><input type="range" id="ld" min="0.3" max="1.22" step="0.01"></div>
+  <div class="f"><div class="row"><span class="lbl">Lumai lift-to-drag (1.26 from our aero database)</span><span class="v" id="ld-v"></span></div><input type="range" id="ld" min="0.3" max="1.3" step="0.01"></div>
   <div class="f"><div class="row"><span class="lbl">Entry flight-path angle</span><span class="v" id="fpa-v"></span></div><input type="range" id="fpa" min="-3" max="-1" step="0.1"></div>
   <div class="f"><div class="row"><span class="lbl">Orbit altitude</span><span class="v" id="alt-v"></span></div><input type="range" id="alt" min="300" max="550" step="10"></div>
   <div class="f"><div class="row"><span class="lbl">Time on orbit</span><span class="v" id="dur-v"></span></div><input type="range" id="dur" min="1" max="30" step="1"></div>
@@ -260,7 +260,7 @@ const PROFILES = {
   neuro: { name: "Neural organoids", sp: 37.0, tt: 0.3, co2: 5.0, tc: 0.8, g: 3.0 }
 };
 const ENV_T = 21.0, CO2_ALERT = 7.0, GROUND_PASS = 2700, LINK_DROP = 5400;
-const cfg = { payload: "liver", ld: 0.87, fpa: -1.5, alt: 400, days: 7, autonomy: true, compare: true, autoFault: true };
+const cfg = { payload: "liver", ld: 1.26, fpa: -1.5, alt: 400, days: 7, autonomy: true, compare: true, autoFault: true };
 const prof = () => PROFILES[cfg.payload];
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -275,9 +275,9 @@ function makeMission(lane, vehicle) {
   const m = { lane, vehicle, entries: [], head: L.ZERO, key: null, sig: null, buffered: [], trail: [], phase: "IDLE", t0: 0,
     T: 37, Tn: 0, C: 5, Cn: 0, heater: "A", co2: "nominal", pending: [], exc: [], open: {}, peakG: 0, g: 0, alt: 0, v: 0, q: 0, s: 0,
     linkUp: true, linkUntil: 0, lastSum: 0, win: null, tser: [], cser: [], gser: [], faults: 0, done: false, proto: {} };
-  m.name = lane === "lumai" ? "Lumai Return" : "Ballistic capsule";
+  m.name = lane === "lumai" ? "Lumai Return" : "Ballistic capsule, same mass";
   m.ld = vehicle === "lift" ? cfg.ld : 0;
-  m.entry = SIM.simulateEntry({ ld: m.ld, gamma0_deg: cfg.fpa });
+  m.entry = SIM.simulateEntry(Object.assign(vehicle === "lift" ? { ld: m.ld } : SIM.CAPSULE, { gamma0_deg: cfg.fpa }));
   m.deorbit = SIM.deorbit({ orbit_km: cfg.alt, mass_kg: 120 });
   m.recovery = vehicle === "lift" ? 2 * 3600 : 12 * 3600;
   m.descent = vehicle === "lift" ? 720 : 520;
@@ -294,7 +294,7 @@ function makeMission(lane, vehicle) {
 
   m.arm = (id) => {
     m.id = (lane === "lumai" ? "LR-" : "CP-") + id;
-    m.config = { mission_id: m.id, payload: Object.assign({ profile: cfg.payload }, prof()), vehicle: { type: vehicle === "lift" ? "lumai_lifting_body" : "ballistic_capsule", lift_to_drag: m.ld, entry_mass_kg: 120, ref_area_m2: 0.512, aero: "modified Newtonian from OML, alpha 40 deg" },
+    m.config = { mission_id: m.id, payload: Object.assign({ profile: cfg.payload }, prof()), vehicle: { type: vehicle === "lift" ? "lumai_lifting_body" : "ballistic_capsule", lift_to_drag: m.ld, entry_mass_kg: 120, aero: vehicle === "lift" ? "lumai-lifting-body aero database, alpha 20 deg" : "blunt capsule, D 0.65 m, Cd 1.05" },
       orbit: { altitude_km: cfg.alt, duration_days: cfg.days }, entry: { interface_alt_km: 80, velocity_ms: 7500, fpa_deg: cfg.fpa }, autonomy: cfg.autonomy };
     m.setPhase("ARMED");
     m.log("MISSION_ARMED", { config: m.config, config_sha256: L.sha256hex(L.canon(m.config)) }, "ground/operator");
@@ -546,17 +546,17 @@ const sel = () => D.missions.find((m) => m.lane === D.sel) || D.missions[0];
 function cv(id) { const c = $(id), W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.font = "10px " + getComputedStyle(document.body).getPropertyValue("--mono"); return [x, W, H]; }
 function series(ctx, W, H, sets, t1, ymin, ymax, band, alert) {
   const pl = 30, pb = 14, pt = 4; const X = (t) => pl + (W - pl - 2) * t / t1, Y = (v) => pt + (H - pt - pb) * (1 - (v - ymin) / (ymax - ymin));
-  if (band) { ctx.fillStyle = "rgba(92,242,180,.07)"; ctx.fillRect(pl, Y(band[1]), W - pl - 2, Y(band[0]) - Y(band[1])); ctx.fillStyle = "#86868b"; ctx.fillText(band[1].toFixed(1), 0, Y(band[1]) + 3); ctx.fillText(band[0].toFixed(1), 0, Y(band[0]) + 3); }
+  if (band) { ctx.fillStyle = "rgba(110,231,249,.07)"; ctx.fillRect(pl, Y(band[1]), W - pl - 2, Y(band[0]) - Y(band[1])); ctx.fillStyle = "#86868b"; ctx.fillText(band[1].toFixed(1), 0, Y(band[1]) + 3); ctx.fillText(band[0].toFixed(1), 0, Y(band[0]) + 3); }
   if (alert != null) { ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(255,214,10,.6)"; ctx.beginPath(); ctx.moveTo(pl, Y(alert)); ctx.lineTo(W - 2, Y(alert)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,214,10,.8)"; ctx.fillText(alert.toFixed(1), 0, Y(alert) + 3); }
   sets.forEach(([d, col]) => { if (!d.length) return; ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); d.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(Math.max(ymin, Math.min(ymax, p[1])))) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); });
 }
 function charts() {
   const p = prof(), lu = D.missions[0], ca = D.missions[1], t1 = Math.max(cfg.days * 86400, D.met);
   let [a, W, H] = cv("#c-t"); const ts = lu ? lu.tser : []; let lo = p.sp - 1.2, hi = p.sp + 0.8; ts.forEach((q) => { lo = Math.min(lo, q[1] - .2); hi = Math.max(hi, q[1] + .2); });
-  series(a, W, H, [[ca ? ca.tser : [], "rgba(255,107,91,.55)"], [ts, "#f5f5f7"]], t1, lo, hi, [p.sp - p.tt, p.sp + p.tt]);
-  [a, W, H] = cv("#c-c"); series(a, W, H, [[ca ? ca.cser : [], "rgba(255,107,91,.55)"], [lu ? lu.cser : [], "#64d2ff"]], t1, 3, 9.6, [p.co2 - p.tc, p.co2 + p.tc], CO2_ALERT);
+  series(a, W, H, [[ca ? ca.tser : [], "rgba(142,142,147,.6)"], [ts, "#f5f5f7"]], t1, lo, hi, [p.sp - p.tt, p.sp + p.tt]);
+  [a, W, H] = cv("#c-c"); series(a, W, H, [[ca ? ca.cser : [], "rgba(142,142,147,.6)"], [lu ? lu.cser : [], "#64d2ff"]], t1, 3, 9.6, [p.co2 - p.tc, p.co2 + p.tc], CO2_ALERT);
   [a, W, H] = cv("#c-g"); const te = lu ? lu.entry.duration_s : 900;
-  series(a, W, H, [[ca ? ca.gser : [], "#ff6b5b"], [lu ? lu.gser : [], "#5cf2b4"]], te, 0, 10, null, p.g);
+  series(a, W, H, [[ca ? ca.gser : [], "#8e8e93"], [lu ? lu.gser : [], "#6ee7f9"]], te, 0, 10, null, p.g);
   a.fillStyle = "#86868b"; a.fillText("0", 18, H - 16); a.fillText("10", 14, 12);
 }
 
@@ -589,13 +589,13 @@ function drawView(t) {
   // predicted paths
   const ghostPath = (m, col) => { const s = m.entry.series; x.setLineDash([2, 4]); x.strokeStyle = col; x.lineWidth = 1; x.beginPath();
     for (let i = 0; i < s.t.length; i += 3) { const pp = P(thS(s.s[i] / 1000), s.h[i] / 1000); i ? x.lineTo(pp[0], pp[1]) : x.moveTo(pp[0], pp[1]); } x.stroke(); x.setLineDash([]); };
-  ghostPath(lu, "rgba(92,242,180,.25)"); if (ca) ghostPath(ca, "rgba(255,107,91,.25)");
+  ghostPath(lu, "rgba(110,231,249,.28)"); if (ca) ghostPath(ca, "rgba(142,142,147,.3)");
   // runway + ocean markers
-  q = P(thS(lu.entry.downrange_km + 150), 0); x.fillStyle = "rgba(92,242,180,.8)"; x.fillRect(q[0] - 12, q[1] - 1, 24, 2);
-  if (ca) { q = P(thS(ca.entry.downrange_km + 8), 0); x.strokeStyle = "rgba(255,107,91,.7)"; x.beginPath(); for (let i = -10; i <= 10; i += 2) x.lineTo(q[0] + i, q[1] + 3 + (i % 4 ? 1.5 : -1.5)); x.stroke(); }
+  q = P(thS(lu.entry.downrange_km + 150), 0); x.fillStyle = "rgba(110,231,249,.85)"; x.fillRect(q[0] - 12, q[1] - 1, 24, 2);
+  if (ca) { q = P(thS(ca.entry.downrange_km + 8), 0); x.strokeStyle = "rgba(142,142,147,.8)"; x.beginPath(); for (let i = -10; i <= 10; i += 2) x.lineTo(q[0] + i, q[1] + 3 + (i % 4 ? 1.5 : -1.5)); x.stroke(); }
   const ms = D.missions.length ? D.missions : [];
   ms.forEach((m, idx) => {
-    const col = m.lane === "lumai" ? "#5cf2b4" : "#ff6b5b";
+    const col = m.lane === "lumai" ? "#6ee7f9" : "#b0b0b5";
     // trail
     if (m.trail.length > 1) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); m.trail.forEach((p, i) => { const th = p[0] < 0 ? thD + (thE - thD) * (p[0] + 1) : thS(p[0]); const pp = P(th, p[1]); i ? x.lineTo(pp[0], pp[1]) : x.moveTo(pp[0], pp[1]); }); x.stroke(); }
     let th, km, ang = 0;
@@ -627,7 +627,7 @@ function drawView(t) {
   if (!ms.length) { const pp = P(0, cfg.alt); x.fillStyle = "#f5f5f7"; x.beginPath(); x.arc(pp[0], pp[1], 3, 0, Math.PI * 2); x.fill(); }
 }
 const ghost = {};
-function predict() { ghost.lu = { entry: SIM.simulateEntry({ ld: cfg.ld, gamma0_deg: cfg.fpa }) }; ghost.ca = { entry: SIM.simulateEntry({ ld: 0, gamma0_deg: cfg.fpa }) }; }
+function predict() { ghost.lu = { entry: SIM.simulateEntry({ ld: cfg.ld, gamma0_deg: cfg.fpa }) }; ghost.ca = { entry: SIM.simulateEntry(Object.assign({}, SIM.CAPSULE, { gamma0_deg: cfg.fpa })) }; }
 
 /* ================= certificate + evidence ================= */
 function openCert(m) {

@@ -22,11 +22,11 @@
     return row[1] * Math.exp(-(km - row[0]) / row[2]);
   }
 
-  // Mass, nose radius and entry state from lumai-lifting-body/configs/entry.json (Sep 2026).
-  // Aerodynamics computed from the OML with modified Newtonian theory (aero/newtonian.py):
-  // planform Sref 0.512 m2, flown at alpha 40 deg: CD 0.525, L/D 0.865.
+  // Mass, nose radius, reference area and entry state from lumai-lifting-body/configs/entry.json.
+  // Aerodynamics from the lumai-lifting-body pipeline (rfd.mission_cli database, reference grid):
+  // alpha 20 deg, hypersonic: CL 0.137, CD 0.109 on Sref 0.78 m2, L/D 1.26.
   var BASELINE = {
-    mass_kg: 120, ref_area_m2: 0.512, nose_radius_m: 0.12, cd: 0.525, ld_alpha40: 0.865,
+    mass_kg: 120, ref_area_m2: 0.78, nose_radius_m: 0.12, cd: 0.109, ld_alpha20: 1.26,
     h0_m: 80000, v0_ms: 7500, gamma0_deg: -1.5,
     terminal_v_ms: 500, terminal_h_m: 10000
   };
@@ -98,5 +98,7 @@
     return { dv_ms: dv, propellant_kg: prop, burn_s: burn, inputs: o };
   }
 
-  root.LumaiSim = { simulateEntry: simulateEntry, deorbit: deorbit, density: density, BASELINE: BASELINE };
+  // Comparison: blunt ballistic capsule of the same mass, 0.65 m diameter, Cd 1.05, nose radius 0.33 m
+  var CAPSULE = { ld: 0, cd: 1.05, ref_area_m2: Math.PI * 0.325 * 0.325, nose_radius_m: 0.33 };
+  root.LumaiSim = { simulateEntry: simulateEntry, deorbit: deorbit, density: density, BASELINE: BASELINE, CAPSULE: CAPSULE };
 })(typeof window !== "undefined" ? window : globalThis);
