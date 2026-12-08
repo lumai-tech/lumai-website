@@ -50,6 +50,7 @@ section{padding:clamp(90px,12vw,150px) 0}
   <symbol id="i-scope" viewBox="0 0 24 24"><path d="M6 21h12M9 21v-2.5a6.5 6.5 0 0 0 9.5-5.8"/><path d="M9.6 3.2l4.2 2.1-3.4 6.8-4.2-2.1z"/><path d="M8 13.5l3 1.5"/></symbol>
   <symbol id="i-cells" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.3"/><circle cx="16.2" cy="9.5" r="2.6"/><circle cx="12" cy="16.3" r="3"/></symbol>
   <symbol id="i-blob" viewBox="0 0 24 24"><path d="M12 3.5c4.5 0 7.5 3.2 7.5 7.4 0 4.6-3.4 9.6-7.6 9.6S4.5 16.4 4.5 12C4.5 7.4 7.6 3.5 12 3.5z"/><circle cx="10" cy="10" r="1.3"/><circle cx="14.4" cy="12.6" r="1.6"/><circle cx="10.6" cy="15.4" r="1"/></symbol>
+  <symbol id="i-crystal" viewBox="0 0 24 24"><path d="M12 2.8l5.5 4.2-2.1 12.2H8.6L6.5 7z"/><path d="M6.5 7h11M12 2.8l-1.6 4.2L12 19.2l1.6-12.2z"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 15c3 0 3.2-6 6.3-6s3.2 6 6.3 6 3.2-6 6.4-6"/><path d="M2.5 19.5h19"/></symbol>
 </svg>
 
@@ -80,15 +81,15 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 </style>
 <nav><div class="wrap">
   <a href="#top" class="logo">LUMAI</a>
-  <div class="links"><a href="#proof">Vehicle</a><a href="#missionos">MissionOS</a><a href="#custody">Custody</a><a href="#programme">Programme</a><a href="#team">Team</a></div>
+  <div class="links"><a href="#proof">Vehicle</a><a href="#missionos">MissionOS</a><a href="#custody">Custody</a><a href="#programme">Programme</a><a href="#manifest">Manifest</a></div>
   <a class="pill solid sm" href="missionos/index.html">Fly the demo</a>
 </div></nav>
 
 <header class="hero" id="top">
   <div class="wrap">
-    <div class="k">Orbital return &amp; payload custody</div>
+    <div class="k">Orbital return for medicine</div>
     <h1>Return from orbit.<br>Gently.</h1>
-    <p class="sub">A reusable lifting-body spacecraft, and the software that brings living biology home intact, with proof.</p>
+    <p class="sub">A reusable lifting-body spacecraft and the custody software that bring cells, tissues and medicines home from orbit: intact, on land and on the record.</p>
     <div class="ctas"><a class="pill solid" href="missionos/index.html">Fly the demo &rarr;</a><a class="pill ghost" href="#proof">Why lift matters</a></div>
   </div>
   <div class="stage" id="stage">
@@ -101,9 +102,9 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
   <div class="wrap">
     <div class="specs">
       <div><b>1.20 m</b><span>length</span></div>
-      <div><b>0.65 m</b><span>span</span></div>
+      <div><b>0.87</b><span>L/D at 40°, computed</span></div>
       <div><b id="vol">135 L</b><span>moulded volume</span></div>
-      <div><b>&lt; 4 g</b><span>entry load, target</span></div>
+      <div><b id="sp-g">1.4 g</b><span>peak load, modelled</span></div>
     </div>
   </div>
 </header>
@@ -121,6 +122,15 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 .nums b small{font-size:.6em;color:var(--mu);font-weight:500;margin-left:4px}
 .nums span{font-size:13px;color:var(--mu)}
 .foot{font-size:12.5px;color:var(--mu);margin-top:16px;max-width:820px}
+.aero{margin-top:18px;border-top:1px solid var(--ln);padding-top:14px}
+.aero summary{cursor:pointer;font-size:15px;font-weight:500;list-style:none;display:flex;align-items:center;gap:8px;min-height:36px}
+.aero summary::before{content:"+";font-family:var(--mono);color:var(--ac);width:14px}
+.aero[open] summary::before{content:"\2212"}
+.aerog{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:10px}
+.aerog ul{list-style:none;display:grid;gap:12px;font-size:15px;color:var(--mu)}
+.aerog li b{color:var(--fg);font-weight:600;margin-right:8px}
+.fig.sm{height:220px}
+@media(max-width:760px){.aerog{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.nums{grid-template-columns:1fr}}
 </style>
 <section class="proof" id="proof">
@@ -137,7 +147,20 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
         <div><b id="n-t">-</b><span>entry time</span></div>
         <div><b id="n-q">-</b><span>peak heat flux</span></div>
       </div>
-      <p class="foot">Computed live in your browser from our analysis baseline: 120 kg, entry at 80 km and 7.5 km/s, planar point-mass model, Sutton-Graves heating. Gliding lowers peak heating but soaks up more total heat, so the heat shield is sized for the whole flight. An engineering estimate, not a flight prediction.</p>
+      <p class="foot">Computed live in your browser. Aerodynamics come from our own outer mould line (modified Newtonian theory, flown at 40° angle of attack); entry from 80 km at 7.5 km/s, 120 kg, Sutton-Graves heating. Gliding lowers peak heating but soaks up more total heat, so the heat shield is sized for the whole flight. An engineering estimate, not a flight prediction.</p>
+      <details class="aero">
+        <summary>See the aerodynamics behind it</summary>
+        <div class="aerog">
+          <div class="fig sm"><canvas id="polar" aria-label="Lift-to-drag ratio versus angle of attack"></canvas></div>
+          <ul>
+            <li><b>1.22</b> best lift-to-drag, at 20° angle of attack</li>
+            <li><b>0.87</b> lift-to-drag at 40°, where we fly through peak heating</li>
+            <li><b>Stable</b> in pitch above about 30°, with the centre of mass at 55% of length</li>
+            <li><b>Flaps</b> trim it at 40°: that needs the centre of mass near 58%, or body-flap deflection</li>
+          </ul>
+        </div>
+        <p class="foot">Body only, 0.51 m² planform, 1.62 m² wetted area. Fins and flaps not yet included. First-order hypersonic estimate; wind tunnel and CFD to follow.</p>
+      </details>
     </div>
   </div>
 </section>
@@ -160,7 +183,7 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
       <p class="sub">MissionOS runs the payload, the vehicle and the paperwork. No crew, no ground team on call.</p>
     </div>
     <div class="tiles reveal">
-      <div class="tile"><svg class="ic"><use href="#i-temp"/></svg><h3>Run</h3><p>Holds 37 °C and 5 % CO₂ and runs the customer's protocol on orbit.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-temp"/></svg><h3>Run</h3><p>Holds the bay at body temperature in a controlled gas, and runs the customer's protocol on orbit.</p></div>
       <div class="tile"><svg class="ic"><use href="#i-shield"/></svg><h3>Protect</h3><p>Catches a fault and fixes it on board, long before the next ground pass.</p></div>
       <div class="tile"><svg class="ic"><use href="#i-chain"/></svg><h3>Prove</h3><p>Writes every reading into a signed, tamper-evident record that ships with the samples.</p></div>
     </div>
@@ -186,7 +209,7 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
   <div class="wrap">
     <div class="reveal">
       <h2>Built like a medical device.<br>Flown like a spacecraft.</h2>
-      <p class="sub">Biology from orbit is only worth something if you can prove what happened to it. MissionOS keeps one unbroken, signed record from the bench to the lab.</p>
+      <p class="sub">Medicine made in orbit is only worth something if a regulator can trust where it has been. MissionOS keeps one unbroken, signed record from the bench to the lab.</p>
     </div>
     <div class="journey reveal">
       <div class="step"><div class="dot"><svg class="ic"><use href="#i-vial"/></svg></div><span>Load</span></div>
@@ -199,20 +222,20 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
     <div class="alcoa reveal" aria-label="ALCOA+ data integrity principles">
       <span><b>A</b>ttributable</span><span><b>L</b>egible</span><span><b>C</b>ontemporaneous</span><span><b>O</b>riginal</span><span><b>A</b>ccurate</span><span>+ Complete</span><span>+ Consistent</span><span>+ Enduring</span><span>+ Available</span>
     </div>
-    <p class="foot reveal">Designed around ALCOA+, the data-integrity principles used in regulated life-science work. MissionOS is in development and not yet validated for GxP use.</p>
+    <p class="foot reveal">Designed around ALCOA+, the data-integrity principles in MHRA and FDA guidance for regulated medicines work. MissionOS is in development and not yet validated for GxP use.</p>
   </div>
 </section>
 
 <section id="payloads">
   <div class="wrap">
     <div class="reveal">
-      <h2>Biology is<br>customer one.</h2>
-      <p class="sub">Microgravity changes how cells grow. Bringing them back intact turns an experiment into a product.</p>
+      <h2>Medicine is<br>customer one.</h2>
+      <p class="sub">Microgravity changes how cells grow and how molecules crystallise. Bringing them back intact turns an experiment into a product.</p>
     </div>
     <div class="tiles reveal">
-      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Cell &amp; tissue manufacturing</h3><p>Liver tissue and cardiac vesicles grown in 3D, without scaffolds or stirring.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Cell &amp; tissue therapies</h3><p>Liver tissue and cardiac vesicles grown in 3D, without scaffolds or stirring.</p></div>
       <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Disease models</h3><p>Organoids and tumour models, back intact for histology and sequencing.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-wave"/></svg><h3>Flight test data</h3><p>Real hypersonic entry data and returned materials from every flight.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-crystal"/></svg><h3>Drug formulation</h3><p>Protein crystals that can grow larger and more uniform without gravity.</p></div>
     </div>
   </div>
 </section>
@@ -243,46 +266,44 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 </section>
 
 <style>
-.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:52px}
-.pp{text-align:left}
-.av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:26px;letter-spacing:-.02em;background:radial-gradient(circle at 30% 25%,#3a3a3c,#141416 70%);border:1px solid var(--ln);overflow:hidden}
+.founder{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin-top:44px;max-width:860px}
+.av{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:34px;letter-spacing:-.02em;background:radial-gradient(circle at 30% 25%,#3a3a3c,#141416 70%);border:1px solid var(--ln);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
-.pp h3{margin-top:16px;font-size:18px}
-.pp .r{font-size:13px;color:var(--ac);margin-top:2px}
-.pp p{font-size:14px;color:var(--mu);margin-top:8px;line-height:1.45}
-@media(max-width:980px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.founder h3{font-size:24px}
+.founder .r{font-size:14px;color:var(--ac);margin-top:2px}
+.founder p{color:var(--mu);margin-top:10px;font-size:16px;max-width:620px}
+@media(max-width:560px){.founder{grid-template-columns:minmax(0,1fr);gap:18px}}
+.manifest{text-align:center;border-top:1px solid var(--ln);background:radial-gradient(80% 60% at 50% 0%,rgba(92,242,180,.08),transparent 70%)}
+.manifest .k{color:var(--ac)}
+.manifest h2{font-size:clamp(48px,8.4vw,104px);margin-top:16px}
+.manifest .sub{margin:18px auto 34px}
+.manifest .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.manifest .mail{margin-top:26px;font-family:var(--mono);font-size:14px;color:var(--mu)}
+footer{border-top:1px solid var(--ln);padding:28px 0 46px;font-size:12px;color:var(--mu)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
-<section id="team">
+<section id="founder">
   <div class="wrap">
-    <div class="reveal"><h2>Doctors, engineers<br>and flight people.</h2></div>
-    <div class="team reveal">
-      <div class="pp"><div class="av">CL</div><h3>Chris Law</h3><div class="r">Founder &amp; CEO</div><p>Doctor and bioengineer. Founded Apian, which flew the world's first chemotherapy by drone.</p></div>
-      <div class="pp"><div class="av">KK</div><h3>Kiki Krishnan</h3><div class="r">Aero Lead</div><p>Former Senior Aerodynamics Lead at Orbex.</p></div>
-      <div class="pp"><div class="av">AW</div><h3>Alex Walsh</h3><div class="r">Propulsion</div><p>Bristol aerospace PhD. Former Head of Propulsion, Bristol HyPower.</p></div>
-      <div class="pp"><div class="av">SS</div><h3>Sam Suchal</h3><div class="r">Structures</div><p>Previously Mercedes-AMG High Performance Powertrains and Tokamak Energy.</p></div>
-      <div class="pp"><div class="av">RS</div><h3>Ruth Singh</h3><div class="r">Chief Science Advisor</div><p>Space biology, NASA GeneLab and Weill Cornell.</p></div>
+    <div class="reveal"><h2>A doctor building<br>a spacecraft.</h2></div>
+    <div class="founder reveal">
+      <div class="av">CL</div>
+      <div>
+        <h3>Dr Chris Law</h3><div class="r">Founder &amp; CEO</div>
+        <p>Medical doctor and bioengineer, Imperial and Barts. Previously founded Apian, which flew the world's first chemotherapy delivery by drone. Building Lumai with a small group of aerospace engineers while we raise.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<style>
-.contact{text-align:center;border-top:1px solid var(--ln)}
-.contact h2{font-size:clamp(52px,9vw,108px)}
-.contact .sub{margin:18px auto 34px}
-.contact .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.contact .mail{margin-top:26px;font-family:var(--mono);font-size:14px;color:var(--mu)}
-footer{border-top:1px solid var(--ln);padding:28px 0 46px;font-size:12px;color:var(--mu)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-</style>
-<section class="contact" id="contact">
+<section class="manifest" id="manifest">
   <div class="wrap reveal">
-    <h2>Fly with us.</h2>
-    <p class="sub">Payload partners, engineers and investors.</p>
+    <div class="k">First orbital return · 2028 target</div>
+    <h2>The first manifest<br>is open.</h2>
+    <p class="sub">Register a payload for our first return flight. No commitment, just a conversation about what you would bring home.</p>
     <div class="ctas">
-      <a class="pill solid" href="mailto:christopher@lumai.tech?subject=Flying%20a%20payload%20with%20Lumai">Fly a payload</a>
-      <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Joining%20Lumai">Join the team</a>
+      <a class="pill solid" href="mailto:christopher@lumai.tech?subject=First%20manifest%3A%20payload%20interest">Register a payload</a>
       <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Investing%20in%20Lumai">Invest</a>
+      <a class="pill ghost" href="mailto:christopher@lumai.tech?subject=Joining%20Lumai">Join</a>
     </div>
     <div class="mail">christopher@lumai.tech</div>
   </div>
@@ -309,9 +330,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     if (view) view.setMode(b.dataset.m);
   }));
 
-  const lift = LumaiSim.simulateEntry({ ld: 0.85 }), ball = LumaiSim.simulateEntry({ ld: 0 });
+  const lift = LumaiSim.simulateEntry({ ld: LumaiSim.BASELINE.ld_alpha40 }), ball = LumaiSim.simulateEntry({ ld: 0 });
   const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
-  $("#pg0").textContent = f1(ball.peak_g) + " g"; $("#pg1").textContent = f1(lift.peak_g) + " g";
+  $("#pg0").textContent = f1(ball.peak_g) + " g"; $("#pg1").textContent = f1(lift.peak_g) + " g"; $("#sp-g").textContent = f1(lift.peak_g) + " g";
   $("#n-g").innerHTML = f1(lift.peak_g) + "<small>vs " + f1(ball.peak_g) + " g</small>";
   $("#n-t").innerHTML = Math.round(lift.duration_s / 60) + " min<small>vs " + Math.round(ball.duration_s / 60) + " min</small>";
   $("#n-q").innerHTML = Math.round(lift.peak_heat_w_cm2) + "<small>vs " + Math.round(ball.peak_heat_w_cm2) + " W/cm²</small>";
@@ -329,6 +350,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     line(ball, "#ff6b5b"); line(lift, "#5cf2b4");
   };
   const ro = new ResizeObserver(draw); ro.observe(gc);
+  // hypersonic polar computed from the OML (aero/newtonian.py): alpha, CL, CD, L/D, Cm
+  const POLAR = [[0,0.0063,0.0729,0.086,0],[5,0.039,0.0786,0.496,0.006],[10,0.0842,0.0944,0.892,0.0095],[15,0.1414,0.1237,1.143,0.0105],[20,0.207,0.1692,1.224,0.0089],[25,0.2764,0.2324,1.189,0.005],[30,0.3442,0.3138,1.097,-0.0009],[35,0.405,0.412,0.983,-0.0086],[40,0.4538,0.5248,0.865,-0.0178],[45,0.4859,0.6482,0.75,-0.0283],[50,0.4981,0.7774,0.641,-0.0396],[55,0.4879,0.907,0.538,-0.0513],[60,0.4546,1.0309,0.441,-0.0632]];
+  const pc = $("#polar"), p2 = pc.getContext("2d");
+  const drawPolar = () => {
+    const W = pc.clientWidth, H = pc.clientHeight; if (!W) return; pc.width = W * dpr; pc.height = H * dpr; p2.setTransform(dpr, 0, 0, dpr, 0, 0); p2.clearRect(0, 0, W, H);
+    const pl = 34, pr = 40, pt = 10, pb = 24, X = (a) => pl + (W - pl - pr) * a / 60, Y = (v) => pt + (H - pt - pb) * (1 - v / 1.4), Ym = (c) => pt + (H - pt - pb) * (0.5 - c / 0.16);
+    p2.font = "11px " + getComputedStyle(document.body).getPropertyValue("--mono"); p2.fillStyle = "#86868b";
+    [0, 0.5, 1].forEach((v) => { p2.strokeStyle = "rgba(255,255,255,.07)"; p2.beginPath(); p2.moveTo(pl, Y(v)); p2.lineTo(W - pr, Y(v)); p2.stroke(); p2.fillText(v.toFixed(1), 4, Y(v) + 4); });
+    [0, 20, 40, 60].forEach((a) => p2.fillText(a + "°", X(a) - 8, H - 6));
+    p2.fillStyle = "rgba(92,242,180,.10)"; p2.fillRect(X(30), pt, X(60) - X(30), H - pt - pb);
+    p2.strokeStyle = "rgba(255,255,255,.35)"; p2.setLineDash([3, 3]); p2.beginPath(); p2.moveTo(X(40), pt); p2.lineTo(X(40), H - pb); p2.stroke(); p2.setLineDash([]);
+    p2.strokeStyle = "#5cf2b4"; p2.lineWidth = 2.2; p2.beginPath(); POLAR.forEach((r, i) => i ? p2.lineTo(X(r[0]), Y(r[3])) : p2.moveTo(X(r[0]), Y(r[3]))); p2.stroke();
+    p2.fillStyle = "#5cf2b4"; p2.fillText("lift / drag", X(5), Y(1.05));
+    p2.fillStyle = "#86868b"; p2.fillText("stable in pitch", X(31), pt + 12); p2.fillText("flown 40°", X(40) + 4, H - pb - 6);
+  };
+  const pro = new ResizeObserver(drawPolar); pro.observe(pc);
 }
 </script>
 </body>

@@ -22,9 +22,11 @@
     return row[1] * Math.exp(-(km - row[0]) / row[2]);
   }
 
-  // Baseline numbers taken from lumai-lifting-body/configs/entry.json (Sep 2026)
+  // Mass, nose radius and entry state from lumai-lifting-body/configs/entry.json (Sep 2026).
+  // Aerodynamics computed from the OML with modified Newtonian theory (aero/newtonian.py):
+  // planform Sref 0.512 m2, flown at alpha 40 deg: CD 0.525, L/D 0.865.
   var BASELINE = {
-    mass_kg: 120, ref_area_m2: 0.78, nose_radius_m: 0.12, cd: 0.45,
+    mass_kg: 120, ref_area_m2: 0.512, nose_radius_m: 0.12, cd: 0.525, ld_alpha40: 0.865,
     h0_m: 80000, v0_ms: 7500, gamma0_deg: -1.5,
     terminal_v_ms: 500, terminal_h_m: 10000
   };

@@ -211,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--lu);min-height:28px}
     <div class="lim3"><div><span class="lbl">Temp °C</span><b id="lim-t"></b></div><div><span class="lbl">CO₂ %</span><b id="lim-c"></b></div><div><span class="lbl">Max load</span><b id="lim-g"></b></div></div>
     <span class="hint">Illustrative limits, not validated biological specifications.</span>
   </div>
-  <div class="f"><div class="row"><span class="lbl">Lumai lift-to-drag</span><span class="v" id="ld-v"></span></div><input type="range" id="ld" min="0.3" max="1.2" step="0.05"></div>
+  <div class="f"><div class="row"><span class="lbl">Lumai lift-to-drag (0.87 computed at 40°)</span><span class="v" id="ld-v"></span></div><input type="range" id="ld" min="0.3" max="1.22" step="0.01"></div>
   <div class="f"><div class="row"><span class="lbl">Entry flight-path angle</span><span class="v" id="fpa-v"></span></div><input type="range" id="fpa" min="-3" max="-1" step="0.1"></div>
   <div class="f"><div class="row"><span class="lbl">Orbit altitude</span><span class="v" id="alt-v"></span></div><input type="range" id="alt" min="300" max="550" step="10"></div>
   <div class="f"><div class="row"><span class="lbl">Time on orbit</span><span class="v" id="dur-v"></span></div><input type="range" id="dur" min="1" max="30" step="1"></div>
@@ -260,7 +260,7 @@ const PROFILES = {
   neuro: { name: "Neural organoids", sp: 37.0, tt: 0.3, co2: 5.0, tc: 0.8, g: 3.0 }
 };
 const ENV_T = 21.0, CO2_ALERT = 7.0, GROUND_PASS = 2700, LINK_DROP = 5400;
-const cfg = { payload: "liver", ld: 0.85, fpa: -1.5, alt: 400, days: 7, autonomy: true, compare: true, autoFault: true };
+const cfg = { payload: "liver", ld: 0.87, fpa: -1.5, alt: 400, days: 7, autonomy: true, compare: true, autoFault: true };
 const prof = () => PROFILES[cfg.payload];
 const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -294,7 +294,7 @@ function makeMission(lane, vehicle) {
 
   m.arm = (id) => {
     m.id = (lane === "lumai" ? "LR-" : "CP-") + id;
-    m.config = { mission_id: m.id, payload: Object.assign({ profile: cfg.payload }, prof()), vehicle: { type: vehicle === "lift" ? "lumai_lifting_body" : "ballistic_capsule", lift_to_drag: m.ld, entry_mass_kg: 120, ref_area_m2: 0.78 },
+    m.config = { mission_id: m.id, payload: Object.assign({ profile: cfg.payload }, prof()), vehicle: { type: vehicle === "lift" ? "lumai_lifting_body" : "ballistic_capsule", lift_to_drag: m.ld, entry_mass_kg: 120, ref_area_m2: 0.512, aero: "modified Newtonian from OML, alpha 40 deg" },
       orbit: { altitude_km: cfg.alt, duration_days: cfg.days }, entry: { interface_alt_km: 80, velocity_ms: 7500, fpa_deg: cfg.fpa }, autonomy: cfg.autonomy };
     m.setPhase("ARMED");
     m.log("MISSION_ARMED", { config: m.config, config_sha256: L.sha256hex(L.canon(m.config)) }, "ground/operator");
