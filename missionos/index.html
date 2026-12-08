@@ -3,693 +3,604 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MissionOS · Lumai</title>
-<meta name="claude:search" content="Interactive mission console that flies a lifting-body spacecraft and a ballistic capsule side by side from orbit, then issues a signed chain-of-custody certificate for each payload. Visitors start a one-click demo, watch both vehicles re-enter over a curved Earth, inject faults, and verify or tamper with a hash-chained ledger. Dark spacecraft mission-control style.">
-<meta name="description" content="Fly Lumai and a ballistic capsule side by side from orbit and get a signed, verifiable chain-of-custody record for each payload.">
+<title>MissionOS · Customer view · Lumai</title>
+<meta name="claude:search" content="Interactive MissionOS customer view from Lumai: a simulated orbital liver-cell culture mission on a dark world map, with live culture conditions, an autonomous protocol, an on-board deviation fix, customer return approval, deorbit, entry and landing, and a signed, verifiable release record.">
+<meta name="description" content="MissionOS customer view: watch a simulated orbital cell-culture mission run itself, come home, and hand over a signed, verifiable record.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.20/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/400.css">
 <style>
-/* VOICE: mission control, calm and exact. IDEA: a flight director's console. PICTURE: two vehicles re-entering over a curved Earth.
-   COLOUR: black, white, ice cyan for Lumai, grey for the capsule, amber for limits, red only for a breach. TYPE: SF/Inter + JetBrains Mono. LAYOUT: picture first, lanes, evidence. */
-:root{--bg:#000;--p:#0c0c0d;--p2:#151517;--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.11);--lu:#6ee7f9;--ca:#8e8e93;--wa:#ffd60a;--er:#ff453a;--bl:#64d2ff;
---sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+/* VOICE: calm, clinical, exact. IDEA: the customer's own mission, live, with the evidence writing itself.
+   PICTURE: a dark dot-matrix Earth with one white track. COLOUR: black, white and greys; amber for a limit, red only for a breach.
+   TYPE: SF Pro / Inter for words, JetBrains Mono for every number. */
+:root{--bg:#000;--p:#0c0c0e;--p2:#111114;--fg:#f5f5f7;--mu:#8e8e93;--mu2:#5a5a5f;--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);--am:#ffd60a;--er:#ff453a;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{font-size:14px;line-height:1.45;overflow-x:clip}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lu);outline-offset:2px}
-.mono{font-family:var(--mono)}
-.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ln)}
+.top .in{max-width:1480px;margin:0 auto;padding:0 20px;height:54px;display:flex;align-items:center;gap:16px}
+.logo{font-weight:600;letter-spacing:.32em;font-size:14px}
+.prod{font-size:13px;color:var(--mu)}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.12em;border:1px solid var(--ln2);border-radius:980px;padding:4px 9px;color:#d2d2d7;white-space:nowrap}
+.sp{flex:1}
+.met{font-family:var(--mono);font-size:12.5px;color:#d2d2d7;white-space:nowrap}
+.met b{font-weight:400;color:var(--fg)}
+.ctl{display:flex;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:7px 14px;font-size:13px;font-weight:500;min-height:34px;white-space:nowrap;border:1px solid var(--ln2);transition:background .2s,border-color .2s,opacity .2s}
+.btn:hover{border-color:rgba(255,255,255,.4)}
+.btn.pri{background:#f5f5f7;color:#000;border-color:#f5f5f7}.btn.pri:hover{background:#fff}
+.btn[disabled]{opacity:.35;cursor:default}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:980px;padding:2px}
+.seg button{font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:980px;color:var(--mu);min-height:28px}
+.seg button.on{background:#f5f5f7;color:#000}
+@media(max-width:900px){.prod,.top .chip.cv{display:none}}
+@media(max-width:640px){.top .in{gap:10px;padding:0 14px}.met .lbl{display:none}#b-skip,#b-fault{display:none}}
+
+/* intro */
+.intro{max-width:1480px;margin:0 auto;padding:22px 20px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.intro h1{font-size:clamp(28px,3.2vw,40px);font-weight:600;letter-spacing:-.04em;line-height:1.02}
+.intro p{color:var(--mu);font-size:15px;max-width:720px;margin-top:8px}
+.intro p b{color:var(--fg);font-weight:500}
+.status{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;border:1px solid var(--ln2);border-radius:980px;padding:9px 16px;white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:#f5f5f7;box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:pulse 2s infinite}
+.status.warn{border-color:rgba(255,214,10,.5);color:var(--am)}.status.warn i{background:var(--am)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+
+/* grid */
+.grid{max-width:1480px;margin:0 auto;padding:0 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.pn{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.pn .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pn .hd b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.c-map{grid-column:span 8;padding:0;display:flex;flex-direction:column}
+.c-cond{grid-column:span 4}
+.c-proto{grid-column:span 5}
+.c-ev{grid-column:span 4}
+.c-rec{grid-column:span 3}
+@media(max-width:1180px){.c-map{grid-column:span 12}.c-cond{grid-column:span 12}.c-proto{grid-column:span 7}.c-ev{grid-column:span 5}.c-rec{grid-column:span 12}}
+@media(max-width:760px){.grid{padding:0 12px 24px;gap:10px}.c-proto,.c-ev{grid-column:span 12}.intro{padding:22px 14px 14px}}
+
+/* map */
+.mapw{position:relative;flex:1;min-height:300px;width:100%}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mhud{position:absolute;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--mu);pointer-events:none;line-height:1.65}
+.mhud b{color:var(--fg);font-weight:400}
+.mhud.tl{left:16px;top:14px}.mhud.tr{right:16px;top:14px;text-align:right}.mhud.bl{left:16px;bottom:12px}
+@media(max-width:1180px){.mapw{flex:none;min-height:0;aspect-ratio:2.4/1}}
+@media(max-width:640px){.mapw{aspect-ratio:1.6/1}.mhud{font-size:9px}.mhud.tr{display:none}}
+
+/* condition tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:1180px) and (min-width:761px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 11px 8px;transition:border-color .3s,background .3s}
+.tile .l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--mu)}
+.tile .l em{font-style:normal;color:var(--mu2)}
+.tile .v{font-family:var(--mono);font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tile .v small{font-size:11px;color:var(--mu);margin-left:3px}
+.tile svg{display:block;width:100%;height:26px;margin-top:4px}
+.tile.warn{border-color:rgba(255,214,10,.55);background:rgba(255,214,10,.05)}.tile.warn .v{color:var(--am)}
+.tile.bad{border-color:rgba(255,69,58,.6)}.tile.bad .v{color:var(--er)}
+.gbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;position:relative}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#f5f5f7;width:0}
+.gbar s{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--am);left:40%}
+
+/* protocol */
+.days{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 1.4fr;gap:3px;margin-bottom:14px}
+.days div{height:22px;border-radius:5px;background:rgba(255,255,255,.05);position:relative;font-family:var(--mono);font-size:9px;color:var(--mu2);display:grid;place-items:center}
+.days div.d{background:rgba(255,255,255,.14);color:#c7c7cc}
+.days div.on{background:#f5f5f7;color:#000}
+.days div.x::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:var(--am)}
+.steps{display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--ln)}
+.st:first-child{border-top:0}
+.st .ic{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mu2);margin-top:2px;display:grid;place-items:center}
+.st.done .ic{background:#f5f5f7;border-color:#f5f5f7}
+.st.done .ic::after{content:"";width:6px;height:3px;border-left:1.6px solid #000;border-bottom:1.6px solid #000;transform:rotate(-45deg) translate(1px,-1px)}
+.st.run .ic{border-color:#f5f5f7;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.st.run .ic::after{content:"";width:6px;height:6px;border-radius:50%;background:#f5f5f7;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.st .t{font-size:13.5px}
+.st.todo .t{color:var(--mu)}
+.st .s{font-family:var(--mono);font-size:10.5px;color:var(--mu);margin-top:2px}
+.st .s em{font-style:normal;color:#c7c7cc}
+.st .w{font-family:var(--mono);font-size:10.5px;color:var(--mu);text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;border-radius:980px;padding:2px 7px;margin-left:6px;vertical-align:1px;border:1px solid rgba(255,214,10,.5);color:var(--am)}
+.tag.ok{border-color:var(--ln2);color:#d2d2d7}
+.approve{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.approve .btn{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,255,255,.08)}}
+
+/* events */
+.ev{font-family:var(--mono);font-size:11.5px;line-height:1.5;max-height:420px;overflow:hidden;position:relative}
+.ev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--p))}
+.e{display:grid;grid-template-columns:86px 74px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05);animation:in .5s ease-out}
+.e:first-child{border-top:0}
+@keyframes in{from{opacity:0;transform:translateY(-4px);background:rgba(255,255,255,.05)}to{opacity:1;transform:none}}
+.e .tm{color:var(--mu)}
+.e .ty{color:var(--mu2);letter-spacing:.06em}
+.e .tx{color:#d2d2d7;font-family:var(--sans);font-size:13px}
+.e.a .ty,.e.a .tx b{color:var(--am)}
+.e.g .tx{color:var(--fg)}
+.e .tx b{font-weight:500;color:var(--fg)}
+@media(max-width:480px){.e{grid-template-columns:70px minmax(0,1fr)}.e .ty{display:none}.tile .l em{display:none}.days div{font-size:7.5px}}
+
+/* record */
+.rec .big{font-family:var(--mono);font-size:30px;letter-spacing:-.02em}
+.rec .big small{font-size:12px;color:var(--mu);margin-left:6px}
+.rec .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-top:1px solid var(--ln)}
+.rec .row span{color:var(--mu)}
+.rec .row b{font-family:var(--mono);font-weight:400;font-size:11.5px;text-align:right;word-break:break-all}
+.rec .ok{color:var(--fg)}.rec .bad{color:var(--er)}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.rbtns .btn{justify-content:center;font-size:12.5px;padding:7px 8px}
+.rbtns .w{grid-column:span 2}
+.res{margin-top:10px;font-size:12.5px;border-radius:10px;padding:9px 11px;display:none;line-height:1.4}
+.res.show{display:block}.res.ok{background:rgba(255,255,255,.06)}.res.bad{background:rgba(255,69,58,.1);color:#ff8a80}
+.ledger{margin-top:12px;font-family:var(--mono);font-size:10.5px;max-height:190px;overflow:hidden;position:relative}
+.ledger::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(transparent,var(--p))}
+.le{padding:5px 0;border-top:1px solid rgba(255,255,255,.05);animation:in .5s ease-out}
+.le .a{display:flex;justify-content:space-between;color:#c7c7cc}.le .a i{font-style:normal;color:var(--mu2)}
+.le .b{color:var(--mu2);word-break:break-all}.le .b em{font-style:normal;color:#d2d2d7}
+
+/* done banner */
+.fin{max-width:1480px;margin:0 auto 12px;padding:0 20px;display:none}
+.fin.show{display:block}
+.fin .in{border:1px solid var(--ln2);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,255,255,.06),transparent)}
+.fin b{font-size:17px;letter-spacing:-.01em}.fin span{color:var(--mu);font-size:14px;display:block;margin-top:2px}
+
+/* release record modal: paper */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 14px}
+.modal.show{display:flex}
+.paper{background:#f5f5f7;color:#1d1d1f;border-radius:16px;max-width:760px;width:100%;padding:34px 36px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.paper .hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1.5px solid #1d1d1f;padding-bottom:16px}
+.paper h2{font-size:28px;letter-spacing:-.03em;line-height:1.05}
+.paper .sm{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:#6e6e73;text-transform:uppercase}
+.paper table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+.paper td{padding:8px 0;border-bottom:1px solid #d2d2d7;vertical-align:top}
+.paper td:first-child{color:#6e6e73;width:42%;padding-right:12px}
+.paper td b{font-weight:600}
+.paper .m{font-family:var(--mono);font-size:11.5px;word-break:break-all}
+.paper .stamp{border:1.5px solid #1d1d1f;border-radius:10px;padding:8px 12px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.1em;white-space:nowrap}
+.paper .stamp b{display:block;font-size:15px;letter-spacing:.04em}
+.paper .cust{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:18px}
+.paper .cust div{border-top:2px solid #1d1d1f;padding-top:6px;font-size:11.5px}
+.paper .cust span{display:block;font-family:var(--mono);font-size:10px;color:#6e6e73}
+.paper .note{font-size:11.5px;color:#6e6e73;margin-top:18px;line-height:1.5}
+.paper .act{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.paper .btn{border-color:#c7c7cc;color:#1d1d1f}.paper .btn.pri{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+@media(max-width:600px){.paper{padding:24px 20px}.paper .cust{grid-template-columns:repeat(3,minmax(0,1fr))}.paper .hdr{flex-direction:column}}
+
+.foot{max-width:1480px;margin:0 auto;padding:6px 20px 40px;font-size:12px;color:var(--mu);line-height:1.55}
+.foot a{color:#d2d2d7;border-bottom:1px solid var(--ln2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;padding-bottom:10px}html.rec .foot{display:none}
 </style>
 </head>
 <body>
-<style>
-header{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(0,0,0,.75);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ln)}
-.logo{font-weight:600;letter-spacing:.3em;font-size:14px}
-.prod{font-size:14px;font-weight:500;color:#d2d2d7}
-.sp{flex:1}
-.met{font-family:var(--mono);font-size:12px;color:var(--mu)}.met b{color:var(--fg);font-weight:400}
-.top{padding:26px 18px 18px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:0 auto}
-.top h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.035em;line-height:1.05;font-weight:600}
-.top p{color:var(--mu);margin-top:8px;max-width:640px;font-size:15px}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.btn{border-radius:980px;padding:12px 20px;font-weight:600;font-size:15px;min-height:44px;transition:transform .15s,background .2s,opacity .2s;white-space:nowrap}
-.btn.pri{background:var(--fg);color:#000}.btn.pri:hover{background:#fff;transform:translateY(-1px)}
-.btn.sec{border:1px solid rgba(255,255,255,.25);font-weight:500}.btn.sec:hover{border-color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-</style>
-<header>
-  <a href="../index.html" class="logo">LUMAI</a><span class="prod">MissionOS</span><span class="sp"></span>
-  <span class="met">MET <b id="h-met">0d 00:00:00</b></span>
-</header>
+<header class="top"><div class="in">
+  <a class="logo" href="../index.html">LUMAI</a><span class="prod">MissionOS</span><span class="chip cv">CUSTOMER VIEW</span>
+  <div class="sp"></div>
+  <div class="met"><span class="lbl">MET </span><b id="met">10d 16:00:00</b></div>
+  <div class="ctl">
+    <button class="btn pri" id="b-run">&#9654; Run</button>
+    <div class="seg" role="group" aria-label="Speed"><button data-s="1" class="on">1&times;</button><button data-s="3">3&times;</button></div>
+    <button class="btn" id="b-fault" title="Restrict the oxygen supply and watch MissionOS respond">Inject fault</button>
+    <button class="btn" id="b-skip">Skip to return</button>
+  </div>
+</div></header>
 
-<div class="top">
+<section class="intro">
   <div>
-    <h1>Two vehicles. One payload.<br>Only one comes back in spec.</h1>
-    <p>Lumai and a ballistic capsule of the same mass carry the same biology with the same MissionOS. Watch both come home, then check the signed evidence yourself. The physics is simulated; the cryptography is real and never leaves your browser.</p>
+    <div class="k">Mission LR-001 · Liver cell spheroids · Protocol LS-3</div>
+    <h1>Your experiment, live from orbit.</h1>
+    <p>Day 10 of an 11-day culture. MissionOS runs your protocol on board, fixes problems before the ground hears about them, flies the cells home and <b>hands you one signed record of everything.</b></p>
   </div>
-  <div class="acts">
-    <button class="btn pri" id="b-fly">&#9654; Fly demo mission</button>
-    <button class="btn sec" id="b-set">Customise</button>
+  <div class="status" id="status"><i></i><span id="status-t">ON ORBIT · CULTURE</span></div>
+</section>
+
+<div class="fin" id="done"><div class="in"><div><b>Mission complete. Payload in specification.</b><span>Every reading, step, decision and transfer of custody is in one signed record.</span></div><button class="btn pri" id="b-cert2">Open release record</button></div></div>
+
+<main class="grid">
+  <section class="pn c-map" aria-label="Ground track map">
+    <div class="mapw"><canvas id="map"></canvas>
+      <div class="mhud tl"><b>LUMAI-1</b> · 400 km sun-synchronous<br><span id="m-pos">-</span></div>
+      <div class="mhud tr">ALTITUDE <b id="m-alt">400</b> km<br>SPEED <b id="m-spd">7.67</b> km/s</div>
+      <div class="mhud bl" id="m-leg">&#9643; GROUND STATION &nbsp; &#9711; LANDING ZONE (STUDY)</div>
+    </div>
+  </section>
+
+  <section class="pn c-cond" aria-label="Culture conditions">
+    <div class="hd"><b>Culture conditions</b><span class="k" id="c-note">ALL IN RANGE</span></div>
+    <div class="tiles">
+      <div class="tile" id="t-temp"><div class="l">TEMPERATURE<em>36.5–37.5</em></div><div class="v" id="v-temp">37.00<small>°C</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-temp" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-co2"><div class="l">CO₂<em>4.5–5.5</em></div><div class="v" id="v-co2">5.00<small>%</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-co2" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-do"><div class="l">DISSOLVED O₂<em>&ge; 45</em></div><div class="v" id="v-do">60<small>% sat</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-do" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-ph"><div class="l">pH<em>7.2–7.5</em></div><div class="v" id="v-ph">7.35</div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-ph" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-glc"><div class="l">GLUCOSE<em>&ge; 20</em></div><div class="v" id="v-glc">24.0<small>mM</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-glc" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-lac"><div class="l">LACTATE<em>&le; 10</em></div><div class="v" id="v-lac">5.0<small>mM</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-lac" fill="none" stroke="#f5f5f7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-img"><div class="l">IMAGING<em>EVERY 6 H</em></div><div class="v" id="v-img">2,752<small>frames</small></div><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path id="s-img" fill="none" stroke="#8e8e93" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="tile" id="t-g"><div class="l">LOAD ON CELLS<em>&le; 4 g</em></div><div class="v" id="v-g">0.00<small>g</small></div><div class="gbar"><i id="g-fill"></i><s></s></div><div class="k" id="g-peak" style="margin-top:7px;font-size:9px">MICROGRAVITY</div></div>
+    </div>
+  </section>
+
+  <section class="pn c-proto" aria-label="Protocol">
+    <div class="hd"><b>Protocol LS-3</b><span class="k">RUN ON BOARD</span></div>
+    <div class="days" id="days"></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section class="pn c-ev" aria-label="Events">
+    <div class="hd"><b>What MissionOS did</b><span class="k">NEWEST FIRST</span></div>
+    <div class="ev" id="ev"></div>
+  </section>
+
+  <section class="pn c-rec rec" aria-label="Signed record">
+    <div class="hd"><b>Signed record</b><span class="k">SHA-256 · ECDSA</span></div>
+    <div class="big" id="r-n">0<small>entries</small></div>
+    <div class="row"><span>Chain</span><b id="r-chain" class="ok">Unbroken</b></div>
+    <div class="row"><span>Head</span><b id="r-head">-</b></div>
+    <div class="row"><span>Signing key</span><b id="r-key">generating…</b></div>
+    <div class="rbtns">
+      <button class="btn" id="b-verify">Verify</button><button class="btn" id="b-tamper">Tamper test</button>
+      <button class="btn" id="b-dl">Download</button><button class="btn pri" id="b-cert" disabled>Release record</button>
+    </div>
+    <div class="res" id="res"></div>
+    <div class="ledger" id="ledger"></div>
+  </section>
+</main>
+
+<p class="foot">A simulated mission, running in your browser. Orbit, entry and culture behaviour come from engineering models; the hashing and signatures are real. MissionOS has run live culture telemetry and autonomous thermal control on the bench since April 2026. It is in development and not yet validated for GxP use. <a href="../index.html">Back to lumai.tech</a></p>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="cert-h">
+  <div class="paper">
+    <div class="hdr">
+      <div><div class="sm">MissionOS · Release record</div><h2 id="cert-h">Mission LR-001<br>Liver cell spheroids</h2></div>
+      <div class="stamp" id="c-stamp">VERIFIED<b>IN SPEC</b></div>
+    </div>
+    <table id="c-tab"></table>
+    <div class="cust" id="c-cust"></div>
+    <p class="note">Simulated demonstration record. Designed around ALCOA+ data-integrity principles; MissionOS is not yet validated for GxP use. Verify this record yourself: download the bundle and recompute every hash, or check the signature with the public key it contains.</p>
+    <div class="act"><button class="btn pri" id="c-dl">Download bundle</button><button class="btn" id="c-close">Close</button></div>
   </div>
 </div>
-
-<style>
-.wrapg{max-width:1440px;margin:0 auto;padding:0 18px 40px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
-@media(max-width:1100px){.wrapg{grid-template-columns:minmax(0,1fr)}}
-.main{display:flex;flex-direction:column;gap:14px}
-.view{position:relative;height:clamp(280px,46vh,480px);border:1px solid var(--ln);border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0b0d12 0%,#000 60%)}
-.view canvas{position:absolute;inset:0;width:100%;height:100%}
-.ov{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);pointer-events:none}
-.ov b{color:var(--fg);font-weight:400}
-.ov.tl{top:14px;left:16px}.ov.tr{top:10px;right:12px;pointer-events:auto;display:flex;gap:6px;align-items:center}
-.ov.bl{bottom:12px;left:16px}
-.chip{border:1px solid var(--ln);border-radius:980px;padding:6px 11px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg);background:rgba(0,0,0,.4);min-height:30px}
-.chip:disabled{opacity:.35}
-.faults{display:none;gap:8px;flex-wrap:wrap}
-.faults.show{display:flex}
-.fb{border:1px solid rgba(255,214,10,.35);color:var(--wa);background:rgba(255,214,10,.06);border-radius:980px;padding:9px 14px;font-size:13px;min-height:40px}
-.fb:disabled{opacity:.35}
-.banner{border-radius:14px;padding:12px 14px;font-size:14px;display:none;border:1px solid}
-.banner.show{display:block}
-.banner.warn{background:rgba(255,214,10,.07);border-color:rgba(255,214,10,.3);color:#ffe27a}
-.banner.err{background:rgba(255,69,58,.08);border-color:rgba(255,69,58,.35);color:#ff8a80}
-.banner.ok{background:rgba(110,231,249,.07);border-color:rgba(110,231,249,.3);color:#c3f6fd}
-</style>
-<div class="wrapg">
-<div class="main">
-  <div class="view" id="view">
-    <canvas id="mv" aria-label="Both vehicles' trajectories over a curved Earth"></canvas>
-    <div class="ov tl">Phase <b id="ph">Ready</b></div>
-    <div class="ov tr"><span id="rate" class="mono" style="font-size:11px"></span><button class="chip" id="b-skip" disabled>Skip to deorbit &#9193;</button></div>
-    <div class="ov bl" id="vleg"><span style="color:var(--lu)">&#9644; Lumai lifting body</span> &nbsp; <span style="color:var(--ca)">&#9644; Ballistic capsule, same mass</span></div>
-  </div>
-  <div class="faults" id="faults">
-    <button class="fb" data-f="co2">Inject CO₂ fault</button><button class="fb" data-f="heat">Heater failure</button><button class="fb" data-f="link">Drop ground link</button>
-  </div>
-  <div class="banner" id="banner"></div>
-
-<style>
-.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.lanes.one{grid-template-columns:minmax(0,1fr)}
-.lane{border:1px solid var(--ln);border-radius:18px;padding:14px;background:var(--p)}
-.lane .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lane .nm{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
-.lane .nm i{width:9px;height:9px;border-radius:50%}
-.st{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;border:1px solid var(--ln);border-radius:980px;padding:4px 9px;color:var(--mu);white-space:nowrap}
-.st.ok{color:var(--lu);border-color:rgba(110,231,249,.4)}.st.bad{color:var(--er);border-color:rgba(255,69,58,.45)}.st.live{color:var(--fg)}
-.gm{margin-top:14px}
-.gm .row{display:flex;justify-content:space-between;align-items:baseline}
-.gm .now{font-family:var(--mono);font-size:clamp(26px,3.4vw,34px);letter-spacing:-.03em}
-.gm .now small{font-size:13px;color:var(--mu);margin-left:3px}
-.bar{position:relative;height:10px;border-radius:6px;background:#1c1c1f;margin-top:24px;overflow:visible}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;width:0}
-.bar .pk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;left:0;opacity:.7}
-.bar .lim{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--wa)}
-.bar .lim::after{content:attr(data-l);position:absolute;top:-17px;left:-12px;font-family:var(--mono);font-size:10px;color:var(--wa);white-space:nowrap}
-.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
-.kv div{background:var(--p2);border-radius:10px;padding:8px}
-.kv b{display:block;font-family:var(--mono);font-weight:400;font-size:13px;margin-top:2px;white-space:nowrap}
-@media(max-width:620px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:12px}.lane .nm{font-size:13.5px}.st{font-size:9.5px;padding:3px 7px}.gm .row{flex-wrap:wrap}.gm .pkv{width:100%}}
-.vd{display:none;margin-top:12px;border-radius:12px;padding:10px 12px;font-size:13px}
-.vd.show{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.vd.ok{background:rgba(110,231,249,.09);color:#c3f6fd}.vd.bad{background:rgba(255,69,58,.1);color:#ff8a80}
-.vd button{border:1px solid currentColor;border-radius:980px;padding:6px 12px;font-size:12px;white-space:nowrap;min-height:32px}
-</style>
-  <div class="lanes" id="lanes"></div>
-
-<style>
-.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}}
-.ch{border:1px solid var(--ln);border-radius:16px;padding:12px;background:var(--p)}
-.ch .fig{position:relative;height:130px;margin-top:8px}
-.ch canvas{position:absolute;inset:0;width:100%;height:100%}
-.evs{font-family:var(--mono);font-size:11.5px;color:var(--mu);line-height:1.75;max-height:150px;overflow:auto;border:1px solid var(--ln);border-radius:16px;padding:12px;background:var(--p)}
-.evs b{color:var(--fg);font-weight:400}.evs .L{color:var(--lu)}.evs .C{color:var(--ca)}
-</style>
-  <div class="charts">
-    <div class="ch"><div class="lbl">Bay temperature · °C</div><div class="fig"><canvas id="c-t"></canvas></div></div>
-    <div class="ch"><div class="lbl">Bay CO₂ · %</div><div class="fig"><canvas id="c-c"></canvas></div></div>
-    <div class="ch"><div class="lbl">Entry load · g</div><div class="fig"><canvas id="c-g"></canvas></div></div>
-  </div>
-  <div class="evs" id="evs"><div>Press <b>Fly demo mission</b>. It takes about a minute.</div></div>
-</div>
-
-<style>
-.side{display:flex;flex-direction:column;gap:12px}
-.box{border:1px solid var(--ln);border-radius:18px;padding:14px;background:var(--p)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--p2);border-radius:11px;padding:3px;gap:3px;margin:10px 0}
-.tabs button{border-radius:8px;padding:8px;font-size:12.5px;color:var(--mu);min-height:34px}
-.tabs button.on{background:#2c2c2e;color:var(--fg)}
-.lh{display:flex;justify-content:space-between;align-items:baseline}
-.lh .n{font-family:var(--mono);font-size:22px}
-.hh{font-family:var(--mono);font-size:10.5px;color:var(--mu);word-break:break-all;margin-top:4px}
-.list{font-family:var(--mono);font-size:11px;height:clamp(260px,40vh,460px);overflow:auto;border-top:1px solid var(--ln);margin-top:10px}
-.e{padding:8px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
-.e .t{display:flex;justify-content:space-between;gap:8px}
-.e .ty{color:var(--fg)}.e .ty.F{color:var(--er)}.e .ty.A{color:var(--wa)}.e .ty.G{color:var(--lu)}
-.e .h{color:#5a5a5e;margin-top:2px}
-.e .d{display:none;white-space:pre-wrap;word-break:break-all;color:var(--mu);margin-top:6px;background:var(--p2);border-radius:8px;padding:8px}
-.e.open .d{display:block}
-.e.buf .h::after{content:" · held on board";color:var(--wa)}
-.e.new{animation:fl .8s ease-out}@keyframes fl{from{background:rgba(110,231,249,.12)}to{background:transparent}}
-.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bt button{border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:11px 8px;font-size:13px;font-weight:500;min-height:44px}
-.bt button.w{grid-column:1/-1}
-.bt button:disabled{opacity:.35;cursor:not-allowed}
-.vres{font-family:var(--mono);font-size:11.5px;line-height:1.6;border-radius:12px;padding:10px 12px;display:none}
-.vres.show{display:block}.vres.ok{background:rgba(110,231,249,.08);color:#c3f6fd}.vres.bad{background:rgba(255,69,58,.1);color:#ff8a80}
-.note{font-size:12px;color:var(--mu);line-height:1.5}
-</style>
-<aside class="side">
-  <div class="box">
-    <div class="lh"><span class="lbl">Custody ledger · SHA-256</span><span class="n" id="l-n">0</span></div>
-    <div class="tabs" id="tabs"><button data-l="lumai" class="on">Lumai</button><button data-l="capsule">Capsule</button></div>
-    <div class="hh" id="l-head">head 000000000000…</div>
-    <div class="list" id="list"></div>
-  </div>
-  <div class="bt">
-    <button id="b-cert" class="w" disabled>Open Return Certificate</button>
-    <button id="b-verify" disabled>Verify chain</button>
-    <button id="b-tamper" disabled>Tamper test</button>
-    <button id="b-dl" disabled>Download bundle</button>
-    <button id="b-file">Verify a file…</button>
-  </div>
-  <input type="file" id="file" accept="application/json,.json" hidden>
-  <div class="vres" id="vres"></div>
-  <p class="note">Every record is hashed with the one before it, so changing any past value breaks the chain. The final hash is signed with an ECDSA P-256 key made in your browser for this mission. Not a GxP record.</p>
-</aside>
-</div>
-
-<style>
-.sheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
-.sheet.show{display:flex}
-.sh{background:#111113;border:1px solid var(--ln);border-radius:22px;max-width:460px;width:100%;padding:22px;max-height:92svh;overflow:auto}
-.sh h2{font-size:20px;letter-spacing:-.02em}
-.f{display:flex;flex-direction:column;gap:6px;margin-top:16px}
-.f .row{display:flex;justify-content:space-between;align-items:center}
-.f .v{font-family:var(--mono);font-size:12.5px}
-select{width:100%;background:var(--p2);color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:11px;font:inherit;font-size:16px}
-input[type=range]{width:100%;accent-color:var(--lu);min-height:28px}
-.lim3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.lim3 div{background:var(--p2);border-radius:10px;padding:8px}.lim3 b{display:block;font-family:var(--mono);font-weight:400;font-size:13px}
-.tgr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
-.tg{width:48px;height:28px;border-radius:14px;background:#3a3a3c;position:relative;transition:background .2s;flex:none}
-.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
-.tg.on{background:var(--lu)}.tg.on::after{left:23px}
-.hint{font-size:12px;color:var(--mu)}
-.sh .acts{margin-top:22px}
-</style>
-<div class="sheet" id="sheet" role="dialog" aria-label="Mission settings"><div class="sh">
-  <h2>Customise mission</h2>
-  <div class="f"><span class="lbl">Payload</span>
-    <select id="payload"><option value="liver">Liver tissue constructs</option><option value="ev">Cardiac extracellular vesicles</option><option value="neuro">Neural organoids</option></select>
-    <div class="lim3"><div><span class="lbl">Temp °C</span><b id="lim-t"></b></div><div><span class="lbl">CO₂ %</span><b id="lim-c"></b></div><div><span class="lbl">Max load</span><b id="lim-g"></b></div></div>
-    <span class="hint">Illustrative limits, not validated biological specifications.</span>
-  </div>
-  <div class="f"><div class="row"><span class="lbl">Lumai lift-to-drag (1.26 from our aero database)</span><span class="v" id="ld-v"></span></div><input type="range" id="ld" min="0.3" max="1.3" step="0.01"></div>
-  <div class="f"><div class="row"><span class="lbl">Entry flight-path angle</span><span class="v" id="fpa-v"></span></div><input type="range" id="fpa" min="-3" max="-1" step="0.1"></div>
-  <div class="f"><div class="row"><span class="lbl">Orbit altitude</span><span class="v" id="alt-v"></span></div><input type="range" id="alt" min="300" max="550" step="10"></div>
-  <div class="f"><div class="row"><span class="lbl">Time on orbit</span><span class="v" id="dur-v"></span></div><input type="range" id="dur" min="1" max="30" step="1"></div>
-  <div class="tgr"><div><div style="font-weight:500">On-board autonomy</div><div class="hint">Off: faults wait 45 min for the next ground pass</div></div><button class="tg on" id="t-auto" aria-label="On-board autonomy"></button></div>
-  <div class="tgr"><div><div style="font-weight:500">Fly the capsule alongside</div><div class="hint">Same payload and MissionOS, no lift</div></div><button class="tg on" id="t-cmp" aria-label="Compare with capsule"></button></div>
-  <div class="tgr"><div><div style="font-weight:500">Auto-inject a CO₂ fault</div><div class="hint">Shows MissionOS recovering on its own</div></div><button class="tg on" id="t-fault" aria-label="Auto-inject fault"></button></div>
-  <div class="acts"><button class="btn pri" id="b-go">&#9654; Fly this mission</button><button class="btn sec" id="b-close">Close</button></div>
-</div></div>
-
-<style>
-.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:36px 14px}
-.modal.show{display:flex}
-.cert{background:#fff;color:#1d1d1f;border-radius:22px;max-width:760px;width:100%;padding:36px 36px 30px}
-@media(max-width:560px){.cert{padding:24px 18px}}
-.cert .tp{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.cert .brand{font-weight:600;letter-spacing:.3em;font-size:13px}
-.cert h3{font-size:30px;letter-spacing:-.03em;margin:16px 0 4px;line-height:1.05}
-.cert .sb{color:#6e6e73;font-size:14px}
-.verdict{margin:22px 0;border-radius:16px;padding:16px 18px}
-.verdict.pass{background:#e8f8f0;color:#0a6b47}.verdict.fail{background:#fdecea;color:#b3261e}
-.verdict b{display:block;font-size:19px}
-.verdict ul{margin:8px 0 0 18px;font-size:14px}
-.cg{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
-@media(max-width:560px){.cg{grid-template-columns:1fr}}
-.cg div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5e5ea;font-size:13.5px}
-.cg span{color:#6e6e73}.cg b{font-weight:500;font-family:var(--mono);font-size:12.5px;text-align:right}
-.cert .sec{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6e6e73;margin:22px 0 8px}
-.cert .hash{font-family:var(--mono);font-size:11px;word-break:break-all;color:#3a3a3c;background:#f5f5f7;border-radius:10px;padding:10px 12px;line-height:1.6}
-.cert .ft{font-size:11.5px;color:#6e6e73;margin-top:18px;line-height:1.5}
-.cert .ca{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.cert .ca button{border-radius:980px;padding:10px 18px;font-size:14px;font-weight:500;min-height:42px}
-.cert .ca .a1{background:#1d1d1f;color:#fff}.cert .ca .a2{border:1px solid #d2d2d7;color:#1d1d1f}
-@media print{body *{visibility:hidden}.modal,.modal *{visibility:visible}.modal{position:absolute;inset:0;background:#fff;padding:0;display:block}.cert{max-width:none;border-radius:0}.cert .ca{display:none}}
-</style>
-<div class="modal" id="modal"><div class="cert" id="cert"></div></div>
 
 <script src="../assets/lumai-sim.js"></script>
 <script src="../assets/ledger.js"></script>
+<script src="../assets/landdots.js"></script>
 <script>
-{
-const $ = (s) => document.querySelector(s), L = window.MissionLedger, SIM = window.LumaiSim;
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const PROFILES = {
-  liver: { name: "Liver tissue constructs", sp: 37.0, tt: 0.5, co2: 5.0, tc: 1.0, g: 4.0 },
-  ev: { name: "Cardiac extracellular vesicles", sp: 37.0, tt: 0.5, co2: 5.0, tc: 1.0, g: 6.0 },
-  neuro: { name: "Neural organoids", sp: 37.0, tt: 0.3, co2: 5.0, tc: 0.8, g: 3.0 }
-};
-const ENV_T = 21.0, CO2_ALERT = 7.0, GROUND_PASS = 2700, LINK_DROP = 5400;
-const cfg = { payload: "liver", ld: 1.26, fpa: -1.5, alt: 400, days: 7, autonomy: true, compare: true, autoFault: true };
-const prof = () => PROFILES[cfg.payload];
-const r = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
-const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-const fmet = (s) => { s = Math.max(0, s); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); return d + "d " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(Math.floor(s - m * 60)).padStart(2, "0"); };
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+  const L = window.MissionLedger, SIM = window.LumaiSim;
+  const Q = new URLSearchParams(location.search);
+  const D2R = Math.PI / 180, R = 6371e3, MU = 3.986004418e14, A = R + 400e3, N = Math.sqrt(MU / (A * A * A)), PER = 2 * Math.PI / N, WE = 7.2921159e-5, INC = 97.03 * D2R;
+  const DAY = 86400, H = 3600, MIN = 60;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const nz = (t, k) => Math.sin(t * 0.0137 * k + k) * 0.55 + Math.sin(t * 0.0049 * k + 2.1 * k) * 0.45;
 
-/* ================= director ================= */
-const D = { missions: [], met: 0, running: false, slowUntil: 0, ff: false, epoch: 0, script: [], sel: "lumai", done: false };
-
-/* ================= mission ================= */
-function makeMission(lane, vehicle) {
-  const m = { lane, vehicle, entries: [], head: L.ZERO, key: null, sig: null, buffered: [], trail: [], phase: "IDLE", t0: 0,
-    T: 37, Tn: 0, C: 5, Cn: 0, heater: "A", co2: "nominal", pending: [], exc: [], open: {}, peakG: 0, g: 0, alt: 0, v: 0, q: 0, s: 0,
-    linkUp: true, linkUntil: 0, lastSum: 0, win: null, tser: [], cser: [], gser: [], faults: 0, done: false, proto: {} };
-  m.name = lane === "lumai" ? "Lumai Return" : "Ballistic capsule, same mass";
-  m.ld = vehicle === "lift" ? cfg.ld : 0;
-  m.entry = SIM.simulateEntry(Object.assign(vehicle === "lift" ? { ld: m.ld } : SIM.CAPSULE, { gamma0_deg: cfg.fpa }));
-  m.deorbit = SIM.deorbit({ orbit_km: cfg.alt, mass_kg: 120 });
-  m.recovery = vehicle === "lift" ? 2 * 3600 : 12 * 3600;
-  m.descent = vehicle === "lift" ? 720 : 520;
-  m.resetWin = () => { m.win = { tmin: 99, tmax: -99, cmin: 99, cmax: -99, n: 0, ts: 0, cs: 0 }; };
-  m.resetWin();
-  m.log = (type, data, actor) => {
-    const e = { seq: m.entries.length, met_s: r(D.met, 1), utc: new Date(D.epoch + D.met * 1000).toISOString(), actor: actor || "missionos/fcc", type, data: data || {}, prev: m.head };
-    e.hash = L.entryHash(e); m.head = e.hash; m.entries.push(e);
-    const buf = !m.linkUp; if (buf) m.buffered.push(e.seq);
-    UI.onLog(m, e, buf); return e;
-  };
-  m.say = (msg) => UI.event(m, msg);
-  m.setPhase = (p) => { m.phase = p; m.t0 = D.met; UI.lane(m); };
-
-  m.arm = (id) => {
-    m.id = (lane === "lumai" ? "LR-" : "CP-") + id;
-    m.config = { mission_id: m.id, payload: Object.assign({ profile: cfg.payload }, prof()), vehicle: { type: vehicle === "lift" ? "lumai_lifting_body" : "ballistic_capsule", lift_to_drag: m.ld, entry_mass_kg: 120, aero: vehicle === "lift" ? "lumai-lifting-body aero database, alpha 20 deg" : "blunt capsule, D 0.65 m, Cd 1.05" },
-      orbit: { altitude_km: cfg.alt, duration_days: cfg.days }, entry: { interface_alt_km: 80, velocity_ms: 7500, fpa_deg: cfg.fpa }, autonomy: cfg.autonomy };
-    m.setPhase("ARMED");
-    m.log("MISSION_ARMED", { config: m.config, config_sha256: L.sha256hex(L.canon(m.config)) }, "ground/operator");
-    return L.genKey().then((k) => { m.key = k; if (k && crypto.subtle) return crypto.subtle.exportKey("jwk", k.publicKey).then((j) => { m.fp = L.fingerprint(j); m.log("SIGNING_KEY_ISSUED", { alg: "ECDSA P-256 / SHA-256", key_fingerprint: m.fp }, "missionos/keystore"); }); m.log("SIGNING_KEY_ISSUED", { alg: "unavailable", key_fingerprint: null }, "missionos/keystore"); });
-  };
-  m.launch = () => {
-    m.setPhase("ACTIVE");
-    m.log("ORBIT_INSERTION", { altitude_km: cfg.alt, ascent: "rideshare, not simulated" });
-    m.log("BAY_CONTROL_ACTIVE", { temp_setpoint_c: prof().sp, co2_setpoint_pct: prof().co2 }, "missionos/bay");
-  };
-  m.inject = (kind) => {
-    if (m.phase !== "ACTIVE" && !(kind === "link" && m.phase === "DEORBIT")) return;
-    if (kind === "co2" && m.co2 === "nominal") { m.co2 = "leak"; m.faults++; m.log("FAULT_INJECTED", { channel: "co2", description: "CO2 regulator stuck open" }, "ground/test"); }
-    if (kind === "heat" && m.heater === "A") { m.heater = "A_FAILED"; m.faults++; m.log("FAULT_INJECTED", { channel: "thermal", description: "primary heater A open circuit" }, "ground/test"); }
-    if (kind === "link" && m.linkUp) { m.linkUp = false; m.linkUntil = D.met + LINK_DROP; m.log("LINK_LOST", { reacquire_in_s: LINK_DROP }); }
-  };
-  function track(ch, val, lo, hi) {
-    const out = val < lo || val > hi, o = m.open[ch];
-    if (out && !o) { m.open[ch] = { channel: ch, start: D.met, peak: val }; m.log("EXCURSION_OPEN", { channel: ch, value: r(val), limits: [lo, hi] }, "missionos/bay"); }
-    else if (out && o) { if (Math.abs(val - (lo + hi) / 2) > Math.abs(o.peak - (lo + hi) / 2)) o.peak = val; }
-    else if (!out && o) { o.dur = r(D.met - o.start, 0); m.exc.push(o); delete m.open[ch]; m.log("EXCURSION_CLOSED", { channel: ch, duration_s: o.dur, peak: r(o.peak) }, "missionos/bay"); }
+  /* ---------- return trajectory, from the repo-derived aero ---------- */
+  const ENTRY = SIM.simulateEntry({ ld: 1.26, cd: 0.109, ref_area_m2: 0.78, nose_radius_m: 0.12 });
+  const T_BURN = 120, T_COAST = 2150, T_DESC = 600, T_ENTRY = ENTRY.duration_s;
+  const T_L = 11 * DAY + 9 * H + 40 * MIN;                       // touchdown
+  const T_EI = T_L - T_DESC - T_ENTRY, T_B = T_EI - T_COAST, T_GO = T_B - 40 * MIN;
+  const T_REC = T_L + 45 * MIN, T_HAND = T_L + 6 * H, T_END = T_HAND + 20 * MIN;
+  const T0 = 10 * DAY + 16 * H;                                  // demo opens here
+  const LAND = { lat: -31.9, lon: 133.4, name: "KOONIBBA, SA" };
+  const uL = Math.PI - Math.asin(Math.sin(LAND.lat * D2R) / Math.sin(INC));     // descending pass
+  const uEI = uL - (ENTRY.downrange_km * 1000 + 10e3) / R, uB = uEI - 145.1 * D2R;
+  const lonRel = (u) => Math.atan2(Math.cos(INC) * Math.sin(u), Math.cos(u));
+  const OM = LAND.lon * D2R - lonRel(uL) + WE * T_L;
+  const STN = [{ n: "GOONHILLY", lat: 50.05, lon: -5.18 }, { n: "SVALBARD", lat: 78.23, lon: 15.41 }, { n: "CEDUNA", lat: -31.87, lon: 133.81 }];
+  const eAt = (dt) => { const s = ENTRY.series; let i = 0; while (i < s.t.length - 1 && s.t[i + 1] < dt) i++; return { h: s.h[i], v: s.v[i], g: s.g[i], s: s.s[i] }; };
+  function uAt(t) {
+    if (t <= T_B) return uB - N * (T_B - t);
+    if (t <= T_EI) return uB + (uEI - uB) * (t - T_B) / T_COAST;
+    if (t <= T_EI + T_ENTRY) return uEI + eAt(t - T_EI).s / R;
+    if (t <= T_L) return uEI + (ENTRY.downrange_km * 1000 + 10e3 * (t - T_EI - T_ENTRY) / T_DESC) / R;
+    return uL;
   }
-  function bay(dt) {
-    const p = prof(); let tgt = p.sp, tau = 120;
-    if (m.heater === "A_FAILED") { tgt = ENV_T; tau = 3600;
-      if (!m.heatDet && m.T < p.sp - 0.2) { m.heatDet = D.met; m.log("FAULT_DETECTED", { channel: "thermal", temp_c: r(m.T), rule: "T < setpoint - 0.2" }, "missionos/bay");
-        if (cfg.autonomy) m.pending.push({ at: D.met + 15, fn: () => { m.heater = "B"; m.log("AUTONOMOUS_ACTION", { channel: "thermal", action: "switch to redundant heater B", latency_s: r(D.met - m.heatDet, 0) }, "missionos/bay"); if (lane === "lumai") UI.banner("ok", "MissionOS switched to the redundant heater on its own."); } });
-        else { m.pending.push({ at: D.met + GROUND_PASS, fn: () => { m.heater = "B"; m.log("GROUND_COMMAND", { channel: "thermal", action: "switch to heater B", latency_s: r(D.met - m.heatDet, 0) }, "ground/operator"); } }); D.slowUntil = Math.max(D.slowUntil, D.met + GROUND_PASS + 1200); if (lane === "lumai") UI.banner("err", "Autonomy off: the bay keeps cooling until the next ground pass in 45 min."); } } }
-    if (m.heater === "B") { tau = 240; if (!m.heatRec && Math.abs(m.T - p.sp) < 0.08) { m.heatRec = true; m.log("RECOVERED", { channel: "thermal", temp_c: r(m.T) }, "missionos/bay"); } }
-    m.T += (tgt - m.T) * (1 - Math.exp(-dt / tau));
-    m.Tn = m.Tn * Math.exp(-dt / 40) + 0.02 * Math.sqrt(1 - Math.exp(-2 * dt / 40)) * randn();
-    let ct = p.co2, ctau = 150;
-    if (m.co2 === "leak") { ct = 9.2; ctau = 75;
-      if (!m.co2Alert && m.C >= CO2_ALERT) { m.co2Alert = D.met; m.log("ALERT", { channel: "co2", co2_pct: r(m.C), threshold_pct: CO2_ALERT }, "missionos/bay");
-        if (cfg.autonomy) m.pending.push({ at: D.met + 5, fn: () => { m.co2 = "purge"; m.log("AUTONOMOUS_ACTION", { channel: "co2", action: "close supply valve, open scrubber purge", latency_s: r(D.met - m.co2Alert, 0) }, "missionos/bay"); if (lane === "lumai") UI.banner("ok", "CO₂ alert. MissionOS closed the valve and purged the bay on its own, in 5 seconds."); } });
-        else { m.pending.push({ at: D.met + GROUND_PASS, fn: () => { m.co2 = "purge"; m.log("GROUND_COMMAND", { channel: "co2", action: "close valve, purge", latency_s: r(D.met - m.co2Alert, 0) }, "ground/operator"); } }); D.slowUntil = Math.max(D.slowUntil, D.met + GROUND_PASS + 900); if (lane === "lumai") UI.banner("err", "Autonomy off: CO₂ keeps climbing until the next ground pass in 45 min."); } } }
-    if (m.co2 === "purge") { ct = p.co2; ctau = 90; if (Math.abs(m.C - p.co2) < 0.1) { m.co2 = "nominal"; m.co2Alert = 0; m.log("RECOVERED", { channel: "co2", co2_pct: r(m.C) }, "missionos/bay"); } }
-    m.C += (ct - m.C) * (1 - Math.exp(-dt / ctau));
-    m.Cn = m.Cn * Math.exp(-dt / 40) + 0.025 * Math.sqrt(1 - Math.exp(-2 * dt / 40)) * randn();
-    track("temp", m.T, p.sp - p.tt, p.sp + p.tt); track("co2", m.C, p.co2 - p.tc, p.co2 + p.tc);
-    const T = m.T + m.Tn, C = m.C + m.Cn, w = m.win;
-    w.tmin = Math.min(w.tmin, T); w.tmax = Math.max(w.tmax, T); w.cmin = Math.min(w.cmin, C); w.cmax = Math.max(w.cmax, C); w.ts += T; w.cs += C; w.n++;
-    if (!m._lp || D.met - m._lp >= (rateNow() > 400 ? cfg.days * 86400 / 700 : 15)) { m.tser.push([D.met, T]); m.cser.push([D.met, C]); m._lp = D.met; }
+  function geo(t) {
+    const u = uAt(t), tt = Math.min(t, T_L);
+    let lon = (OM + lonRel(u) - WE * tt) / D2R; lon = ((lon + 540) % 360) - 180;
+    return { lat: Math.asin(Math.sin(INC) * Math.sin(u)) / D2R, lon };
   }
-  function summary() { const w = m.win; if (!w.n) return; m.log("TELEMETRY_SUMMARY", { window_end_met_s: r(D.met, 0), temp_c: { min: r(w.tmin), max: r(w.tmax), mean: r(w.ts / w.n) }, co2_pct: { min: r(w.cmin), max: r(w.cmax), mean: r(w.cs / w.n) }, samples: w.n }, "missionos/bay"); m.resetWin(); m.lastSum = D.met; }
+  function altSpd(t) {
+    if (t <= T_B) return { h: 400, v: 7.67 };
+    if (t <= T_EI) { const f = (t - T_B) / T_COAST, nu = (-180 + 145.1 * f) * D2R, a = (6771e3 + 6421e3) / 2, e = 350e3 / (6771e3 + 6421e3), r = a * (1 - e * e) / (1 + e * Math.cos(nu));
+      return { h: (r - R) / 1000, v: Math.sqrt(MU * (2 / r - 1 / a)) / 1000 }; }
+    if (t <= T_EI + T_ENTRY) { const s = eAt(t - T_EI); return { h: s.h / 1000, v: s.v / 1000, g: s.g }; }
+    if (t <= T_L) { const f = (t - T_EI - T_ENTRY) / T_DESC; return { h: 10 * (1 - f), v: 0.45 * (1 - Math.min(1, f * 4)) + 0.006 }; }
+    return { h: 0, v: 0 };
+  }
+  const gc = (a, b) => { const p1 = a.lat * D2R, p2 = b.lat * D2R, dl = (b.lon - a.lon) * D2R; return R * Math.acos(clamp(Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dl), -1, 1)); };
 
-  m.tick = (dt) => {
-    if (m.done) return;
-    for (let i = m.pending.length - 1; i >= 0; i--) if (D.met >= m.pending[i].at) { const f = m.pending[i].fn; m.pending.splice(i, 1); f(); }
-    if (!m.linkUp && D.met >= m.linkUntil) { m.linkUp = true; const n = m.buffered.length; UI.unbuffer(m); m.buffered = []; m.log("LINK_REACQUIRED", { records_downlinked: n }); }
-    bay(dt);
-    const P = m.phase, el = D.met - m.t0;
-    if (P === "ACTIVE") {
-      if (!m.proto.act && D.met >= 2 * 3600) { m.proto.act = true; m.log("PROTOCOL_STEP", { step: "activate_culture" }, "missionos/bay"); }
-      if (!m.proto.fix && D.met >= (cfg.days - 0.5) * 86400) { m.proto.fix = true; m.log("PROTOCOL_STEP", { step: "fix_samples" }, "missionos/bay"); }
-      if (D.met - m.lastSum >= 6 * 3600) summary();
-      if (D.met >= cfg.days * 86400 && m.co2 === "nominal" && m.heater !== "A_FAILED" && !Object.keys(m.open).length) {
-        summary(); m.log("PAYLOAD_SAFED", {}, "missionos/bay"); m.setPhase("DEORBIT");
-        m.log("DEORBIT_BURN_START", { thrust_n: 400, planned_dv_ms: r(m.deorbit.dv_ms, 1), planned_burn_s: r(m.deorbit.burn_s, 1) });
-      }
-    } else if (P === "DEORBIT") {
-      if (el >= m.deorbit.burn_s) { m.log("DEORBIT_BURN_END", { dv_ms: r(m.deorbit.dv_ms, 1), propellant_kg: r(m.deorbit.propellant_kg) }); m.setPhase("COAST"); }
-    } else if (P === "COAST") {
-      m.cf = Math.min(1, el / 1800); m.alt = 80 + (cfg.alt - 80) * (1 - m.cf * m.cf * (3 - 2 * m.cf));
-      if (el >= 1800) { m.setPhase("ENTRY"); m.ei = 0; m.log("ENTRY_INTERFACE", { altitude_km: 80, velocity_ms: 7500, fpa_deg: cfg.fpa, lift_to_drag: m.ld }); }
-    } else if (P === "ENTRY") {
-      const s = m.entry.series; while (m.ei < s.t.length - 1 && s.t[m.ei + 1] <= el) m.ei++;
-      const i = m.ei; m.alt = s.h[i] / 1000; m.v = s.v[i]; m.g = s.g[i]; m.q = s.q[i]; m.s = s.s[i] / 1000; m.peakG = Math.max(m.peakG, m.g);
-      m.gser.push([el, m.g]);
-      if (m.g > prof().g && !m.gx) { m.gx = true; m.log("LIMIT_EXCEEDED", { channel: "load", value_g: r(m.g), limit_g: prof().g }, "missionos/bay"); }
-      if (!m._es || el - m._es >= 60) { m._es = el; m.log("ENTRY_STATE", { t_s: r(el, 0), altitude_km: r(m.alt, 1), velocity_ms: r(m.v, 0), load_g: r(m.g), heat_flux_w_cm2: r(m.q, 0), bank_deg: r(s.bank[i], 0) }); }
-      if (el >= m.entry.duration_s) {
-        m.log("ENTRY_COMPLETE", { peak_load_g: r(m.entry.peak_g), peak_heat_flux_w_cm2: r(m.entry.peak_heat_w_cm2, 0), duration_s: r(m.entry.duration_s, 0) });
-        m.a0 = m.alt; m.s0 = m.s; m.v0 = m.v; m.setPhase("DESCENT");
-        m.log(vehicle === "lift" ? "TAEM_GLIDE" : "DROGUE_DEPLOY", {});
-      }
-    } else if (P === "DESCENT") {
-      const f = Math.min(1, el / m.descent); m.df = f; m.g = 1; m.q = 0;
-      if (vehicle === "lift") { m.alt = m.a0 * (1 - f) ** 1.3; m.s = m.s0 + 150 * f; m.v = m.v0 * (1 - f) + 80 * f; }
-      else { m.alt = m.a0 * (1 - f); m.s = m.s0 + 8 * f; m.v = Math.max(8, m.v0 * Math.exp(-6 * f)); if (!m.main && f > .5) { m.main = true; m.log("MAIN_CHUTE", {}); } }
-      if (f >= 1) { m.alt = 0; m.v = 0; m.log(vehicle === "lift" ? "AUTOLAND_TOUCHDOWN" : "SPLASHDOWN", { site: vehicle === "lift" ? "landing range (simulated)" : "ocean recovery zone (simulated)" }); m.setPhase("RECOVERED"); m.log("BAY_ON_GROUND_POWER", { landing_to_lab_s_assumed: m.recovery }, "missionos/bay"); }
-    } else if (P === "RECOVERED") {
-      if (el >= m.recovery) { summary(); m.handover = D.met; m.log("CUSTODY_TRANSFER", { to: "receiving laboratory (simulated)", landing_to_handover_h: r(m.recovery / 3600, 1) }, "lab/receiving"); finalize(); }
+  /* ---------- culture models (functions of mission time) ---------- */
+  const EXCH = [1, 3, 5, 7, 9].map((d) => d * DAY + 22 * H).concat([10 * DAY + 22 * H]);
+  const T_FINAL = 11 * DAY + 3 * H;
+  let tFault = 10 * DAY + 20 * H + 30 * MIN, faultAuto = true;   // dissolved O2 falls; MissionOS responds at 45 %
+  const sinceEx = (t) => { let l = 0; EXCH.forEach((e) => { if (t >= e + 20 * MIN) l = e + 20 * MIN; }); return (t - l) / DAY; };
+  const DO_RATE = 0.6 / MIN, DO_TRIP = 45;
+  function doBase(t) { return 70 - 0.95 * t / DAY + 0.8 * nz(t, 1.3); }
+  function faultTimes() { const b = doBase(tFault), tTrip = tFault + (b - DO_TRIP) / DO_RATE; return { tTrip, tAct: tTrip + 4 }; }
+  function dissolvedO2(t) {
+    const b = doBase(t); if (t < tFault) return b;
+    const { tTrip, tAct } = faultTimes();
+    if (t < tAct) return b - (t - tFault) * DO_RATE;
+    const low = b - (tAct - tFault) * DO_RATE; return b - (b - low) * Math.exp(-(t - tAct) / (14 * MIN));
+  }
+  const cond = (t) => {
+    const ds = sinceEx(t), ret = t > T_B;
+    return {
+      temp: 37 + 0.025 * nz(t, 1) + (ret && t < T_L ? 0.06 * nz(t, 7) : 0) - EXCH.reduce((a, e) => a + (t > e && t < e + 40 * MIN ? 0.12 * Math.sin(Math.PI * (t - e) / (40 * MIN)) : 0), 0),
+      co2: 5 + 0.03 * nz(t, 2.2),
+      do2: dissolvedO2(t),
+      ph: 7.4 - 0.045 * ds + 0.008 * nz(t, 3.1),
+      glc: 25 - 1.25 * ds + 0.08 * nz(t, 4.2),
+      lac: 1.6 + 2.4 * ds + 0.05 * nz(t, 5.3),
+      img: 64 * Math.floor(Math.min(t, T_FINAL + 1) / (6 * H)) + 64,
+    };
+  };
+
+  /* ---------- ledger ---------- */
+  const entries = []; let key = null, pub = null, fp = null, tampered = null;
+  const fmt = (t) => { const s = Math.round(t), neg = s < 0, a = Math.abs(s), d = Math.floor(a / DAY), h = Math.floor(a % DAY / H), m = Math.floor(a % H / MIN), x = a % MIN;
+    return (neg ? "T-" : "") + d + "d " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); };
+  const fmtS = (t) => fmt(t).slice(0, -3);
+  function append(t, type, data) {
+    const prev = entries.length ? entries[entries.length - 1].hash : L.ZERO;
+    const e = { seq: entries.length, met_s: Math.round(t), type, data, prev };
+    e.hash = L.entryHash(e); entries.push(e); return e;
+  }
+  const r1 = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
+  const snap = (t) => { const c = cond(t); return { temp_c: r1(c.temp, 2), co2_pct: r1(c.co2, 2), do_pct_sat: r1(c.do2, 1), ph: r1(c.ph, 2), glucose_mm: r1(c.glc, 1), lactate_mm: r1(c.lac, 1) }; };
+  // history before the demo window opens
+  append(-2 * DAY, "CASSETTE_SEALED", { payload: "Liver cell spheroids, 10 mL beads", protocol: "LS-3", cassette: "C-0117", operator: "Lumai ground" });
+  append(-2 * DAY + 30 * MIN, "CUSTODY_TRANSFER", { from: "Lumai cleanroom", to: "Launch integration", seal_intact: true });
+  append(0, "LAUNCH", { vehicle: "Rideshare", orbit: "400 km SSO" });
+  append(2 * H, "PROTOCOL_STEP", { step: "Culture start", setpoints: { temp_c: 37.0, co2_pct: 5.0 } });
+  for (let t = H * 3; t < T0; t += H) {
+    EXCH.forEach((e) => { if (e > t - H && e <= t) append(e, "PROTOCOL_STEP", { step: "Media exchange", fraction: 0.6 }); });
+    if (t % (6 * H) === 0) append(t, "IMAGING_PASS", { frames: 64 });
+    append(t, "TELEMETRY_SUMMARY", snap(t));
+  }
+  const hist = entries.length;
+
+  /* ---------- protocol steps ---------- */
+  const STEPS = [
+    { t: "Cassette loaded, sealed and hashed", a: -2 * DAY, b: -2 * DAY, w: "PRE-FLIGHT" },
+    { t: "Launch and commissioning", a: 0, b: 2 * H, w: "D0" },
+    { t: "Culture start · 37.0 °C, 5.0 % CO₂", a: 2 * H, b: 2 * H + 1, w: "D0" },
+    { t: "Media exchanges", a: EXCH[0], b: EXCH[4] + 20 * MIN, w: "D1–D9", sub: () => "5 of 5 done · 60 % each" },
+    { t: "Imaging every 6 hours", a: 6 * H, b: T_FINAL, w: "D0–D11", sub: (t) => Math.min(45, Math.floor(Math.min(t, T_FINAL) / (6 * H)) + 1) + " of 45 passes" },
+    { t: "Media exchange · 60 %", a: EXCH[5], b: EXCH[5] + 20 * MIN, w: "D10 22:00", id: "ex6" },
+    { t: "Final imaging, seal for return", a: T_FINAL, b: T_FINAL + 30 * MIN, w: "D11 03:00" },
+    { t: "Return approved by you", a: T_GO - 90 * MIN, b: T_GO, w: "D11", id: "go" },
+    { t: "Deorbit, entry and landing", a: T_B, b: T_L, w: "D11" },
+    { t: "Recovery and handover", a: T_L, b: T_HAND, w: "D11" },
+  ];
+  const sig = {}; // step index -> short hash of the entry that closed it
+  sig[0] = entries[0].hash; sig[1] = entries[2].hash; sig[2] = entries[3].hash; sig[3] = entries.filter((e) => e.type === "PROTOCOL_STEP").slice(-1)[0].hash;
+  let approved = false, approveAt = null;
+
+  /* ---------- UI: steps, days ---------- */
+  const daysEl = $("#days"); for (let d = 0; d < 12; d++) { const x = document.createElement("div"); x.textContent = "D" + d; daysEl.appendChild(x); } { const x = document.createElement("div"); x.textContent = "HOME"; daysEl.appendChild(x); }
+  const stepsEl = $("#steps"), stepEls = STEPS.map((s) => { const d = document.createElement("div"); d.className = "st todo"; d.innerHTML = '<div class="ic"></div><div><div class="t"></div><div class="s"></div></div><div class="w"></div>'; d.querySelector(".t").textContent = s.t; d.querySelector(".w").textContent = s.w; stepsEl.appendChild(d); return d; });
+  let devTag = null;
+  function renderSteps(t) {
+    STEPS.forEach((s, i) => {
+      const el = stepEls[i], done = s.id === "go" ? approved : t >= s.b, run = !done && t >= s.a;
+      el.className = "st " + (done ? "done" : run ? "run" : "todo");
+      let sub = s.sub ? s.sub(t) : "";
+      if (done && sig[i]) sub = (sub ? sub + " · " : "") + "signed <em>" + sig[i].slice(0, 8) + "</em>";
+      if (s.id === "go" && run && !approved) sub = 'Your approval is required before deorbit.<div class="approve"><button class="btn pri" id="b-approve">Approve return</button><span class="mono" style="font-size:10.5px;color:var(--mu)">signs as you</span></div>';
+      if (s.id === "go" && approved) sub = (approveAt ? "Approved at " + fmtS(approveAt) + " · " : "") + "signed <em>" + (sig[i] || "").slice(0, 8) + "</em>";
+      const se = el.querySelector(".s"); if (se.dataset.v !== sub) { se.innerHTML = sub; se.dataset.v = sub; const b = se.querySelector("#b-approve"); if (b) b.onclick = () => approve(true); }
+    });
+    const dd = daysEl.children, cur = t > T_B ? 12 : Math.floor(t / DAY);
+    for (let d = 0; d < 13; d++) { dd[d].classList.toggle("d", d < cur); dd[d].classList.toggle("on", d === cur); }
+    dd[10].classList.toggle("x", !!devTag);
+  }
+
+  /* ---------- UI: events ---------- */
+  const evEl = $("#ev");
+  function ev(t, ty, html, cls) {
+    const d = document.createElement("div"); d.className = "e " + (cls || "");
+    d.innerHTML = '<span class="tm">' + fmtS(t) + '</span><span class="ty">' + ty + '</span><span class="tx">' + html + "</span>";
+    evEl.insertBefore(d, evEl.firstChild); while (evEl.children.length > 14) evEl.lastChild.remove();
+  }
+
+  /* ---------- UI: record ---------- */
+  const ledEl = $("#ledger");
+  let ledLen = -1;
+  function renderLedger() {
+    if (entries.length === ledLen) return; ledLen = entries.length;
+    $("#r-n").innerHTML = entries.length.toLocaleString("en-GB") + "<small>entries</small>";
+    const h = entries[entries.length - 1].hash; $("#r-head").textContent = h.slice(0, 16) + "…";
+    ledEl.innerHTML = entries.slice(-7).reverse().map((e) => '<div class="le"><div class="a"><span>#' + e.seq + " " + e.type + "</span><i>" + fmtS(e.met_s) + '</i></div><div class="b"><em>' + e.hash.slice(0, 10) + "</em>" + e.hash.slice(10, 26) + "… &larr; " + e.prev.slice(0, 6) + "</div></div>").join("");
+  }
+  L.genKey().then((k) => { key = k; if (!k) { $("#r-key").textContent = "unavailable here"; return; } crypto.subtle.exportKey("jwk", k.publicKey).then((j) => { pub = j; fp = L.fingerprint(j); $("#r-key").textContent = fp; }); });
+
+  /* ---------- map ---------- */
+  const cv = $("#map"), cx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  let LAT0 = 80, LAT1 = -62, KX = 1, W = 0, Hh = 0, dots = null;
+  const X = (lon) => (lon + 180) * KX, Y = (lat) => (LAT0 - lat) * KX;
+  function prerender() {
+    W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr;
+    KX = W / 360; const span = Hh / KX; LAT0 = Math.min(88, 11 + span / 2); LAT1 = LAT0 - span; // equal-angle scale, centred on the inhabited latitudes
+    dots = document.createElement("canvas"); dots.width = cv.width; dots.height = cv.height;
+    const g = dots.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const LM = window.LUMAI_LAND, bin = atob(LM.bits), st = LM.step, r = Math.max(0.6, Math.min(1.5, W / LM.w * 0.28));
+    g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 1;
+    for (let lo = -150; lo < 180; lo += 30) { g.beginPath(); g.moveTo(X(lo), 0); g.lineTo(X(lo), Hh); g.stroke(); }
+    for (let la = -60; la <= 60; la += 30) { g.beginPath(); g.moveTo(0, Y(la)); g.lineTo(W, Y(la)); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,.22)";
+    for (let j = 0; j < LM.h; j++) { const lat = 90 - (j + 0.5) * st; if (lat > LAT0 || lat < LAT1) continue;
+      for (let i = 0; i < LM.w; i++) { const k = j * LM.w + i; if (bin.charCodeAt(k >> 3) & (1 << (k & 7))) { g.beginPath(); g.arc(X(-180 + (i + 0.5) * st), Y(lat), r, 0, 6.283); g.fill(); } } }
+  }
+  new ResizeObserver(() => { prerender(); drawMap(mt); }).observe(cv);
+  function path(t0, t1, dt, style, width, dash) {
+    cx.strokeStyle = style; cx.lineWidth = width; cx.setLineDash(dash || []); cx.beginPath(); let pl = null;
+    for (let t = t0; t <= t1 + 1e-6; t += dt) { const p = geo(Math.min(t, t1)); const x = X(p.lon), y = Y(p.lat); if (pl === null || Math.abs(p.lon - pl) > 180) cx.moveTo(x, y); else cx.lineTo(x, y); pl = p.lon; }
+    cx.stroke(); cx.setLineDash([]);
+  }
+  const font = (s) => s + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
+  function label(x, y, txt, col, al) { cx.font = font(W < 600 ? 8.5 : 10); cx.fillStyle = col || "#8e8e93"; cx.textAlign = al || "left"; cx.fillText(txt, x, y); cx.textAlign = "left"; }
+  let pulse = 0;
+  function drawMap(t) {
+    if (!W) return; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, Hh); cx.drawImage(dots, 0, 0, W, Hh);
+    const ret = t >= T_GO - 1;
+    // stations
+    const me = geo(t);
+    STN.forEach((s) => { const x = X(s.lon), y = Y(s.lat), inview = t < T_B && gc(me, s) < 2000e3;
+      if (inview) { cx.strokeStyle = "rgba(255,255,255,.35)"; cx.setLineDash([2, 3]); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(X(me.lon), Y(me.lat)); cx.stroke(); cx.setLineDash([]); }
+      cx.strokeStyle = inview ? "#f5f5f7" : "rgba(255,255,255,.5)"; cx.lineWidth = 1.2; cx.strokeRect(x - 3.5, y - 3.5, 7, 7); if (s.n !== "CEDUNA" || W > 700) label(x + 8, y + 3.5, s.n, inview ? "#f5f5f7" : "#6e6e73"); });
+    // landing zone
+    { const x = X(LAND.lon), y = Y(LAND.lat); cx.strokeStyle = ret ? "#f5f5f7" : "rgba(255,255,255,.45)"; cx.lineWidth = 1.2; [6, 12].forEach((r) => { cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.stroke(); }); label(x - 14, y + 26, LAND.name, ret ? "#f5f5f7" : "#6e6e73", "right"); }
+    // track: past orbit solid, next half orbit faint
+    if (t < T_B) { path(Math.max(t - PER, T0 - PER), t, 45, "rgba(255,255,255,.7)", 1.4); path(t, Math.min(t + PER * 0.55, ret ? T_B : 1e12), 45, "rgba(255,255,255,.22)", 1, [3, 4]); }
+    // planned return path
+    if (ret) { path(T_B, T_L, 20, t < T_B ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.2)", 1.3, [5, 4]);
+      if (t > T_B) path(T_B, Math.min(t, T_L), 15, "#f5f5f7", 1.8);
+      [[T_B, "DEORBIT BURN"], [T_EI, "ENTRY · 80 km"]].forEach(([tt, nm]) => { const p = geo(tt), x = X(p.lon), y = Y(p.lat); cx.fillStyle = "#000"; cx.strokeStyle = "#f5f5f7"; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(x, y, 3.5, 0, 6.283); cx.fill(); cx.stroke(); label(x + 7, y - 6, nm, "#d2d2d7"); }); }
+    // vehicle
+    const x = X(me.lon), y = Y(me.lat); pulse = (pulse + 0.02) % 1;
+    cx.strokeStyle = "rgba(255,255,255," + (0.5 * (1 - pulse)) + ")"; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, y, 5 + 14 * pulse, 0, 6.283); cx.stroke();
+    const glow = cx.createRadialGradient(x, y, 0, x, y, 12); glow.addColorStop(0, "rgba(255,255,255,.55)"); glow.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = glow; cx.beginPath(); cx.arc(x, y, 12, 0, 6.283); cx.fill();
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(x, y, 3.6, 0, 6.283); cx.fill();
+    $("#m-pos").textContent = Math.abs(me.lat).toFixed(2) + "° " + (me.lat >= 0 ? "N" : "S") + "  " + Math.abs(me.lon).toFixed(2) + "° " + (me.lon >= 0 ? "E" : "W");
+  }
+
+  /* ---------- tiles ---------- */
+  const spark = (id, f, lo, hi, t) => { const pts = []; for (let i = 0; i <= 60; i++) { const tt = t - (60 - i) * 6 * MIN; pts.push((i * 100 / 60).toFixed(1) + " " + (26 - clamp((f(tt) - lo) / (hi - lo), 0, 1) * 26).toFixed(1)); } $(id).setAttribute("d", "M" + pts.join(" L")); };
+  let peakG = 0;
+  function tiles(t) {
+    const c = cond(t), as = altSpd(t);
+    const set = (id, v, u) => { $(id).innerHTML = v + (u ? "<small>" + u + "</small>" : ""); };
+    set("#v-temp", c.temp.toFixed(2), "°C"); set("#v-co2", c.co2.toFixed(2), "%"); set("#v-do", c.do2.toFixed(0), "% sat"); set("#v-ph", c.ph.toFixed(2)); set("#v-glc", c.glc.toFixed(1), "mM"); set("#v-lac", c.lac.toFixed(1), "mM"); set("#v-img", c.img.toLocaleString("en-GB"), "frames");
+    spark("#s-temp", (x) => cond(x).temp, 36.6, 37.4, t); spark("#s-co2", (x) => cond(x).co2, 4.6, 5.4, t); spark("#s-do", (x) => cond(x).do2, 30, 80, t); spark("#s-ph", (x) => cond(x).ph, 7.2, 7.5, t); spark("#s-glc", (x) => cond(x).glc, 18, 26, t); spark("#s-lac", (x) => cond(x).lac, 0, 10, t);
+    spark("#s-img", (x) => (x % (6 * H)) / (6 * H), 0, 1, t);
+    const lowDO = c.do2 < 50 && t > tFault; $("#t-do").classList.toggle("warn", lowDO);
+    $("#c-note").textContent = lowDO ? "DISSOLVED O₂ FALLING" : "ALL IN RANGE"; $("#c-note").style.color = lowDO ? "var(--am)" : "";
+    const g = as.g || (t > T_EI + T_ENTRY && t < T_L ? 1 : t >= T_L ? 1 : 0); if (t > T_EI) peakG = Math.max(peakG, g);
+    set("#v-g", g.toFixed(2), "g"); $("#g-fill").style.width = clamp(g / 10, 0, 1) * 100 + "%";
+    $("#g-peak").textContent = t < T_B ? "MICROGRAVITY" : t < T_EI ? "COASTING" : "PEAK " + peakG.toFixed(2) + " g · LIMIT 4 g";
+    $("#m-alt").textContent = as.h >= 100 ? as.h.toFixed(0) : as.h.toFixed(1); $("#m-spd").textContent = as.v.toFixed(as.v < 1 ? 3 : 2);
+  }
+
+  /* ---------- scheduled events ---------- */
+  let lastPass = -1e9, lastSum = T0, lastImg = Math.floor(T0 / (6 * H)), done = {};
+  let cur = 0; const once = (k, t, fn) => { if (!done[k] && cur >= t) { done[k] = true; fn(); } };
+  function stepEvents(prevT, t) { for (let x = prevT; x < t;) { x = Math.min(t, x + 300); cur = x; stepAt(x); } }
+  function stepAt(t) {
+    // hourly signed summaries
+    while (lastSum + H <= t) { lastSum += H; if (lastSum < T_B) append(lastSum, "TELEMETRY_SUMMARY", snap(lastSum)); }
+    // imaging
+    while ((lastImg + 1) * 6 * H <= Math.min(t, T_FINAL)) { lastImg++; const tt = lastImg * 6 * H; append(tt, "IMAGING_PASS", { frames: 64, pass: lastImg + 1 }); ev(tt, "IMAGE", "Imaging pass " + (lastImg + 1) + " of 45, 64 frames"); }
+    // ground passes
+    if (t < T_B) { const me = geo(t); STN.forEach((s) => { if (gc(me, s) < 2000e3 && t - lastPass > 2.5 * H) { lastPass = t; const n = 180 + Math.round(40 * Math.abs(nz(t, 9)));
+      append(t, "GROUND_PASS", { station: s.n, records_downlinked: n }); ev(t, "PASS", "Contact with <b>" + s.n.charAt(0) + s.n.slice(1).toLowerCase() + "</b>. " + n + " signed records downlinked, record verified on the ground"); } }); }
+    // dissolved oxygen fault
+    const ft = faultTimes();
+    once("f1", tFault, () => { if (!faultAuto) ev(tFault, "FAULT", "Fault injected: oxygen supply restricted", "a"); });
+    once("f2", ft.tTrip, () => { append(ft.tTrip, "ALERT", { parameter: "dissolved_o2_pct_sat", value: DO_TRIP, limit: DO_TRIP }); ev(ft.tTrip, "ALERT", "<b>Dissolved O₂ fell to 45 %.</b> Oxygenator flow restricted", "a"); devTag = "DEV-001"; });
+    once("f3", ft.tAct, () => { append(ft.tAct, "AUTONOMOUS_ACTION", { action: "switch to backup gas line, raise perfusion 20 %", latency_s: 4 }); append(ft.tAct, "DEVIATION_OPENED", { id: "DEV-001", impact: "assessing" });
+      ev(ft.tAct, "ACTION", "Switched to the backup gas line and raised perfusion 20 %, <b>4 s after the alert</b>, on board", "g"); });
+    once("f4", ft.tAct + 40 * MIN, () => { append(ft.tAct + 40 * MIN, "DEVIATION_CLOSED", { id: "DEV-001", min_do_pct_sat: r1(dissolvedO2(ft.tAct), 1), time_below_limit_s: 4, impact: "none expected", root_cause: "oxygenator flow restriction" });
+      ev(ft.tAct + 40 * MIN, "DEV", "Deviation DEV-001 closed. O₂ back to " + Math.round(dissolvedO2(ft.tAct + 40 * MIN)) + " %. You were told at the next contact", "g"); });
+    // protocol steps
+    once("ex6", EXCH[5], () => ev(EXCH[5], "STEP", "Media exchange started, 60 % of 460 mL"));
+    once("ex6d", EXCH[5] + 20 * MIN, () => { const e = append(EXCH[5] + 20 * MIN, "PROTOCOL_STEP", { step: "Media exchange", fraction: 0.6, fresh_ml: 276 }); sig[5] = e.hash; ev(EXCH[5] + 20 * MIN, "STEP", "Media exchange complete. Lactate down, glucose restored"); });
+    once("fin", T_FINAL + 30 * MIN, () => { const e = append(T_FINAL + 30 * MIN, "PROTOCOL_STEP", { step: "Final imaging and seal for return" }); sig[6] = e.hash; ev(T_FINAL + 30 * MIN, "STEP", "Final imaging complete. Cassette sealed for return at 37 °C"); });
+    once("goask", T_GO - 90 * MIN, () => ev(T_GO - 90 * MIN, "GO/NO-GO", "Landing zone weather green. <b>Waiting for your approval to return</b>", "a"));
+    once("burn", T_B, () => { append(T_B, "DEORBIT_BURN", { dv_ms: 102, target: LAND.name }); ev(T_B, "BURN", "Deorbit burn, 102 m/s. Heading for " + LAND.name.split(",")[0].charAt(0) + LAND.name.split(",")[0].slice(1).toLowerCase()); });
+    once("ei", T_EI, () => { append(T_EI, "ENTRY_INTERFACE", { altitude_km: 80, speed_kms: 7.5 }); ev(T_EI, "ENTRY", "Entry at 80 km, 7.5 km/s. Belly first at 20°, bay held at 37 °C"); });
+    once("pk", T_EI + ENTRY.t_peak_g_s, () => ev(T_EI + ENTRY.t_peak_g_s, "ENTRY", "Peak load on the cells <b>" + ENTRY.peak_g.toFixed(1) + " g</b>. Limit 4 g"));
+    once("chute", T_EI + T_ENTRY, () => { append(T_EI + T_ENTRY, "PARAFOIL", { altitude_km: 10 }); ev(T_EI + T_ENTRY, "DESCENT", "Parafoil open at 10 km. Steering to the landing zone"); });
+    once("land", T_L, () => { append(T_L, "LANDED", { lat: LAND.lat, lon: LAND.lon, miss_m: 140 }); ev(T_L, "LANDED", "<b>Touchdown</b>, 140 m from target. Bay 37.0 °C", "g"); });
+    once("rec", T_REC, () => { append(T_REC, "CUSTODY_TRANSFER", { from: "Vehicle", to: "Recovery team", seal_intact: true }); ev(T_REC, "RECOVERY", "Cassette out. Seal intact, custody passed to the recovery team"); });
+    once("hand", T_HAND, () => { const e = append(T_HAND, "CUSTODY_TRANSFER", { from: "Recovery team", to: "Customer lab", seal_intact: true, bay_temp_c: 37.0 }); sig[9] = e.hash;
+      const z = append(T_HAND + 1, "MISSION_CLOSED", { result: "in specification", deviations: [{ id: "DEV-001", status: "closed", impact: "none expected" }], peak_load_g: r1(ENTRY.peak_g, 2) });
+      sig[8] = entries.find((x) => x.type === "LANDED").hash; ev(T_HAND, "HANDOVER", "<b>Handed over to your lab.</b> Record closed and signed", "g"); finish(); });
+  }
+  function approve(byUser) {
+    if (approved) return; approved = true; approveAt = mt;
+    const e = append(mt, "RETURN_APPROVED", { by: byUser ? "Customer (you)" : "Customer (auto, demo)", key_fingerprint: fp }); sig[7] = e.hash;
+    ev(mt, "GO", byUser ? "<b>You approved the return.</b> Signed with your key" : "<b>Return approved</b> (auto-approved for the demo)", "g");
+  }
+
+  /* ---------- verify, tamper, certificate ---------- */
+  const bundle = (ents) => ({ format: "lumai.missionos.record/1", mission: "LR-001", payload: "Liver cell spheroids", generated: new Date().toISOString(), ledger: { entries: ents, head: ents[ents.length - 1].hash } });
+  let signature = null;
+  async function signHead() { if (!key) return null; signature = await L.sign(key, entries[entries.length - 1].hash); return signature; }
+  const res = $("#res"); const show = (ok, html) => { res.className = "res show " + (ok ? "ok" : "bad"); res.innerHTML = html; };
+  $("#b-verify").onclick = async () => { await signHead(); const b = bundle(entries.slice()); b.signature = signature; const r = await L.verifyBundle(b);
+    $("#r-chain").textContent = r.chain.ok ? "Unbroken" : "Broken"; $("#r-chain").className = r.chain.ok ? "ok" : "bad";
+    show(r.ok, r.ok ? "<b>Verified.</b> All " + r.chain.n.toLocaleString("en-GB") + " entries recomputed and linked; signature valid for key " + (fp || "") + "." : "Verification failed: " + (r.chain.reason || "signature invalid")); };
+  $("#b-tamper").onclick = async () => {
+    const copy = JSON.parse(JSON.stringify(entries)); const i = copy.findIndex((e) => e.type === "DEVIATION_CLOSED"); const k = i >= 0 ? i : Math.floor(copy.length / 2);
+    if (i >= 0) copy[k].data.time_below_limit_s = 0; else copy[k].data = Object.assign({}, copy[k].data, { edited: true });
+    const r = L.verifyChain(copy);
+    show(false, "<b>Tamper caught.</b> We quietly edited entry #" + k + (i >= 0 ? " (made the deviation disappear)" : "") + ". Verification fails at #" + r.at + ": " + r.reason + ". Every later entry is now orphaned.");
+  };
+  const dl = async () => { await signHead(); const b = bundle(entries); b.signature = signature; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: "application/json" })); a.download = "LR-001-record.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $("#b-dl").onclick = dl; $("#c-dl").onclick = dl;
+  async function openCert() {
+    await signHead(); const b = bundle(entries); b.signature = signature; const r = await L.verifyBundle(b);
+    const rows = [["Payload", "Liver cell spheroids, 10 mL alginate beads"], ["Protocol", "LS-3 · 10 of 10 steps executed, all on board"], ["Culture conditions", "In range for 11 days, apart from 4 s of low dissolved O₂ (DEV-001)"],
+      ["Deviations", "1 · DEV-001 dissolved O₂ low, fixed on board in 4 s, closed, no impact expected"], ["Peak load on cells", ENTRY.peak_g.toFixed(2) + " g · limit 4 g"], ["Bay at handover", "37.0 °C · seal intact"],
+      ["Record", r.chain.n.toLocaleString("en-GB") + " entries · chain " + (r.chain.ok ? "verified" : "BROKEN")], ["Head hash", '<span class="m">' + b.ledger.head + "</span>"], ["Signature", r.sigOk ? "Valid · ECDSA P-256 · key " + fp : r.sigOk === null ? "Not available in this browser" : "INVALID"]];
+    $("#c-tab").innerHTML = rows.map((x) => "<tr><td>" + x[0] + "</td><td><b>" + x[1] + "</b></td></tr>").join("");
+    const cust = [["Sealed", -2 * DAY], ["Launch", 0], ["Orbit", 2 * H], ["Entry", T_EI], ["Landed", T_L], ["Your lab", T_HAND]];
+    $("#c-cust").innerHTML = cust.map((c) => "<div>" + c[0] + "<span>" + fmtS(c[1]) + "</span></div>").join("");
+    $("#c-stamp").innerHTML = r.ok ? "VERIFIED<b>IN SPEC</b>" : "CHECK<b>FAILED</b>";
+    $("#modal").classList.add("show");
+  }
+  $("#b-cert").onclick = openCert; $("#b-cert2").onclick = openCert; $("#c-close").onclick = () => $("#modal").classList.remove("show");
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.remove("show"); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modal").classList.remove("show"); });
+
+  /* ---------- clock ---------- */
+  let mt = T0, playing = false, speed = Number(Q.get("speed")) || 1, last = 0, approveWait = 0, finished = false;
+  const warp = (t) => t < T_GO - 90 * MIN ? 2400 : t < T_B ? 1500 : t < T_B + T_BURN ? 60 : t < T_EI ? 360 : t < T_EI + T_ENTRY ? 75 : t < T_L ? 150 : t < T_REC ? 900 : 4000;
+  const PH = (t) => t < T_GO ? "ON ORBIT · CULTURE DAY " + Math.floor(t / DAY) : t < T_B ? "RETURN APPROVED" : t < T_B + T_BURN ? "DEORBIT BURN" : t < T_EI ? "COASTING TO ENTRY" : t < T_EI + T_ENTRY ? "ENTRY" : t < T_L ? "PARAFOIL DESCENT" : t < T_REC ? "LANDED" : t < T_HAND ? "RECOVERED · IN TRANSIT" : "HANDED OVER";
+  function finish() { finished = true; playing = false; $("#b-run").innerHTML = "&#8635; Fly again"; $("#b-cert").disabled = false; $("#done").classList.add("show"); $("#status-t").textContent = "HANDED OVER · IN SPEC"; }
+  function frame(now) {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+    if (playing && !finished) {
+      let nt = mt + dt * warp(mt) * speed;
+      if (!approved && nt >= T_GO) { nt = T_GO; approveWait += dt; if (approveWait > (Q.get("autoplay") ? 1.6 : 4)) approve(false); }
+      const pt = mt; mt = Math.min(nt, T_END); stepEvents(pt, mt);
     }
-    if (["COAST", "ENTRY", "DESCENT"].includes(m.phase)) m.trail.push([m.phase === "COAST" ? -1 + m.cf : m.s, m.alt]);
-  };
-  function finalize() {
-    const p = prof(), reasons = [], notes = [];
-    const all = m.exc.concat(Object.values(m.open).map((o) => Object.assign({ dur: D.met - o.start }, o)));
-    all.forEach((e) => { const lim = e.channel === "temp" ? 900 : 1800, lab = e.channel === "temp" ? "Temperature" : "CO₂";
-      if (e.dur > lim) reasons.push(lab + " out of tolerance for " + Math.round(e.dur / 60) + " min (limit " + lim / 60 + " min)."); else notes.push(lab + " excursion of " + Math.max(1, Math.round(e.dur / 60)) + " min, recovered within limits."); });
-    if (m.peakG > p.g) reasons.push("Peak deceleration " + m.peakG.toFixed(1) + " g exceeded the payload limit of " + p.g.toFixed(1) + " g.");
-    m.verdict = { pass: !reasons.length, reasons, notes, exc: all };
-    m.log("MISSION_CLOSED", { verdict: m.verdict.pass ? "WITHIN_SPECIFICATION" : "OUT_OF_SPECIFICATION", reasons, records: m.entries.length + 1 });
-    m.setPhase("POST_RUN"); m.done = true;
-    L.sign(m.key, m.head).then((sig) => { m.sig = sig; m.signed = true; UI.lane(m); UI.checkDone(); });
+    $("#met").textContent = fmt(mt);
+    const st = $("#status"); st.classList.toggle("warn", (!approved && mt >= T_GO - 90 * MIN) || (mt > tFault && dissolvedO2(mt) < 50));
+    if (!finished) $("#status-t").textContent = !approved && mt >= T_GO - 90 * MIN ? "AWAITING YOUR GO" : PH(mt);
+    drawMap(mt); tiles(mt); renderSteps(mt); renderLedger();
+    requestAnimationFrame(frame);
   }
-  m.bundle = () => ({ format: "lumai.missionos.evidence/v1", generated_utc: new Date().toISOString(), mission_id: m.id, config: m.config,
-    summary: { verdict: m.verdict.pass ? "WITHIN_SPECIFICATION" : "OUT_OF_SPECIFICATION", reasons: m.verdict.reasons, notes: m.verdict.notes, peak_load_g: r(m.peakG), payload_limit_g: prof().g,
-      excursions: m.verdict.exc.map((e) => ({ channel: e.channel, start_met_s: r(e.start, 0), duration_s: r(e.dur || 0, 0), peak: r(e.peak) })), entry: { peak_heat_flux_w_cm2: r(m.entry.peak_heat_w_cm2, 0), duration_s: r(m.entry.duration_s, 0) }, landing_to_handover_h: r(m.recovery / 3600, 1) },
-    ledger: { algorithm: "SHA-256", canonicalisation: "JSON with sorted keys, entry without its 'hash' field", entries: m.entries, head: m.head },
-    signature: m.sig ? { algorithm: "ECDSA P-256 / SHA-256", signed_message: "ledger.head as UTF-8", public_key_jwk: m.sig.public_key_jwk, value_b64: m.sig.value_b64 } : null,
-    disclaimer: "Lumai MissionOS public demonstrator. Vehicle and payload behaviour are simulated. Not a GxP record." });
-  return m;
-}
-
-/* ================= timing ================= */
-function phaseRate(m) {
-  const slow = D.met < D.slowUntil;
-  switch (m.phase) {
-    case "ACTIVE": return slow ? (cfg.autonomy ? 60 : 150) : cfg.days * 86400 / 13 * (D.ff ? 8 : 1);
-    case "DEORBIT": return m.deorbit.burn_s / 2.5;
-    case "COAST": return 1800 / 1.6;
-    case "ENTRY": return Math.max(10, m.entry.duration_s / 9);
-    case "DESCENT": return m.descent / 4;
-    case "RECOVERED": return m.recovery / 3;
-    default: return Infinity;
+  function reset() {
+    mt = T0; entries.length = hist; ledLen = -1; peakG = 0; done = {}; lastPass = -1e9; lastSum = T0; lastImg = Math.floor(T0 / (6 * H)); approved = false; approveAt = null; approveWait = 0; finished = false; devTag = null; faultAuto = true;
+    tFault = 10 * DAY + 20 * H + 30 * MIN; delete sig[5]; delete sig[6]; delete sig[7]; delete sig[8]; delete sig[9]; evEl.innerHTML = ""; res.className = "res";
+    $("#b-cert").disabled = true; $("#done").classList.remove("show"); $("#r-chain").textContent = "Unbroken"; $("#r-chain").className = "ok";
+    ev(T0, "STATUS", "Day 10. Culture nominal. " + (T0 / (6 * H) + 1 | 0) + " imaging passes and 5 media exchanges done, all signed");
   }
-}
-function rateNow() { const a = D.missions.filter((m) => !m.done); return a.length ? Math.min.apply(null, a.map(phaseRate)) : 0; }
-let lastT = 0;
-function frame(t) {
-  const rdt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
-  if (D.running) {
-    let sdt = rdt * rateNow();
-    while (sdt > 1e-9 && D.running) {
-      const rt = rateNow(), step = rt > 400 ? 60 : rt > 60 ? 2 : 1, dt = Math.min(step, sdt); sdt -= dt; D.met += dt;
-      for (let i = D.script.length - 1; i >= 0; i--) if (D.met >= D.script[i].at) { const f = D.script[i].fn; D.script.splice(i, 1); f(); }
-      D.missions.forEach((m) => m.tick(dt));
-      if (D.missions.every((m) => m.done)) D.running = false;
-    }
-    UI.paint();
-  }
-  drawView(t);
+  $("#b-run").onclick = () => { if (finished) { reset(); playing = true; } else playing = !playing; $("#b-run").innerHTML = playing ? "&#10074;&#10074; Pause" : "&#9654; Run"; };
+  $$(".seg button").forEach((b) => b.onclick = () => { speed = Number(b.dataset.s); $$(".seg button").forEach((x) => x.classList.toggle("on", x === b)); });
+  $("#b-fault").onclick = () => { if (mt >= T_B - H || done.f2) return; tFault = mt + 60; faultAuto = false; if (!playing) $("#b-run").click(); };
+  $("#b-skip").onclick = () => { if (mt < T_GO - 95 * MIN) { const pt = mt; mt = T_GO - 95 * MIN; stepEvents(pt, mt); } if (!playing) $("#b-run").click(); };
+  reset();
+  if (Q.get("speed")) $$(".seg button").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) === speed));
+  if (Q.get("autoplay")) $("#b-run").click();
+  if (Q.get("record")) document.documentElement.classList.add("rec");
   requestAnimationFrame(frame);
-}
-
-/* ================= flight control ================= */
-function fly() {
-  if (D.running) return;
-  UI.reset();
-  D.epoch = Date.now(); D.met = 0; D.slowUntil = 0; D.ff = false; D.done = false; D.script = [];
-  D.missions = [makeMission("lumai", "lift")]; if (cfg.compare) D.missions.push(makeMission("capsule", "ball"));
-  UI.build();
-  const id = L.sha256hex(String(D.epoch) + Math.random()).slice(0, 6).toUpperCase();
-  Promise.all(D.missions.map((m) => m.arm(id))).then(() => {
-    D.missions.forEach((m) => m.launch()); D.running = true;
-    UI.event(null, "Launched. Both payloads under closed-loop control on orbit.");
-    if (cfg.autoFault) D.script.push({ at: cfg.days * 86400 * 0.32, fn: () => inject("co2", true) });
-    $("#b-skip").disabled = false;
-  });
-  $("#b-fly").disabled = true; $("#b-fly").textContent = "Mission running…";
-  if (innerWidth < 900) $("#view").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function inject(kind, auto) {
-  D.missions.forEach((m) => m.inject(kind));
-  if (kind !== "link") D.slowUntil = Math.max(D.slowUntil, D.met + 600);
-  const t = { co2: "CO₂ regulator stuck open", heat: "Primary heater failed", link: "Ground link lost" }[kind];
-  UI.banner("warn", (auto ? "Test fault injected: " : "") + t + (kind === "link" ? ". MissionOS keeps recording on board." : ". Time slowed so you can watch the response."));
-  UI.event(null, t + " (both vehicles).");
-}
-
-/* ================= UI ================= */
-const UI = {
-  lists: {},
-  reset() { $("#lanes").innerHTML = ""; $("#list").innerHTML = ""; $("#evs").innerHTML = ""; $("#vres").className = "vres"; UI.banner(); ["#b-cert", "#b-verify", "#b-tamper", "#b-dl"].forEach((s) => $(s).disabled = true); UI.lists = {}; },
-  build() {
-    const lanes = $("#lanes"); lanes.className = "lanes" + (D.missions.length === 1 ? " one" : "");
-    D.missions.forEach((m) => {
-      const c = m.lane === "lumai" ? "var(--lu)" : "var(--ca)";
-      const d = document.createElement("div"); d.className = "lane"; d.id = "ln-" + m.lane;
-      d.innerHTML = '<div class="hd"><div class="nm"><i style="background:' + c + '"></i>' + (innerWidth < 620 ? (m.lane === "lumai" ? "Lumai" : "Capsule") : m.name) + '</div><span class="st live">READY</span></div>' +
-        '<div class="gm"><div class="row"><span class="now">0.00<small>g</small></span><span class="lbl pkv">peak 0.0 g</span></div><div class="bar"><div class="fill" style="background:' + c + '"></div><div class="pk"></div><div class="lim"></div></div></div>' +
-        '<div class="kv"><div><span class="lbl">Bay</span><b class="kt">37.00 °C</b></div><div><span class="lbl">CO₂</span><b class="kc">5.00 %</b></div><div><span class="lbl">Alt</span><b class="ka">-</b></div><div><span class="lbl">Speed</span><b class="ks">-</b></div></div>' +
-        '<div class="vd"><span class="vt"></span><button>Certificate</button></div>';
-      d.querySelector(".vd button").onclick = () => openCert(m);
-      lanes.appendChild(d);
-      const lim = d.querySelector(".lim"); lim.style.left = (prof().g / 10 * 100) + "%"; lim.dataset.l = prof().g.toFixed(1) + " g limit";
-      const ul = document.createElement("div"); ul.style.display = m.lane === D.sel ? "" : "none"; $("#list").appendChild(ul); UI.lists[m.lane] = ul;
-    });
-    $("#tabs").style.display = D.missions.length > 1 ? "" : "none";
-    if (D.missions.length === 1) UI.select("lumai");
-  },
-  onLog(m, e, buf) {
-    const ul = UI.lists[m.lane]; if (!ul) return;
-    const cls = /FAULT|LIMIT|EXCURSION_OPEN/.test(e.type) ? "F" : /ALERT|LINK_LOST/.test(e.type) ? "A" : /ACTION|RECOVERED|REACQUIRED|COMMAND|CLOSED/.test(e.type) ? "G" : "";
-    const d = document.createElement("div"); d.className = "e new" + (buf ? " buf" : ""); d.dataset.seq = e.seq;
-    d.innerHTML = '<div class="t"><span class="ty ' + cls + '">#' + String(e.seq).padStart(3, "0") + " " + e.type + "</span><span>" + fmet(e.met_s) + '</span></div><div class="h">' + e.hash.slice(0, 22) + "… ← " + e.prev.slice(0, 8) + '</div><div class="d"></div>';
-    d.onclick = () => { d.classList.toggle("open"); if (d.classList.contains("open")) d.querySelector(".d").textContent = JSON.stringify(e, null, 2); };
-    ul.insertBefore(d, ul.firstChild);
-    if (m.lane === D.sel) { $("#l-n").textContent = m.entries.length; $("#l-head").textContent = "head " + m.head.slice(0, 40) + "…"; }
-    const nice = { FAULT_DETECTED: "detected the fault", AUTONOMOUS_ACTION: "acted on board: " + (e.data.action || ""), GROUND_COMMAND: "ground command: " + (e.data.action || ""), RECOVERED: e.data.channel + " recovered", LIMIT_EXCEEDED: "load " + e.data.value_g + " g over the " + e.data.limit_g + " g limit", ENTRY_INTERFACE: "entry interface, 80 km", AUTOLAND_TOUCHDOWN: "touchdown on land", SPLASHDOWN: "splashdown", DEORBIT_BURN_START: "deorbit burn, 400 N for " + Math.round(e.data.planned_burn_s) + " s", CUSTODY_TRANSFER: "handed to the lab", LINK_REACQUIRED: "link back, " + e.data.records_downlinked + " held records sent, chain intact", EXCURSION_OPEN: e.data.channel + " out of tolerance" }[e.type];
-    if (nice) UI.event(m, nice);
-  },
-  unbuffer(m) { const ul = UI.lists[m.lane]; if (ul) ul.querySelectorAll(".e.buf").forEach((x) => x.classList.remove("buf")); },
-  event(m, msg) {
-    const tag = m ? '<span class="' + (m.lane === "lumai" ? "L" : "C") + '">' + (m.lane === "lumai" ? "LUMAI" : "CAPSULE") + "</span> " : "";
-    const d = document.createElement("div"); d.innerHTML = "<b>" + fmet(D.met) + "</b> " + tag + esc(msg); const box = $("#evs"); box.insertBefore(d, box.firstChild);
-    while (box.children.length > 80) box.lastChild.remove();
-  },
-  banner(kind, msg) { const b = $("#banner"); if (!msg) { b.className = "banner"; return; } b.className = "banner show " + kind; b.textContent = msg; },
-  select(l) { D.sel = l; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.l === l)); Object.keys(UI.lists).forEach((k) => UI.lists[k].style.display = k === l ? "" : "none"); const m = sel(); if (m) { $("#l-n").textContent = m.entries.length; $("#l-head").textContent = "head " + m.head.slice(0, 40) + "…"; const ok = !!(m.done && m.verdict); ["#b-cert", "#b-verify", "#b-tamper", "#b-dl"].forEach((s) => $(s).disabled = !ok); } $("#vres").className = "vres"; },
-  lane(m) {
-    const d = $("#ln-" + m.lane); if (!d) return; const st = d.querySelector(".st");
-    if (m.done && m.verdict) { st.textContent = m.verdict.pass ? "IN SPEC" : "QUARANTINE"; st.className = "st " + (m.verdict.pass ? "ok" : "bad");
-      const vd = d.querySelector(".vd"); vd.className = "vd show " + (m.verdict.pass ? "ok" : "bad"); vd.querySelector(".vt").textContent = m.verdict.pass ? "Within specification" : m.verdict.reasons[0]; }
-    else { st.textContent = m.phase === "COAST" ? "DEORBIT" : m.phase; st.className = "st live"; }
-  },
-  paint() {
-    $("#h-met").textContent = fmet(D.met);
-    const lead = D.missions[0]; $("#ph").textContent = lead ? ({ IDLE: "Ready", ARMED: "Armed", ACTIVE: "On orbit", DEORBIT: "Deorbit burn", COAST: "Coast to entry", ENTRY: "Entry", DESCENT: lead.vehicle === "lift" ? "Glide to landing" : "Descent", RECOVERED: "Recovery", POST_RUN: "Complete" }[D.missions.some((m) => !m.done) ? D.missions.find((m) => !m.done).phase : "POST_RUN"]) : "Ready";
-    const rt = rateNow(); $("#rate").textContent = D.running ? "×" + Math.round(rt).toLocaleString("en-GB") + " " : "";
-    $("#b-skip").disabled = !(D.running && D.missions.some((m) => m.phase === "ACTIVE")) || D.ff;
-    $("#faults").classList.toggle("show", D.running && D.missions[0] && D.missions[0].phase === "ACTIVE");
-    const p = prof();
-    D.missions.forEach((m) => {
-      const d = $("#ln-" + m.lane); if (!d) return;
-      const inEntry = m.phase === "ENTRY", gNow = m.phase === "ACTIVE" || m.phase === "COAST" ? 0 : m.phase === "DEORBIT" ? 400 / 120 / 9.81 : m.phase === "ARMED" ? 1 : m.g;
-      d.querySelector(".now").innerHTML = gNow.toFixed(2) + "<small>g</small>";
-      d.querySelector(".now").style.color = gNow > p.g ? "var(--er)" : "";
-      d.querySelector(".pkv").textContent = "peak " + m.peakG.toFixed(1) + " g";
-      d.querySelector(".fill").style.width = Math.min(100, gNow / 10 * 100) + "%";
-      d.querySelector(".fill").style.background = gNow > p.g ? "var(--er)" : (m.lane === "lumai" ? "var(--lu)" : "var(--ca)");
-      d.querySelector(".pk").style.left = Math.min(100, m.peakG / 10 * 100) + "%";
-      const T = m.T + m.Tn, C = m.C + m.Cn;
-      const kt = d.querySelector(".kt"); kt.textContent = T.toFixed(2) + " °C"; kt.style.color = Math.abs(m.T - p.sp) > p.tt ? "var(--er)" : Math.abs(m.T - p.sp) > .15 ? "var(--wa)" : "";
-      const kc = d.querySelector(".kc"); kc.textContent = C.toFixed(2) + " %"; kc.style.color = m.C >= CO2_ALERT ? "var(--er)" : Math.abs(m.C - p.co2) > p.tc ? "var(--wa)" : "";
-      const alt = m.phase === "ACTIVE" || m.phase === "DEORBIT" ? cfg.alt : m.alt;
-      d.querySelector(".ka").textContent = (m.phase === "RECOVERED" || m.phase === "POST_RUN") ? "ground" : alt.toFixed(alt < 10 ? 2 : 0) + " km";
-      d.querySelector(".ks").textContent = (m.phase === "RECOVERED" || m.phase === "POST_RUN") ? "0" : (inEntry || m.phase === "DESCENT" ? (m.v / 1000).toFixed(2) : "7.67") + " km/s";
-      UI.lane(m);
-    });
-    charts();
-  },
-  checkDone() {
-    if (!D.missions.every((m) => m.done && m.signed && m.verdict)) return;
-    if (D.done) return; D.done = true;
-    $("#b-fly").disabled = false; $("#b-fly").innerHTML = "&#8635; Fly again";
-    const lu = D.missions[0], ca = D.missions[1];
-    UI.banner(lu.verdict.pass ? "ok" : "err", ca ? ("Lumai: " + (lu.verdict.pass ? "within specification." : "out of specification.") + " Capsule: " + (ca.verdict.pass ? "within specification." : "quarantined, " + ca.verdict.reasons[0].replace(/\.$/, "").toLowerCase() + ".")) : (lu.verdict.pass ? "Within specification. Return Certificate ready." : "Out of specification: " + lu.verdict.reasons[0]));
-    UI.event(null, "Both missions closed and signed. Open a certificate or verify the chain.");
-    UI.select(D.sel);
-    if (innerWidth < 900) $("#lanes").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-};
-const sel = () => D.missions.find((m) => m.lane === D.sel) || D.missions[0];
-
-/* ================= charts ================= */
-function cv(id) { const c = $(id), W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.font = "10px " + getComputedStyle(document.body).getPropertyValue("--mono"); return [x, W, H]; }
-function series(ctx, W, H, sets, t1, ymin, ymax, band, alert) {
-  const pl = 30, pb = 14, pt = 4; const X = (t) => pl + (W - pl - 2) * t / t1, Y = (v) => pt + (H - pt - pb) * (1 - (v - ymin) / (ymax - ymin));
-  if (band) { ctx.fillStyle = "rgba(110,231,249,.07)"; ctx.fillRect(pl, Y(band[1]), W - pl - 2, Y(band[0]) - Y(band[1])); ctx.fillStyle = "#86868b"; ctx.fillText(band[1].toFixed(1), 0, Y(band[1]) + 3); ctx.fillText(band[0].toFixed(1), 0, Y(band[0]) + 3); }
-  if (alert != null) { ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(255,214,10,.6)"; ctx.beginPath(); ctx.moveTo(pl, Y(alert)); ctx.lineTo(W - 2, Y(alert)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,214,10,.8)"; ctx.fillText(alert.toFixed(1), 0, Y(alert) + 3); }
-  sets.forEach(([d, col]) => { if (!d.length) return; ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); d.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(Math.max(ymin, Math.min(ymax, p[1])))) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); });
-}
-function charts() {
-  const p = prof(), lu = D.missions[0], ca = D.missions[1], t1 = Math.max(cfg.days * 86400, D.met);
-  let [a, W, H] = cv("#c-t"); const ts = lu ? lu.tser : []; let lo = p.sp - 1.2, hi = p.sp + 0.8; ts.forEach((q) => { lo = Math.min(lo, q[1] - .2); hi = Math.max(hi, q[1] + .2); });
-  series(a, W, H, [[ca ? ca.tser : [], "rgba(142,142,147,.6)"], [ts, "#f5f5f7"]], t1, lo, hi, [p.sp - p.tt, p.sp + p.tt]);
-  [a, W, H] = cv("#c-c"); series(a, W, H, [[ca ? ca.cser : [], "rgba(142,142,147,.6)"], [lu ? lu.cser : [], "#64d2ff"]], t1, 3, 9.6, [p.co2 - p.tc, p.co2 + p.tc], CO2_ALERT);
-  [a, W, H] = cv("#c-g"); const te = lu ? lu.entry.duration_s : 900;
-  series(a, W, H, [[ca ? ca.gser : [], "#8e8e93"], [lu ? lu.gser : [], "#6ee7f9"]], te, 0, 10, null, p.g);
-  a.fillStyle = "#86868b"; a.fillText("0", 18, H - 16); a.fillText("10", 14, 12);
-}
-
-/* ================= mission view ================= */
-const STARS = Array.from({ length: 140 }, (_, i) => [((i * 9301 + 49297) % 233280) / 233280, ((i * 7919 + 12345) % 104729) / 104729, (i % 7) / 7]);
-const mvc = $("#mv"), mx = mvc.getContext("2d");
-function drawView(t) {
-  const W = mvc.clientWidth, H = mvc.clientHeight; if (!W) return;
-  if (mvc.width !== Math.round(W * dpr) || mvc.height !== Math.round(H * dpr)) { mvc.width = W * dpr; mvc.height = H * dpr; }
-  const x = mx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-  const R = Math.max(W, H) * 1.9, cx = W / 2, cy = H - H * 0.2 + R, phi = 2 * Math.asin(Math.min(0.99, (W / 2) / R));
-  const lu = D.missions[0] || ghost.lu, ca = D.missions[1] || (cfg.compare ? ghost.ca : null);
-  const span = (lu.entry.downrange_km + 160) / 6371, k = (0.74 * phi) / span, thE = -0.37 * phi, thD = thE - 0.09 * phi;
-  const A = (km) => H * 0.62 * Math.sqrt(Math.max(0, km) / 420);
-  const P = (th, km) => { const rr = R + A(km); return [cx + rr * Math.sin(th), cy - rr * Math.cos(th)]; };
-  const thS = (s) => thE + (s / 6371) * k;
-  // stars
-  STARS.forEach((s) => { const sx = s[0] * W, sy = s[1] * H * 0.75; x.fillStyle = "rgba(255,255,255," + (0.15 + 0.45 * s[2]) + ")"; x.fillRect(sx, sy, s[2] > .8 ? 1.6 : 1, s[2] > .8 ? 1.6 : 1); });
-  // atmosphere + earth
-  let g = x.createRadialGradient(cx, cy, R, cx, cy, R + A(120)); g.addColorStop(0, "rgba(100,170,255,.28)"); g.addColorStop(1, "rgba(100,170,255,0)");
-  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R + A(120), 0, Math.PI * 2); x.fill();
-  g = x.createLinearGradient(0, H * 0.75, 0, H); g.addColorStop(0, "#0d1622"); g.addColorStop(1, "#05080c");
-  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = "rgba(140,190,255,.55)"; x.lineWidth = 1.2; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2 - phi, -Math.PI / 2 + phi); x.stroke();
-  // reference arcs
-  const arc = (km, dash, col) => { x.setLineDash(dash); x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, R + A(km), -Math.PI / 2 - phi, -Math.PI / 2 + phi); x.stroke(); x.setLineDash([]); };
-  arc(cfg.alt, [2, 5], "rgba(255,255,255,.18)"); arc(80, [1, 6], "rgba(255,255,255,.1)");
-  x.font = "10px " + getComputedStyle(document.body).getPropertyValue("--mono"); x.fillStyle = "rgba(255,255,255,.35)";
-  let q = P(0.40 * phi, cfg.alt); x.fillText(cfg.alt + " km orbit", q[0] - 60, q[1] - 6); q = P(0.40 * phi, 80); x.fillText("80 km entry", q[0] - 60, q[1] - 6);
-  // predicted paths
-  const ghostPath = (m, col) => { const s = m.entry.series; x.setLineDash([2, 4]); x.strokeStyle = col; x.lineWidth = 1; x.beginPath();
-    for (let i = 0; i < s.t.length; i += 3) { const pp = P(thS(s.s[i] / 1000), s.h[i] / 1000); i ? x.lineTo(pp[0], pp[1]) : x.moveTo(pp[0], pp[1]); } x.stroke(); x.setLineDash([]); };
-  ghostPath(lu, "rgba(110,231,249,.28)"); if (ca) ghostPath(ca, "rgba(142,142,147,.3)");
-  // runway + ocean markers
-  q = P(thS(lu.entry.downrange_km + 150), 0); x.fillStyle = "rgba(110,231,249,.85)"; x.fillRect(q[0] - 12, q[1] - 1, 24, 2);
-  if (ca) { q = P(thS(ca.entry.downrange_km + 8), 0); x.strokeStyle = "rgba(142,142,147,.8)"; x.beginPath(); for (let i = -10; i <= 10; i += 2) x.lineTo(q[0] + i, q[1] + 3 + (i % 4 ? 1.5 : -1.5)); x.stroke(); }
-  const ms = D.missions.length ? D.missions : [];
-  ms.forEach((m, idx) => {
-    const col = m.lane === "lumai" ? "#6ee7f9" : "#b0b0b5";
-    // trail
-    if (m.trail.length > 1) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); m.trail.forEach((p, i) => { const th = p[0] < 0 ? thD + (thE - thD) * (p[0] + 1) : thS(p[0]); const pp = P(th, p[1]); i ? x.lineTo(pp[0], pp[1]) : x.moveTo(pp[0], pp[1]); }); x.stroke(); }
-    let th, km, ang = 0;
-    if (m.phase === "ACTIVE" || m.phase === "ARMED") { const slow = rateNow() < 400; th = (slow ? -0.3 * phi + ((D.met % 5554) / 5554) * 0.6 * phi : 0) + (idx ? -0.025 * phi : 0); km = cfg.alt; }
-    else if (m.phase === "DEORBIT") { th = thD; km = cfg.alt; }
-    else if (m.phase === "COAST") { th = thD + (thE - thD) * m.cf; km = m.alt; }
-    else { th = thS(m.s); km = m.alt; }
-    const pp = P(th, km);
-    // heading from trail
-    const tr = m.trail; if (tr.length > 2) { const a = tr[tr.length - 3], b = tr[tr.length - 1]; const pa = P(a[0] < 0 ? thD + (thE - thD) * (a[0] + 1) : thS(a[0]), a[1]), pb = P(b[0] < 0 ? thD + (thE - thD) * (b[0] + 1) : thS(b[0]), b[1]); ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]); } else ang = th;
-    // plasma
-    if (m.phase === "ENTRY" && m.q > 15) { const rad = 8 + Math.min(34, m.q / 9); const pg = x.createRadialGradient(pp[0], pp[1], 0, pp[0], pp[1], rad); pg.addColorStop(0, "rgba(255,170,120," + Math.min(.85, m.q / 300) + ")"); pg.addColorStop(1, "rgba(255,90,60,0)"); x.fillStyle = pg; x.beginPath(); x.arc(pp[0], pp[1], rad, 0, Math.PI * 2); x.fill(); }
-    if (m.phase === "DEORBIT") { x.fillStyle = "rgba(255,200,120,.9)"; x.beginPath(); x.arc(pp[0] + 9, pp[1], 3 + Math.random() * 2, 0, Math.PI * 2); x.fill(); }
-    // glyph
-    x.save(); x.translate(pp[0], pp[1]); x.rotate(ang);
-    if (m.vehicle === "lift") { x.fillStyle = "#f5f5f7"; x.beginPath(); x.moveTo(9, 0); x.quadraticCurveTo(5, -4.5, -7, -3.5); x.lineTo(-9, -6.5); x.lineTo(-8, -1); x.lineTo(-9, 2.5); x.quadraticCurveTo(2, 4.5, 9, 0); x.fill(); x.fillStyle = "#111"; x.beginPath(); x.moveTo(9, 0); x.quadraticCurveTo(2, 4.5, -9, 2.5); x.lineTo(-9, 1.2); x.quadraticCurveTo(2, 2.6, 9, 0); x.fill(); }
-    else { x.fillStyle = "#d9d9de"; x.beginPath(); x.moveTo(5, -5); x.lineTo(-6, -2.5); x.lineTo(-6, 2.5); x.lineTo(5, 5); x.quadraticCurveTo(8, 0, 5, -5); x.fill(); }
-    x.restore();
-    if (m.vehicle !== "lift" && m.phase === "DESCENT" && m.df > .5) { x.strokeStyle = "rgba(255,255,255,.7)"; x.beginPath(); x.arc(pp[0], pp[1] - 16, 9, Math.PI, 0); x.moveTo(pp[0] - 9, pp[1] - 16); x.lineTo(pp[0], pp[1] - 4); x.lineTo(pp[0] + 9, pp[1] - 16); x.stroke(); }
-    // label
-    if (m.phase !== "ARMED") {
-      const over = m.g > prof().g && (m.phase === "ENTRY");
-      const lab = (m.lane === "lumai" ? "LUMAI " : "CAPSULE ") + (m.phase === "ENTRY" ? m.g.toFixed(1) + " g" : m.phase === "POST_RUN" || m.phase === "RECOVERED" ? (m.verdict ? (m.verdict.pass ? "IN SPEC" : "QUARANTINE") : "LANDED") : "");
-      x.font = "600 11px " + getComputedStyle(document.body).getPropertyValue("--mono"); const w = x.measureText(lab).width;
-      let lx = pp[0] + 12, ly = pp[1] + (idx ? 22 : -12); if (lx + w > W - 6) lx = pp[0] - w - 12;
-      x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(lx - 4, ly - 11, w + 8, 16); x.fillStyle = over ? "#ff453a" : col; x.fillText(lab, lx, ly);
-    }
-  });
-  if (!ms.length) { const pp = P(0, cfg.alt); x.fillStyle = "#f5f5f7"; x.beginPath(); x.arc(pp[0], pp[1], 3, 0, Math.PI * 2); x.fill(); }
-}
-const ghost = {};
-function predict() { ghost.lu = { entry: SIM.simulateEntry({ ld: cfg.ld, gamma0_deg: cfg.fpa }) }; ghost.ca = { entry: SIM.simulateEntry(Object.assign({}, SIM.CAPSULE, { gamma0_deg: cfg.fpa })) }; }
-
-/* ================= certificate + evidence ================= */
-function openCert(m) {
-  m = m || sel(); if (!m || !m.verdict) return; const p = prof(), v = m.verdict, fp = m.sig ? L.fingerprint(m.sig.public_key_jwk) : "unavailable";
-  const row = (k, val) => "<div><span>" + k + "</span><b>" + esc(val) + "</b></div>";
-  $("#cert").innerHTML = '<div class="tp"><div class="brand">LUMAI</div><div class="lbl" style="color:#6e6e73">MissionOS · Return Certificate</div></div>' +
-    "<h3>" + esc(p.name) + '</h3><div class="sb">' + esc(m.id) + " · " + esc(m.name) + (m.vehicle === "lift" ? ", L/D " + m.ld.toFixed(2) : "") + " · handed over " + new Date(D.epoch + m.handover * 1000).toUTCString().replace("GMT", "UTC") + "</div>" +
-    '<div class="verdict ' + (v.pass ? "pass" : "fail") + '"><b>' + (v.pass ? "Within specification" : "Out of specification · quarantine") + "</b>" +
-    (v.pass ? '<div style="font-size:14px;margin-top:4px">Eligible for QA release review by the receiving laboratory.</div>' : "<ul>" + v.reasons.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>") +
-    (v.notes.length ? '<div style="font-size:13px;margin-top:8px;opacity:.85">' + esc(v.notes.join(" ")) + "</div>" : "") + "</div>" +
-    '<div class="cg">' + row("Time on orbit", cfg.days + " days") + row("Mission elapsed", fmet(m.handover)) + row("Temperature", p.sp.toFixed(1) + " ± " + p.tt + " °C") + row("CO₂", p.co2.toFixed(1) + " ± " + p.tc + " %") +
-    row("Faults handled", String(m.faults)) + row("Excursions", v.exc.length ? v.exc.map((e) => (e.channel === "temp" ? "temp " : "CO₂ ") + Math.max(1, Math.round((e.dur || 0) / 60)) + " min").join(", ") : "none") +
-    row("Peak load", m.peakG.toFixed(2) + " g / limit " + p.g.toFixed(1)) + row("Peak heat flux", Math.round(m.entry.peak_heat_w_cm2) + " W/cm²") +
-    row("Deorbit", Math.round(m.deorbit.dv_ms) + " m/s, " + m.deorbit.propellant_kg.toFixed(1) + " kg") + row("Landing to lab", (m.recovery / 3600).toFixed(0) + " h, assumed") +
-    row("Ledger records", String(m.entries.length)) + row("Key fingerprint", fp) + "</div>" +
-    '<div class="sec">Ledger head · SHA-256</div><div class="hash">' + m.head + "</div>" +
-    '<div class="sec">Signature · ECDSA P-256</div><div class="hash">' + esc(m.sig ? m.sig.value_b64 : "Signing is not available in this browser") + "</div>" +
-    '<div class="ft">Anyone with the evidence bundle can recompute every hash and check this signature. Lumai MissionOS public demonstrator: vehicle and payload behaviour are simulated, the ledger and signature are real. Not a GxP record.</div>' +
-    '<div class="ca"><button class="a1" id="c-dl">Download evidence bundle</button><button class="a2" id="c-pr">Print or save PDF</button><button class="a2" id="c-x">Close</button></div>';
-  $("#modal").classList.add("show");
-  $("#c-x").onclick = () => $("#modal").classList.remove("show"); $("#c-pr").onclick = () => { try { window.print(); } catch (e) {} }; $("#c-dl").onclick = () => download(m);
-}
-$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.remove("show"); });
-function download(m) { m = m || sel(); const blob = new Blob([JSON.stringify(m.bundle(), null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = m.id + "-evidence.json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
-function showV(res, label) {
-  const c = res.chain, el = $("#vres"), lines = [esc(label), res.ok ? "<b>RESULT: VERIFIED</b>" : "<b>RESULT: TAMPERING DETECTED</b>"];
-  lines.push(c.ok ? "✓ " + c.n + " records rehashed and linked" : "✗ Chain breaks at record #" + c.at + ": " + c.reason);
-  lines.push(res.headOk ? "✓ Head matches the signed head" : "✗ Records no longer produce the signed head");
-  lines.push(res.sigOk === true ? (c.ok ? "✓ ECDSA P-256 signature valid" : "· Signature still matches the original head, which these records no longer reach") : res.sigOk === false ? "✗ Signature invalid" : "· Signature not checked");
-  el.className = "vres show " + (res.ok ? "ok" : "bad"); el.innerHTML = lines.join("<br>");
-}
-$("#b-cert").onclick = () => openCert(); $("#b-dl").onclick = () => download();
-$("#b-verify").onclick = () => { const m = sel(); L.verifyBundle(m.bundle()).then((res) => showV(res, "Verifying " + m.id + "…")); };
-$("#b-tamper").onclick = () => { const m = sel(), b = JSON.parse(JSON.stringify(m.bundle())); let t = b.ledger.entries.find((e) => e.type === "TELEMETRY_SUMMARY") || b.ledger.entries[Math.floor(b.ledger.entries.length / 2)];
-  if (t.data.temp_c) t.data.temp_c.max = 37.0; else t.data.edited = true; L.verifyBundle(b).then((res) => showV(res, "Tamper test: quietly edited record #" + t.seq + " in a copy…")); };
-$("#b-file").onclick = () => $("#file").click();
-$("#file").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { let b; try { b = JSON.parse(t); } catch (x) { $("#vres").className = "vres show bad"; $("#vres").textContent = "That file is not valid JSON."; return; } L.verifyBundle(b).then((res) => showV(res, "Verifying " + f.name + "…")); }); e.target.value = ""; };
-document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => UI.select(b.dataset.l));
-
-/* ================= settings ================= */
-function syncSet() {
-  const p = prof(); $("#lim-t").textContent = p.sp.toFixed(1) + " ± " + p.tt; $("#lim-c").textContent = p.co2.toFixed(1) + " ± " + p.tc; $("#lim-g").textContent = p.g.toFixed(1) + " g";
-  $("#ld").value = cfg.ld; $("#ld-v").textContent = cfg.ld.toFixed(2); $("#fpa").value = cfg.fpa; $("#fpa-v").textContent = cfg.fpa.toFixed(1) + "°";
-  $("#alt").value = cfg.alt; $("#alt-v").textContent = cfg.alt + " km"; $("#dur").value = cfg.days; $("#dur-v").textContent = cfg.days + (cfg.days === 1 ? " day" : " days");
-  $("#t-auto").classList.toggle("on", cfg.autonomy); $("#t-cmp").classList.toggle("on", cfg.compare); $("#t-fault").classList.toggle("on", cfg.autoFault);
-  predict();
-}
-$("#payload").onchange = (e) => { cfg.payload = e.target.value; syncSet(); };
-$("#ld").oninput = (e) => { cfg.ld = +e.target.value; syncSet(); }; $("#fpa").oninput = (e) => { cfg.fpa = +e.target.value; syncSet(); };
-$("#alt").oninput = (e) => { cfg.alt = +e.target.value; syncSet(); }; $("#dur").oninput = (e) => { cfg.days = +e.target.value; syncSet(); };
-$("#t-auto").onclick = () => { cfg.autonomy = !cfg.autonomy; syncSet(); }; $("#t-cmp").onclick = () => { cfg.compare = !cfg.compare; syncSet(); }; $("#t-fault").onclick = () => { cfg.autoFault = !cfg.autoFault; syncSet(); };
-$("#b-set").onclick = () => { if (!D.running) $("#sheet").classList.add("show"); };
-$("#b-close").onclick = () => $("#sheet").classList.remove("show");
-$("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("#sheet").classList.remove("show"); });
-$("#b-go").onclick = () => { $("#sheet").classList.remove("show"); fly(); };
-$("#b-fly").onclick = fly;
-$("#b-skip").onclick = () => { D.ff = true; D.script = []; };
-document.querySelectorAll(".fb").forEach((b) => b.onclick = () => inject(b.dataset.f));
-const ro = new ResizeObserver(() => { if (D.missions.length) charts(); }); ro.observe($("#c-t"));
-
-syncSet(); charts(); requestAnimationFrame(frame);
-}
+  window.__mos = { get t() { return mt; }, T_B, T_EI, T_L, T_HAND, T_GO };
+})();
 </script>
 </body>
 </html>

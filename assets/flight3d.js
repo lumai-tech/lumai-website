@@ -90,8 +90,11 @@
 
     // engine plume (additive)
     function gradTex(stops) { var c = document.createElement("canvas"); c.width = 8; c.height = 256; var x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); x.fillStyle = g; x.fillRect(0, 0, 8, 256); var t = new T.CanvasTexture(c); return t; }
-    var plumeMat = new T.MeshBasicMaterial({ map: gradTex([[0, "rgba(255,255,255,1)"], [0.12, "rgba(200,230,255,1)"], [0.4, "rgba(120,180,255,0.6)"], [0.75, "rgba(255,150,90,0.25)"], [1, "rgba(255,80,40,0)"]]), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, opacity: 0 });
-    var plume = new T.Mesh(new T.CylinderGeometry(0.034, 0.13, 0.7, 32, 1, true), plumeMat); plume.rotation.z = Math.PI / 2; plume.position.copy(P(1.262 + 0.35, 0, 0)); veh.add(plume);
+    // In vacuum a small engine's plume is faint and wide: a hot nozzle exit and a pale, fast-expanding cone.
+    var plumeMat = new T.MeshBasicMaterial({ map: gradTex([[0, "rgba(255,248,240,1)"], [0.08, "rgba(210,226,255,0.7)"], [0.35, "rgba(165,195,255,0.22)"], [1, "rgba(130,165,255,0)"]]), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, opacity: 0 });
+    var plume = new T.Mesh(new T.CylinderGeometry(0.04, 0.27, 0.44, 32, 1, true), plumeMat); plume.rotation.z = Math.PI / 2; plume.position.copy(P(1.262 + 0.22, 0, 0)); veh.add(plume);
+    var exitTex = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,236,210,1)"); g.addColorStop(0.35, "rgba(255,170,110,0.45)"); g.addColorStop(1, "rgba(255,120,60,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    var exitGlow = new T.Sprite(new T.SpriteMaterial({ map: exitTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); exitGlow.scale.set(0.16, 0.16, 1); exitGlow.position.copy(P(1.266, 0, 0)); veh.add(exitGlow);
 
     // plasma sheath: windward-weighted fresnel shell
     var sheathMat = new T.ShaderMaterial({
@@ -146,7 +149,7 @@
       rig.position.y = cur.lift;
       flaps.forEach(function (f) { f.setRotationFromAxisAngle(f.userData.axis, -cur.flap * Math.PI / 180 * (f.userData.axis.z > 0 ? 1 : -1)); });
       rudders.forEach(function (r) { r.setRotationFromAxisAngle(r.userData.axis, cur.rudder * Math.PI / 180); });
-      plumeMat.opacity = Math.min(1, 1.2 * cur.flame) * (0.88 + 0.12 * Math.sin(cur.t * 40)); plume.visible = cur.flame > 0.01; plume.scale.set(1, 0.7 + 0.3 * cur.flame + 0.04 * Math.sin(cur.t * 33), 1);
+      plumeMat.opacity = 0.85 * Math.min(1, cur.flame) * (0.96 + 0.04 * Math.sin(cur.t * 40)); plume.visible = cur.flame > 0.01; plume.scale.set(1, 0.85 + 0.15 * cur.flame, 1); exitGlow.material.opacity = 0.9 * Math.min(1, cur.flame); exitGlow.visible = cur.flame > 0.01;
       sheathMat.uniforms.uI.value = cur.glow; sheathMat.uniforms.uT.value = cur.t; sheath.visible = cur.glow > 0.01;
       shock.material.opacity = Math.min(1, cur.glow); shock.position.set(-0.5, -0.16, 0); warm.intensity = cur.glow * 3;
       wake.material.opacity = Math.min(0.9, cur.glow * 0.8); wake.visible = cur.glow > 0.01; wake.quaternion.copy(cam.quaternion); wake.rotation.z = 0; var wd = new T.Vector3(1, 0.36, 0).normalize(); wake.position.set(0.25 + 1.3 * wd.x, -0.05 + 1.3 * wd.y * 0.2, 0);
