@@ -21,19 +21,40 @@
     var el = renderer.domElement; el.style.cssText = "width:100%;height:100%;display:block"; host.appendChild(el);
     var scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.05, 80);
 
-    (function () { // studio reflections
-      var env = new T.Scene(), sg = new T.SphereGeometry(10, 32, 16), cols = [], pos = sg.attributes.position;
-      for (var i = 0; i < pos.count; i++) { var y = pos.getY(i) / 10, c = y > 0 ? 0.05 + 0.45 * Math.pow(y, 1.6) : 0.02; cols.push(c, c, c * 1.03); }
+    // Reflections and light follow the backdrop: 0 = orbit (black sky, blue Earth below, bright limb), 1 = daytime sky, 2 = studio.
+    function envFrom(fn, patches) {
+      var env = new T.Scene(), sg = new T.SphereGeometry(10, 48, 24), cols = [], pos = sg.attributes.position;
+      for (var i = 0; i < pos.count; i++) { var c = fn(pos.getY(i) / 10); cols.push(c[0], c[1], c[2]); }
       sg.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
       env.add(new T.Mesh(sg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
-      function box(w, h, x, y, z, k) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); }
-      box(5, 2.4, -4, 6, 5, 2.2); box(2.5, 8, 7, 2, -4, 1.8); box(8, 1, 0, -3, 7, 0.35);
-      var pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.035).texture; pm.dispose();
-    })();
+      patches.forEach(function (q) { var m = new T.Mesh(new T.PlaneGeometry(q[0], q[1]), new T.MeshBasicMaterial({ color: new T.Color(q[5], q[5], q[5]), side: T.DoubleSide })); m.position.set(q[2], q[3], q[4]); m.lookAt(0, 0, 0); env.add(m); });
+      var pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(env, 0.035).texture; pm.dispose(); return tex;
+    }
+    var ENV = [
+      envFrom(function (y) { if (y > 0.06) return [0.004, 0.004, 0.006]; if (y > -0.04) { var b = 1 - Math.abs(y - 0.01) / 0.05; return [0.25 + 0.5 * b, 0.36 + 0.55 * b, 0.55 + 0.45 * b]; } var d = Math.min(1, -y * 1.6); return [0.05 - 0.03 * d, 0.09 - 0.05 * d, 0.17 - 0.08 * d]; }, [[1.4, 1.4, -4, 6, 5, 9]]),
+      envFrom(function (y) { if (y > 0) { var t = Math.pow(y, 0.6); return [0.62 - 0.32 * t, 0.7 - 0.28 * t, 0.82 - 0.18 * t]; } return [0.16, 0.15, 0.13]; }, [[1.8, 1.8, -4, 6, 5, 6]]),
+      envFrom(function (y) { var c = y > 0 ? 0.05 + 0.45 * Math.pow(y, 1.6) : 0.02; return [c, c, c * 1.03]; }, [[5, 2.4, -4, 6, 5, 2.2], [2.5, 8, 7, 2, -4, 1.8], [8, 1, 0, -3, 7, 0.35]])
+    ];
+    scene.environment = ENV[0];
     var key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(-2.5, 4, 3); scene.add(key);
     var rim = new T.DirectionalLight(0xdfe8ff, 1.3); rim.position.set(3, 1.6, -3.5); scene.add(rim);
     var warm = new T.PointLight(0xff7a33, 0, 3); warm.position.set(-0.3, -0.5, 0.2); scene.add(warm);
-    scene.add(new T.HemisphereLight(0xffffff, 0x101012, 0.12));
+    var hemi = new T.HemisphereLight(0xffffff, 0x101012, 0.12); scene.add(hemi);
+    // [key colour, key, rim colour, rim, rim y, hemi sky, hemi ground, hemi, exposure]
+    var PRE = [
+      [0xfff0de, 2.4, 0x8fb4ff, 0.75, -1.4, 0x020305, 0x2f5598, 0.5, 0.82],
+      [0xfff6ec, 1.9, 0xe4ecff, 0.9, 1.6, 0xbccadf, 0x4d463a, 0.45, 0.8],
+      [0xffffff, 1.6, 0xdfe8ff, 1.3, 1.6, 0xffffff, 0x101012, 0.12, 0.8]
+    ].map(function (q) { return { kc: new T.Color(q[0]), k: q[1], rc: new T.Color(q[2]), r: q[3], ry: q[4], hs: new T.Color(q[5]), hg: new T.Color(q[6]), h: q[7], ex: q[8] }; });
+    var envIdx = 0;
+    function lights(e) {
+      var i = Math.max(0, Math.min(1, Math.floor(e))), t = Math.max(0, Math.min(1, e - i)), A = PRE[i], B = PRE[i + 1];
+      key.color.copy(A.kc).lerp(B.kc, t); key.intensity = lerp(A.k, B.k, t);
+      rim.color.copy(A.rc).lerp(B.rc, t); rim.intensity = lerp(A.r, B.r, t); rim.position.set(3, lerp(A.ry, B.ry, t), -3.5);
+      hemi.color.copy(A.hs).lerp(B.hs, t); hemi.groundColor.copy(A.hg).lerp(B.hg, t); hemi.intensity = lerp(A.h, B.h, t);
+      renderer.toneMappingExposure = lerp(A.ex, B.ex, t);
+      var want = e < 0.5 ? 0 : e < 1.5 ? 1 : 2; if (want !== envIdx) { envIdx = want; scene.environment = ENV[want]; }
+    }
 
     var rig = new T.Group(); scene.add(rig);           // flight attitude
     var veh = new T.Group(); rig.add(veh);
@@ -55,7 +76,10 @@
       x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 2;
       [0.23, 0.48, 0.80, 1.04].forEach(function (m) { x.beginPath(); x.moveTo(U(m), 0); x.lineTo(U(m), H); x.stroke(); });           // panel seams
       [3.5, 16.5].forEach(function (j) { x.beginPath(); x.moveTo(U(0.23), V(j)); x.lineTo(W, V(j)); x.stroke(); });                  // deck chines
+      x.fillStyle = "rgba(0,0,0,.2)"; [0.23, 0.48, 0.80, 1.04].forEach(function (m) { for (var yy = 8; yy < H; yy += 22) { x.beginPath(); x.arc(U(m) + 7, yy, 2.1, 0, 7); x.fill(); x.beginPath(); x.arc(U(m) - 7, yy + 11, 2.1, 0, 7); x.fill(); } }); // fasteners
       x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2.5; x.strokeRect(U(0.50), V(12.6), U(0.28), V(7.4) - V(12.6));               // payload bay door
+      x.lineWidth = 2; x.strokeStyle = "rgba(0,0,0,.24)"; (function () { var x0 = U(0.86), x1 = U(1.1), y0 = V(12.4), y1 = V(7.6), r = 18; x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x1, y0, x1, y1, r); x.arcTo(x1, y1, x0, y1, r); x.arcTo(x0, y1, x0, y0, r); x.arcTo(x0, y0, x1, y0, r); x.closePath(); x.stroke(); })(); // parafoil hatch
+      x.fillStyle = "rgba(0,0,0,.5)"; [[V(0.6)], [V(19.4)]].forEach(function (q) { x.fillRect(U(0.84), q[0] - 3, U(0.32), 6); });                // array slots at the chine
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
       var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                                            // aspect correction for the unwrap
       [[V(5), 0], [V(15), 1]].forEach(function (q) {
@@ -77,7 +101,7 @@
     var mRud = new T.MeshPhysicalMaterial({ color: 0xc9cbd0, roughness: 0.5, clearcoat: 0.2, side: T.DoubleSide });
     var mTps = new T.MeshStandardMaterial({ color: 0xffffff, map: tileTex, roughness: 0.86 });
     var mDark = new T.MeshStandardMaterial({ color: 0x050506, roughness: 1, side: T.DoubleSide });
-    var mFlap = new T.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.7, side: T.DoubleSide });
+    var mFlap = new T.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.75, side: T.DoubleSide });
     var mEdge = new T.LineBasicMaterial({ color: 0x8a8d94, transparent: true, opacity: 0.85 }), mEdgeD = new T.LineBasicMaterial({ color: 0x3a3c40 });
     var mHinge = new T.MeshStandardMaterial({ color: 0x55575c, roughness: 0.35, metalness: 0.85 });
     var mMetal = new T.MeshStandardMaterial({ color: 0xa8aab0, roughness: 0.28, metalness: 0.9, side: T.DoubleSide });
@@ -151,21 +175,56 @@
     var wakeTex = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, "rgba(255,170,110,.9)"); g.addColorStop(0.35, "rgba(255,110,60,.35)"); g.addColorStop(1, "rgba(255,60,20,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 64); var v = x.createLinearGradient(0, 0, 0, 64); v.addColorStop(0, "rgba(0,0,0,1)"); v.addColorStop(0.5, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,1)"); x.globalCompositeOperation = "destination-out"; x.fillStyle = v; x.fillRect(0, 0, 256, 64); return new T.CanvasTexture(c); })();
     var wake = new T.Mesh(new T.PlaneGeometry(2.6, 0.42), new T.MeshBasicMaterial({ map: wakeTex, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, side: T.DoubleSide })); wake.position.set(1.55, -0.02, 0); scene.add(wake);
 
-    // payload cassette rising from the crown
-    // solar arrays: deploy from shoulder slots in orbit, retract into the body before entry
-    var panelTex = canvasTex(1024, 512, function (x, W, H) {
-      x.fillStyle = "#0a0d13"; x.fillRect(0, 0, W, H);
-      for (var a = 0; a < 16; a++) for (var b = 0; b < 8; b++) { var k = 14 + ((a * 7 + b * 13) % 5); x.fillStyle = "rgb(" + (k - 4) + "," + k + "," + (k + 10) + ")"; x.fillRect(a * W / 16 + 3, b * H / 8 + 3, W / 16 - 6, H / 8 - 6); }
-      x.strokeStyle = "#c9ccd2"; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
+    // Solar arrays: two roll-out blankets (about 0.5 m2 in total) from slots at the aft chines, on rollable booms like ROSA.
+    // In orbit they unroll; before the deorbit burn they roll back into the body, so nothing sticks out for entry.
+    var AR = { x0: 0.84, x1: 1.16, L: 0.74 };
+    var panelTex = canvasTex(2048, 512, function (x, W, H) {
+      x.fillStyle = "#c8a24a"; x.fillRect(0, 0, W, H);                                    // kapton at the root
+      x.fillStyle = "#0b1020"; x.fillRect(W * 0.03, 0, W * 0.94, H);
+      var nu = 22, nv = 6, cw = W * 0.94 / nu, chh = H / nv;
+      for (var a = 0; a < nu; a++) for (var b = 0; b < nv; b++) { var k = 20 + ((a * 7 + b * 13) % 6); x.fillStyle = "rgb(" + (k - 8) + "," + (k - 2) + "," + (k + 18) + ")"; x.fillRect(W * 0.03 + a * cw + 3, b * chh + 4, cw - 6, chh - 8); x.fillStyle = "rgba(170,180,200,.18)"; x.fillRect(W * 0.03 + a * cw + 3, b * chh + chh / 2, cw - 6, 1); }
+      x.fillStyle = "#e9eaee"; x.fillRect(W * 0.97, 0, W * 0.03, H);                       // tip margin
     });
-    var mPanel = new T.MeshPhysicalMaterial({ color: 0xffffff, map: panelTex, roughness: 0.22, metalness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.1 });
+    var mPanel = new T.MeshPhysicalMaterial({ color: 0xffffff, map: panelTex, roughness: 0.25, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, side: T.DoubleSide });
+    var mBoom = new T.MeshStandardMaterial({ color: 0xb9bcc3, roughness: 0.35, metalness: 0.7 });
     var panels = [];
     [1, -1].forEach(function (s) {
-      var root = new T.Group(); root.position.copy(P(0.54, 0.165 * s, 0.045)); veh.add(root);
-      var g = new T.BoxGeometry(0.40, 0.006, 0.34); g.translate(0, 0, 0.17 * s); root.add(new T.Mesh(g, mPanel));
-      var arm = new T.Mesh(new T.BoxGeometry(0.03, 0.01, 0.05), mHinge); arm.position.set(0, 0, 0.02 * s); root.add(arm);
-      root.rotation.x = -0.08 * s; panels.push(root);
+      var root = new T.Group(); root.position.copy(P(0, 0, 0)); veh.add(root);
+      var span = new T.Group(); root.add(span);
+      var yr = function (xx) { return secAt(G, xx)[0][1] + 0.004; }, pos = [], uv = [], idx = [], nx = 8, nz = 1;
+      for (var i = 0; i <= nx; i++) for (var j = 0; j <= nz; j++) { var xx = AR.x0 + (AR.x1 - AR.x0) * i / nx, v = P(xx, s * (yr(xx) + AR.L * j), 0.004); pos.push(v.x, v.y, v.z); uv.push(j, i / nx); }
+      for (i = 0; i < nx; i++) { var q = i * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); }
+      var bg = new T.BufferGeometry(); bg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); bg.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); bg.setIndex(idx); bg.computeVertexNormals();
+      span.add(new T.Mesh(bg, mPanel));
+      [AR.x0 + 0.006, AR.x1 - 0.006].forEach(function (xx) { var c = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, AR.L, 8), mBoom); c.rotation.x = Math.PI / 2; c.position.copy(P(xx, s * (yr(xx) + AR.L / 2), 0.006)); span.add(c); });
+      var tip = new T.Mesh(new T.BoxGeometry(AR.x1 - AR.x0 + 0.02, 0.012, 0.014), mBoom); root.add(tip);
+      root.userData = { span: span, tip: tip, s: s, base: P(0, s * yr((AR.x0 + AR.x1) / 2), 0).z, xm: P((AR.x0 + AR.x1) / 2, 0, 0.006) };
+      panels.push(root);
     });
+    function setArrays(f) {
+      panelTex.repeat.set(Math.max(0.001, f), 1); panelTex.offset.set(1 - f, 0);
+      panels.forEach(function (r) { var u = r.userData, on = f > 0.004; r.visible = on; if (!on) return;
+        u.span.scale.set(1, 1, Math.max(0.001, f)); u.span.position.z = u.base * (1 - Math.max(0.001, f));
+        u.tip.position.set(u.xm.x, u.xm.y, u.base + u.s * AR.L * f + u.s * 0.006); });
+    }
+
+    // Flight sensors and antennas (indicative): two star trackers with sun baffles, a GNSS patch on the crown, two S-band patches aft.
+    function onDeck(x, y, lift) { var sc = secAt(G, x), z = upperZ(sc, y), dzy = (upperZ(sc, y + 0.01) - upperZ(sc, y - 0.01)) / 0.02, sc2 = secAt(G, x + 0.03), dzx = (upperZ(sc2, y) - z) / 0.03;
+      return { p: P(x, y, z + (lift || 0)), n: new T.Vector3(-dzx, 1, -dzy).normalize() }; }
+    var mSens = new T.MeshStandardMaterial({ color: 0x2a2b2f, roughness: 0.5, metalness: 0.6 }), mBlack = new T.MeshStandardMaterial({ color: 0x050506, roughness: 0.9, side: T.DoubleSide });
+    var mGlass = new T.MeshPhysicalMaterial({ color: 0x0a1424, roughness: 0.05, metalness: 0.2, clearcoat: 1 });
+    [[0.42, 0.05, 1], [0.42, -0.05, -1]].forEach(function (q) {
+      var d = onDeck(q[0], q[1]), st = new T.Group(); st.position.copy(d.p); st.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.n.clone().add(new T.Vector3(0.45, 0, 0.18 * q[2])).normalize()); veh.add(st);
+      var bodyM = new T.Mesh(new T.CylinderGeometry(0.016, 0.018, 0.026, 24), mSens); bodyM.position.y = 0.013; st.add(bodyM);
+      var baf = new T.Mesh(new T.CylinderGeometry(0.026, 0.016, 0.034, 24, 1, true), mBlack); baf.position.y = 0.043; st.add(baf);
+      var rimR = new T.Mesh(new T.TorusGeometry(0.026, 0.0016, 6, 28), mHinge); rimR.rotation.x = Math.PI / 2; rimR.position.y = 0.06; st.add(rimR);
+      var lens = new T.Mesh(new T.CircleGeometry(0.011, 20), mGlass); lens.rotation.x = -Math.PI / 2; lens.position.y = 0.028; st.add(lens);
+    });
+    function patchAnt(x, y, w, colA, colB) { var d = onDeck(x, y, 0.0015), g = new T.Group(); g.position.copy(d.p); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.n); veh.add(g);
+      var a = new T.Mesh(new T.BoxGeometry(w, 0.004, w), new T.MeshStandardMaterial({ color: colA, roughness: 0.6 })); g.add(a);
+      var b = new T.Mesh(new T.BoxGeometry(w * 0.55, 0.0045, w * 0.55), new T.MeshStandardMaterial({ color: colB, roughness: 0.3, metalness: 0.8 })); g.add(b); }
+    patchAnt(0.2, 0, 0.042, 0xf0efe9, 0xc9a24a);
+    patchAnt(1.14, 0.12, 0.03, 0xf0efe9, 0xb8bbc2); patchAnt(1.14, -0.12, 0.03, 0xf0efe9, 0xb8bbc2);
 
     // bay door on the crown (opens away from the viewer), dark cavity beneath
     function patch(x0, x1, j0, j1, lift) { var pos = [], idx = [], nx = 10, nj = j1 - j0;
@@ -212,7 +271,7 @@
     })();
 
     // state
-    var st = { solar: 0, camYaw: 30, camPitch: 14, camDist: 1, lookY: 0, shiftY: 0, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0, t: 0 };
+    var st = { env: 0, solar: 0, camYaw: 30, camPitch: 14, camDist: 1, lookY: 0, shiftY: 0, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0, t: 0 };
     var cur = Object.assign({}, st), visible = true;
     function apply(dt) {
       var k = 1 - Math.exp(-dt * 6);
@@ -227,7 +286,7 @@
       shock.material.opacity = Math.min(1, cur.glow); shock.position.set(-0.5, -0.16, 0); warm.intensity = cur.glow * 3;
       wake.material.opacity = Math.min(0.9, cur.glow * 0.8); wake.visible = cur.glow > 0.01; wake.quaternion.copy(cam.quaternion); wake.rotation.z = 0; var wd = new T.Vector3(1, 0.36, 0).normalize(); wake.position.set(0.25 + 1.3 * wd.x, -0.05 + 1.3 * wd.y * 0.2, 0);
       chute.visible = cur.chute > 0.01; var c = Math.max(0.001, cur.chute); chute.scale.set(c, Math.max(0.05, c), c); chute.position.set(0, 0.15 + 0.82 * c, 0);
-      panels.forEach(function (pn) { pn.visible = cur.solar > 0.01; pn.scale.set(1, 1, Math.max(0.001, cur.solar)); });
+      setArrays(Math.max(0, Math.min(1, cur.solar))); lights(cur.env);
       var cO = Math.min(1, cur.cassette / 0.4), cU = Math.max(0, (cur.cassette - 0.3) / 0.7);
       door.rotation.set(-1.9 * cO * cO * (3 - 2 * cO), 0, 0); cavity.visible = cur.cassette > 0.01;
       cas.visible = cur.cassette > 0.25; cas.position.set(casBase.x, casBase.y + 0.15 * cU * cU * (3 - 2 * cU), casBase.z);

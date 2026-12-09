@@ -216,7 +216,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="cue" id="cue"><span class="drag"><svg><use href="#i-drag"/></svg>Drag to rotate</span><span><svg><use href="#i-down"/></svg>Scroll to fly</span></div>
     <div class="rail" id="rail" role="tablist" aria-label="Flight phases"><button>Deorbit</button><button>Entry</button><button>Steer</button><button>Land</button><button>Hand over</button></div>
-    <div class="chap" data-c="0"><h2>Deorbit.</h2><p>A short burn, then the solar arrays fold away.</p></div>
+    <div class="chap" data-c="0"><h2>Deorbit.</h2><p>The solar arrays roll in, then a short burn.</p></div>
     <div class="chap" data-c="1"><h2>Entry.</h2><p>Belly first, behind the heat shield. <span class="js-g">1.2</span> g on the cells.</p></div>
     <div class="chap" data-c="2"><h2>It flies.</h2><p>Flaps and rudders bank it toward the landing site.</p></div>
     <div class="chap" data-c="3"><h2>Land.</h2><p>A guided parafoil, onto land.</p><span class="tag">Concept</span></div>
@@ -274,7 +274,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><i><svg class="ic"><use href="#i-flame"/></svg></i>Entry</div><div><i><svg class="ic"><use href="#i-land"/></svg></i>Land</div><div><i><svg class="ic"><use href="#i-scope"/></svg></i>Your lab</div>
     </div>
     <div class="stdw reveal"><span>GxP</span><span>ALCOA+ · MHRA</span><span>21 CFR Part 11 · FDA</span></div>
-    <p class="finew reveal">Designed for these standards. Not yet validated.</p>
+    <p class="finew reveal">Designed for these standards from day one.</p>
   </div>
 </section>
 
@@ -282,9 +282,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap">
     <div class="reveal"><h2>Medicine, made<br>where gravity isn't.</h2><p class="sub">Cells grow in 3D without settling. <b>We bring them home alive.</b></p></div>
     <div class="med reveal">
+      <div class="tile"><svg class="ic"><use href="#i-org"/></svg><h3>Healthy tissue</h3><p>Heart, liver and skin, aged in fast-forward.</p></div>
+      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Tumours</h3><p>Patient tumour tissue, kept alive and returned for analysis.</p></div>
       <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Living medicines</h3><p>Liver cells for bioartificial liver support.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Tumour models</h3><p>Tumour tissue, returned intact for analysis.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-org"/></svg><h3>Organoids</h3><p>Stem-cell organoids, watched on orbit.</p></div>
     </div>
   </div>
 </section>
@@ -375,22 +375,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     chaps.forEach((el, i) => el.classList.toggle("on", i === ci && (p - C[i][0]) > 0.015));
     rail.forEach((el, i) => el.classList.toggle("on", i === ci));
     $("#rail").classList.toggle("on", ci >= 0); $("#hud").classList.toggle("on", p > 0.05);
-    const M = innerWidth < 760, o = { solar: 0, camYaw: 24, camPitch: 10, camDist: M ? 0.85 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
+    const M = innerWidth < 760, o = { env: 0, solar: 0, camYaw: 24, camPitch: 17, camDist: M ? 1.0 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
     if (p < C[0][0]) { o.solar = 1; hud("Orbit", "400", "km", "Speed", "7.67", "km/s", "Bay", "37.0", "°C"); }
     else if (ci === 0) { const f = (p - C[0][0]) / (C[0][1] - C[0][0]), k = ss(0.15, 0.9, f);
-      Object.assign(o, { camYaw: 28 - 80 * ss(0, 0.4, f), camPitch: 10, camDist: 1.45, lookY: 0.02, flame: bell(0.18, 0.28, 0.66, 0.8, f), solar: 1 - ss(0.78, 0.97, f), flap: 4 * bell(0.2, 0.3, 0.6, 0.7, f) });
+      Object.assign(o, { camYaw: 28 - 80 * ss(0, 0.45, f), camPitch: 10, camDist: 2.1 - 0.65 * ss(0.05, 0.45, f), lookY: 0.02, solar: 1 - ss(0.04, 0.34, f), flame: bell(0.4, 0.5, 0.8, 0.92, f), flap: 4 * bell(0.42, 0.52, 0.76, 0.86, f) });
       hud("Delta-v", fmt(dob.dv_ms * k, 0), "m/s", "Perigee", fmt(400 - 350 * k, 0), "km", "Bay", "37.0", "°C"); }
     else if (ci === 1) { const f = (p - C[1][0]) / (C[1][1] - C[1][0]), s = at(lift, ss(0.05, 1, f) * 0.7);
       Object.assign(o, { camYaw: -52 + 60 * ss(0, 0.3, f), camPitch: 10 - 16 * ss(0, 0.3, f), camDist: 1.6, lookY: 0.02, alpha: 20 * ss(0, 0.25, f), glow: Math.min(1.2, 0.25 + s.q / 220) * ss(0.05, 0.2, f), flap: 6 });
       hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Load", fmt(s.g, 2), "g"); }
     else if (ci === 2) { const f = (p - C[2][0]) / (C[2][1] - C[2][0]), s = at(lift, 0.7 + 0.3 * f), w = Math.sin(f * Math.PI * 2);
-      Object.assign(o, { camYaw: 8 - 48 * ss(0, 0.3, f), camPitch: -4 - 6 * ss(0, 0.3, f), camDist: 1.45, lookY: 0.02, alpha: 20 - 8 * f, roll: 30 * w, flap: 6 - 15 * w, rudder: 28 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
+      Object.assign(o, { env: ss(0, 0.4, f), camYaw: 8 - 48 * ss(0, 0.3, f), camPitch: -4 - 6 * ss(0, 0.3, f), camDist: 1.45, lookY: 0.02, alpha: 20 - 8 * f, roll: 30 * w, flap: 6 - 15 * w, rudder: 28 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
       hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Bank", fmt(Math.abs(30 * w), 0), "°"); }
     else if (ci === 3) { const f = (p - C[3][0]) / (C[3][1] - C[3][0]), alt = 10 * (1 - ss(0, 1, f));
-      Object.assign(o, { camYaw: 32, camPitch: -10 - 6 * f, camDist: 1.6 + 1.1 * ss(0.15, 0.45, f), lookY: 0.02, alpha: 6 * (1 - f), chute: ss(0.2, 0.45, f), flap: 4 });
+      Object.assign(o, { env: 1, camYaw: 32, camPitch: -10 - 6 * f, camDist: 1.6 + 1.1 * ss(0.15, 0.45, f), lookY: 0.02, alpha: 6 * (1 - f), chute: ss(0.2, 0.45, f), flap: 4 });
       hud("Altitude", fmt(alt, alt < 10 ? 2 : 1), "km", "Speed", fmt(Math.max(6, 450 * (1 - ss(0, 0.5, f)) + 6), 0), "m/s", "Load", "1.00", "g"); }
     else { const f = (p - C[4][0]) / (C[4][1] - C[4][0]);
-      Object.assign(o, { camYaw: 26 - 14 * f, camPitch: 24, camDist: 1.5, lookY: 0.04, chute: 0, cassette: ss(0.1, 0.6, f) });
+      Object.assign(o, { env: 2, camYaw: 26 - 14 * f, camPitch: 24, camDist: 1.5, lookY: 0.04, chute: 0, cassette: ss(0.1, 0.6, f) });
       hud("Status", "Landed", "", "Bay", "37.0", "°C", "Record", "Signed", ""); }
     if (ci >= 0) { if (M) { o.camDist *= 0.62; o.shiftY = -0.06; } else { o.shiftY = -0.03; } }
     if (fl) fl.set(o);
