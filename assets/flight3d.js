@@ -96,12 +96,12 @@
       x.fillStyle = "rgba(0,0,0,.5)"; [[V(0.6)], [V(19.4)]].forEach(function (q) { x.fillRect(U(0.86), q[0] - 3, U(0.32), 6); });                // array slots at the chine
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
       var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                                            // aspect correction for the unwrap
+      [[V(5), 0], [V(15), 1]].forEach(function (q) { x.fillStyle = "#dcdde0"; x.fillRect(U(0.26), q[0] - 46, U(0.40), 92); });   // clean painted panel behind the wordmark
       [[V(5), 0], [V(15), 1]].forEach(function (q) {
-        x.save(); x.translate(U(0.54), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1);
-        if (logo) { var lh = 84, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.7210; x.drawImage(logo, -lw / 2, -lh / 2, lw, lh); }
-        else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 80, 8); }
+        x.save(); x.translate(U(0.46), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1);
+        if (logo) { var lh = 74, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.7210; x.drawImage(logo, -lw / 2, -lh / 2, lw, lh); }
+        else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 70, 7); }
         x.restore(); });
-      x.fillStyle = "rgba(0,0,0,.45)"; [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.98), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LR-1", 0, 2, 22, 4); x.restore(); });
     }
     var hullTex = canvasTex(2048, 1024, function (x, W, H) { drawHull(x, W, H, null); });
     (function () { var img = new Image(); img.onload = function () { drawHull(hullTex.image.getContext("2d"), hullTex.image.width, hullTex.image.height, img); hullTex.needsUpdate = true; }; img.src = opts.logoUrl || "assets/logo-black.svg"; })();
@@ -136,8 +136,11 @@
       var grp = new T.Group(), sg = slabGeo(loc, thick); grp.position.copy(a); grp.add(new T.Mesh(sg, mat)); grp.add(new T.LineSegments(new T.EdgesGeometry(sg, 25), mat === mFlap ? mEdge : mEdgeD));
       grp.userData.axis = new T.Vector3().subVectors(b, a).normalize(); return grp;
     }
-    var flagTex = canvasTex(512, 256, function (x, W, H) { x.save(); x.translate(W / 2, H / 2); flag(x, W, H); x.restore(); });
-    var mFlagTex = new T.MeshStandardMaterial({ map: flagTex, roughness: 0.55, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+    function finDecal(rev) { return new T.MeshStandardMaterial({ transparent: true, roughness: 0.55, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, map: canvasTex(512, 420, function (x, W, H) {
+      x.clearRect(0, 0, W, H); x.save(); x.translate(W / 2, 128); if (rev) x.scale(-1, 1); flag(x, W - 4, 252); x.restore();
+      x.fillStyle = "#18181b"; x.textBaseline = "middle"; x.font = "700 122px Inter, Helvetica, Arial, sans-serif"; var t = "LR-1", sp = 14, w = 0; for (var i = 0; i < t.length; i++) w += x.measureText(t[i]).width + sp; w -= sp;
+      var cx = W / 2 - w / 2; for (i = 0; i < t.length; i++) { x.fillText(t[i], cx, 344); cx += x.measureText(t[i]).width + sp; } }) }); }
+    var mDecal = { "1": finDecal(false), "-1": finDecal(true) };
     var rudders = [], flaps = [];
     [1, -1].forEach(function (s) {
       var y0 = 0.235 * s, cant = 22 * Math.PI / 180, span = 0.24, sw = Math.tan(46 * Math.PI / 180);
@@ -152,12 +155,12 @@
       var A3 = P.apply(null, rp(0.80)), B3 = P.apply(null, rp(1.10)), D3 = P.apply(null, tp(0.80 + span * sw));
       var ex = B3.clone().sub(A3).normalize(), dA = D3.clone().sub(A3), ey = dA.clone().sub(ex.clone().multiplyScalar(dA.dot(ex))).normalize();
       var nf = new T.Vector3().crossVectors(ex, ey).normalize(); if (nf.z * s < 0) nf.negate();
-      var fw = 0.13, fh = 0.065, c = A3.clone().add(ex.clone().multiplyScalar(0.185)).add(ey.clone().multiplyScalar(0.0725)).add(nf.clone().multiplyScalar(0.0054));
-      var q4 = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(function (q) { return { p: c.clone().add(ex.clone().multiplyScalar(q[0] * fw / 2)).add(ey.clone().multiplyScalar(q[1] * fh / 2)), uv: [q[2], q[3]] }; });
+      var fw = 0.13, fh = 0.1066, c = A3.clone().add(ex.clone().multiplyScalar(0.215)).add(ey.clone().multiplyScalar(0.0883)).add(nf.clone().multiplyScalar(0.0054));
+      var q4 = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(function (q) { return { p: c.clone().add(ex.clone().multiplyScalar(q[0] * fw / 2)).add(ey.clone().multiplyScalar(q[1] * fh / 2)), uv: [s > 0 ? q[2] : 1 - q[2], q[3]] }; });
       var fgeo = new T.BufferGeometry(), fp = [], fu = [];
       [0, 1, 2, 0, 2, 3].forEach(function (i) { fp.push(q4[i].p.x, q4[i].p.y, q4[i].p.z); fu.push(q4[i].uv[0], q4[i].uv[1]); });
       fgeo.setAttribute("position", new T.Float32BufferAttribute(fp, 3)); fgeo.setAttribute("uv", new T.Float32BufferAttribute(fu, 2)); fgeo.computeVertexNormals();
-      veh.add(new T.Mesh(fgeo, mFlagTex));
+      veh.add(new T.Mesh(fgeo, mDecal[String(s)]));
     });
     var hx = 1.185, ch = 0.11, hs = S[n - 1];
     [1, -1].forEach(function (s) {
@@ -249,13 +252,15 @@
     var hingeA = P(0.5, -0.06, upperZ(secAt(G, 0.64), -0.06) + 0.0015), door = new T.Group(); door.position.copy(hingeA); veh.add(door);
     var dg = patch(0.505, 0.775, 8, 12, 0.0018); dg.translate(-hingeA.x, -hingeA.y, -hingeA.z);
     door.add(new T.Mesh(dg, new T.MeshPhysicalMaterial({ color: 0xdcdde0, roughness: 0.48, clearcoat: 0.3, side: T.DoubleSide }))); door.add(new T.LineSegments(new T.EdgesGeometry(dg, 30), mEdgeD));
-    // cassette: black slotted body with embossed wordmark on a white frame, like the demonstrator
-    var slotTex = canvasTex(1024, 512, function (x, W, H) {
-      x.fillStyle = "#26262a"; x.fillRect(0, 0, W, H);
-      for (var c = 0; c < 9; c++) { var sx = 70 + c * (W - 140) / 8; x.fillStyle = "#000"; x.fillRect(sx - 10, 40, 20, 150); x.fillRect(sx - 10, H - 190, 20, 150); x.fillStyle = "#4a4a50"; x.fillRect(sx + 8, 40, 3, 150); x.fillRect(sx + 8, H - 190, 3, 150); }
-      x.textBaseline = "middle"; x.fillStyle = "#0a0a0b"; spaced(x, "LUMAI", W / 2 + 3, H / 2 + 4, 120, 30); x.fillStyle = "#55555c"; spaced(x, "LUMAI", W / 2 - 1, H / 2 - 1, 120, 30); x.fillStyle = "#2c2c31"; spaced(x, "LUMAI", W / 2, H / 2, 120, 30);
-    });
-    var mCas = new T.MeshPhysicalMaterial({ color: 0xffffff, map: slotTex, roughness: 0.55, metalness: 0.1, clearcoat: 0.2 }), mCasPlain = new T.MeshPhysicalMaterial({ color: 0x26262a, roughness: 0.55 });
+    // cassette: dark slotted body with the white Lumai wordmark on a white frame, like the demonstrator
+    function drawCas(x, W, H, logo) {
+      x.fillStyle = "#1e1e22"; x.fillRect(0, 0, W, H);
+      for (var c = 0; c < 9; c++) { var sx = 70 + c * (W - 140) / 8; x.fillStyle = "#0a0a0b"; x.fillRect(sx - 10, 34, 20, 110); x.fillRect(sx - 10, H - 144, 20, 110); x.fillStyle = "#3a3a40"; x.fillRect(sx + 8, 34, 3, 110); x.fillRect(sx + 8, H - 144, 3, 110); }
+      if (logo) { var lh = 120, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.72; x.drawImage(logo, W / 2 - lw / 2, H / 2 - lh / 2, lw, lh); }
+    }
+    var slotTex = canvasTex(1024, 512, function (x, W, H) { drawCas(x, W, H, null); });
+    (function () { var img = new Image(); img.onload = function () { drawCas(slotTex.image.getContext("2d"), slotTex.image.width, slotTex.image.height, img); slotTex.needsUpdate = true; }; img.src = (opts.logoUrl || "assets/logo-black.svg").replace("logo-black", "logo-white"); })();
+    var mCas = new T.MeshPhysicalMaterial({ color: 0xffffff, map: slotTex, roughness: 0.55, metalness: 0.1, clearcoat: 0.2 }), mCasPlain = new T.MeshPhysicalMaterial({ color: 0x1e1e22, roughness: 0.55 });
     var cas = new T.Group(), casBody = new T.Mesh(new T.BoxGeometry(0.2, 0.1, 0.13), [mCasPlain, mCasPlain, mCasPlain, mCasPlain, mCas, mCas]);
     var mFrame = new T.MeshPhysicalMaterial({ color: 0xf4f4f6, roughness: 0.4, clearcoat: 0.4 });
     var casFrame = new T.Mesh(new T.BoxGeometry(0.21, 0.018, 0.14), mFrame); casFrame.position.y = -0.058;
@@ -263,24 +268,46 @@
     cas.add(casBody); cas.add(casFrame); cas.visible = false; veh.add(cas);
     var casBase = P(0.64, 0, upperZ(secAt(G, 0.64), 0) - 0.075);
 
-    // guided parafoil (concept)
+    // Guided ram-air parafoil (indicative): 9 cells with billowed top skin and open leading-edge mouths; A, B, C and D line rows on each
+    // loaded rib run to front and rear risers on a four-point harness, and brake lines run from the outer trailing edge to the rear risers.
     var chute = new T.Group(); rig.add(chute); chute.visible = false;
+    var att = [[0.45, 1], [0.45, -1], [0.98, 1], [0.98, -1]].map(function (q) { return P(q[0], 0.10 * q[1], upperZ(secAt(G, q[0]), 0.10) + 0.004); });
+    var chO = att.reduce(function (a, v) { return a.add(v); }, new T.Vector3()).multiplyScalar(0.25);
     (function () {
-      var span = 1.5, chord = 0.5, nu = 24, nv = 6, pos = [], idx = [];
-      for (var i = 0; i <= nu; i++) for (var j = 0; j <= nv; j++) {
-        var u = i / nu - 0.5, v = j / nv, ang = u * 1.6, R = 0.95;
-        var x = (v - 0.45) * chord, y = R * Math.cos(ang) - R + 0.05 * Math.sin(Math.PI * v), z = R * Math.sin(ang) * (span / (2 * R * Math.sin(0.8)));
-        pos.push(x, y, z);
+      var b = 4.2, c0 = 1.45, Hc = 2.75, Ra = 3.0, th = (b / 2) / Ra, NC = 9, ns = NC * 8, nc = 16, xo = -0.05;
+      function chord(s) { return c0 * (1 - 0.22 * s * s); }
+      function yt(xi) { return 0.75 * (0.2969 * Math.sqrt(xi) - 0.126 * xi - 0.3516 * xi * xi + 0.2843 * xi * xi * xi - 0.1015 * xi * xi * xi * xi); }
+      function cp(s, xi, surf) {
+        var a = s * th, c = chord(s), up = new T.Vector3(0, Math.cos(a), Math.sin(a));
+        var p = new T.Vector3(xo - 0.4 * c + xi * c, Hc - Ra * (1 - Math.cos(a)), Ra * Math.sin(a));
+        var cell = (s + 1) / 2 * NC, bil = Math.sin(Math.PI * (cell - Math.floor(cell))), lo = 0.03 * c * Math.sin(Math.PI * xi);
+        var off = surf > 0 ? lo + 2 * yt(xi) * c + 0.02 * c * bil * Math.sin(Math.PI * Math.min(1, xi * 1.25)) : lo - 0.01 * c * bil * Math.sin(Math.PI * xi);
+        return p.add(up.multiplyScalar(off));
       }
-      for (i = 0; i < nu; i++) for (j = 0; j < nv; j++) { var a = i * (nv + 1) + j, b = (i + 1) * (nv + 1) + j; idx.push(a, b, b + 1, a, b + 1, a + 1); }
-      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      var wing = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: 0xf2f3f5, roughness: 0.7, side: T.DoubleSide, transparent: true, opacity: 0.96 }));
-      chute.add(wing);
-      var ribs = [], lines = [];
-      for (i = 0; i <= nu; i += 3) { for (j = 0; j < nv; j++) { var p1 = pos.slice((i * (nv + 1) + j) * 3, (i * (nv + 1) + j) * 3 + 3), p2 = pos.slice((i * (nv + 1) + j + 1) * 3, (i * (nv + 1) + j + 1) * 3 + 3); ribs.push.apply(ribs, p1.concat(p2)); } }
-      chute.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(ribs, 3)), new T.LineBasicMaterial({ color: 0x9fa3ab })));
-      for (i = 0; i <= nu; i += 4) { var k = (i * (nv + 1) + 2) * 3; lines.push(pos[k], pos[k + 1], pos[k + 2], 0, -0.82, pos[k + 2] > 0 ? 0.08 : -0.08); }
-      chute.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(lines, 3)), new T.LineBasicMaterial({ color: 0xb8bcc4, transparent: true, opacity: 0.8 })));
+      var pos = [], col = [], idx = [];
+      function grid(surf, shade) { var base = pos.length / 3;
+        for (var i = 0; i <= ns; i++) { var s = -1 + 2 * i / ns, cell = Math.min(NC - 1, Math.floor((s + 1) / 2 * NC));
+          for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, v = cp(s, xi, surf); pos.push(v.x, v.y, v.z);
+            var k = surf > 0 ? (cell % 2 ? 0.86 : 0.96) : (xi < 0.07 ? 0.22 : 0.74); k *= shade; col.push(k, k, k * 1.01); } }
+        for (i = 0; i < ns; i++) for (j = 0; j < nc; j++) { var a0 = base + i * (nc + 1) + j, b0 = base + (i + 1) * (nc + 1) + j; idx.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1); } }
+      grid(1, 1); grid(-1, 1);
+      for (var r = 0; r <= NC; r++) { var s = -1 + 2 * r / NC, base = pos.length / 3;
+        for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, t = cp(s, xi, 1), u = cp(s, xi, -1); pos.push(t.x, t.y, t.z, u.x, u.y, u.z); col.push(0.8, 0.8, 0.81, 0.8, 0.8, 0.81); }
+        for (j = 0; j < nc; j++) { var q = base + j * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); } }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+      var wing = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: T.DoubleSide })); chute.add(wing);
+      var L = function (p) { return p.clone().sub(chO); };
+      var cF = [], cR = [], hF = [], hR = [];
+      [1, -1].forEach(function (sd, n) { hF[n] = L(att[n]); hR[n] = L(att[2 + n]); cF[n] = new T.Vector3(hF[n].x - 0.02, 0.62, 0.17 * sd); cR[n] = new T.Vector3(hR[n].x + 0.04, 0.62, 0.17 * sd); });
+      var lines = [], brakes = [];
+      [0, 2, 4, 5, 7, 9].forEach(function (r) { var s = -1 + 2 * r / NC, n = s > 0 ? 0 : 1;
+        [[0.04, cF], [0.3, cF], [0.55, cR], [0.8, cR]].forEach(function (q) { var a = cp(s, q[0], -1); lines.push(a.x, a.y, a.z, q[1][n].x, q[1][n].y, q[1][n].z); }); });
+      [0, 1, 2, 7, 8, 9].forEach(function (r) { var s = -1 + 2 * r / NC, n = s > 0 ? 0 : 1, a = cp(s, 1, -1); brakes.push(a.x, a.y, a.z, cR[n].x + 0.06, cR[n].y - 0.02, cR[n].z); });
+      chute.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(lines, 3)), new T.LineBasicMaterial({ color: 0xd2d5db, transparent: true, opacity: 0.75 })));
+      chute.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(brakes, 3)), new T.LineBasicMaterial({ color: 0x9aa0aa, transparent: true, opacity: 0.6 })));
+      var mRiser = new T.MeshStandardMaterial({ color: 0x3a3c42, roughness: 0.7 });
+      function rod(a, b2, rr) { var d = b2.clone().sub(a), m = new T.Mesh(new T.CylinderGeometry(rr, rr, d.length(), 6), mRiser); m.position.copy(a).add(b2).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); chute.add(m); }
+      [0, 1].forEach(function (n) { rod(cF[n], hF[n], 0.006); rod(cR[n], hR[n], 0.006); });
       chute.userData.wing = wing;
     })();
 
@@ -299,7 +326,7 @@
       sheathMat.uniforms.uI.value = cur.glow; sheathMat.uniforms.uT.value = cur.t; sheath.visible = cur.glow > 0.01;
       shock.material.opacity = Math.min(1, cur.glow); shock.position.set(-0.5, -0.16, 0); warm.intensity = cur.glow * 3;
       wake.material.opacity = Math.min(0.9, cur.glow * 0.8); wake.visible = cur.glow > 0.01; wake.quaternion.copy(cam.quaternion); wake.rotation.z = 0; var wd = new T.Vector3(1, 0.36, 0).normalize(); wake.position.set(0.25 + 1.3 * wd.x, -0.05 + 1.3 * wd.y * 0.2, 0);
-      chute.visible = cur.chute > 0.01; var c = Math.max(0.001, cur.chute); chute.scale.set(c, Math.max(0.05, c), c); chute.position.set(0, 0.15 + 0.82 * c, 0);
+      chute.visible = cur.chute > 0.01; var c = Math.max(0.001, cur.chute); chute.scale.set(c, Math.max(0.05, c), c); chute.position.copy(chO);
       setArrays(Math.max(0, Math.min(1, cur.solar))); lights(cur.env);
       var cO = Math.min(1, cur.cassette / 0.4), cU = Math.max(0, (cur.cassette - 0.3) / 0.7);
       door.rotation.set(-1.9 * cO * cO * (3 - 2 * cO), 0, 0); cavity.visible = cur.cassette > 0.01;
@@ -324,7 +351,7 @@
           var vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
           var d = cur.camDist * 1.1 * Math.max(0.8 / Math.tan(hf / 2), 0.45 / Math.tan(vf / 2));
           var yw = (cur.camYaw + userYaw) * Math.PI / 180, pt = (cur.camPitch + userPitch) * Math.PI / 180;
-          var tgtY = cur.lift + (opts.offsetY || 0) + cur.chute * 0.35 + cur.lookY;
+          var tgtY = cur.lift + (opts.offsetY || 0) + cur.chute * 1.45 + cur.lookY;
           cam.position.set(d * Math.cos(pt) * Math.sin(-yw), tgtY + d * Math.sin(pt), d * Math.cos(pt) * Math.cos(yw)); cam.lookAt(0, tgtY, 0);
           renderer.render(scene, cam);
         }

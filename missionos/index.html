@@ -193,6 +193,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .gate .err{color:var(--er);font-size:13px;margin-top:10px;min-height:18px}
 .gate .req{display:inline-block;margin-top:18px;font-size:14px;color:#d2d2d7;border-bottom:1px solid var(--ln2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html.pv .gate,html.pv .ctl,html.pv .c-proto,html.pv .c-ev,html.pv .c-rec,html.pv .foot,html.pv .fin,html.pv .chip.cv{display:none!important}html.pv body{pointer-events:none;overflow:hidden}html.pv .grid{padding-bottom:18px}
 html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;padding-bottom:10px}html.rec .foot{display:none}
 </style>
 </head>
@@ -581,12 +582,12 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   let mt = T0, playing = false, speed = Number(Q.get("speed")) || 1, last = 0, approveWait = 0, finished = false;
   const warp = (t) => t < T_GO - 90 * MIN ? 2400 : t < T_B ? 1500 : t < T_B + T_BURN ? 60 : t < T_EI ? 360 : t < T_EI + T_ENTRY ? 75 : t < T_L ? 150 : t < T_REC ? 900 : 4000;
   const PH = (t) => t < T_GO ? "On orbit · day " + Math.floor(t / DAY) : t < T_B ? "Return approved" : t < T_B + T_BURN ? "Deorbit burn" : t < T_EI ? "Coasting to entry" : t < T_EI + T_ENTRY ? "Entry" : t < T_L ? "Parafoil" : t < T_REC ? "Landed" : t < T_HAND ? "On the way to your lab" : "Handed over";
-  function finish() { finished = true; playing = false; $("#b-run").innerHTML = "&#8635; Fly again"; $("#b-cert").disabled = false; $("#done").classList.add("show"); $("#status-t").textContent = "Handed over · in spec"; }
+  function finish() { finished = true; playing = false; if (window.__pvLoop) setTimeout(() => { if (finished) $("#b-run").click(); }, 2500); $("#b-run").innerHTML = "&#8635; Fly again"; $("#b-cert").disabled = false; $("#done").classList.add("show"); $("#status-t").textContent = "Handed over · in spec"; }
   function frame(now) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
     if (playing && !finished) {
       let nt = mt + dt * warp(mt) * speed;
-      if (!approved && nt >= T_GO) { nt = T_GO; approveWait += dt; if (approveWait > (Q.get("autoplay") ? 1.6 : 4)) approve(false); }
+      if (!approved && nt >= T_GO) { nt = T_GO; approveWait += dt; if (approveWait > (Q.get("autoplay") || Q.get("preview") ? 1.6 : 4)) approve(false); }
       const pt = mt; mt = Math.min(nt, T_END); stepEvents(pt, mt);
     }
     $("#met").textContent = fmt(mt);
@@ -611,6 +612,11 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   try { if (sessionStorage.getItem("mos") === GATE) gate.classList.add("off"); } catch (e) {}
   if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);
   $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (L.sha256hex($("#gate-c").value.trim().toUpperCase()) === GATE) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
+  if (Q.get("preview")) { document.documentElement.classList.add("pv"); gate.classList.add("off"); speed = 3;
+    const go = () => { if (!playing) $("#b-run").click(); };
+    addEventListener("message", (e) => { if (e.origin !== location.origin) return; if (e.data === "mos:play") go(); if (e.data === "mos:pause" && playing && !finished) $("#b-run").click(); });
+    window.__pvLoop = true;
+    if (parent === window) go(); }
   reset();
   if (Q.get("speed")) $$(".seg button").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) === speed));
   if (Q.get("autoplay") && gate.classList.contains("off")) $("#b-run").click();
