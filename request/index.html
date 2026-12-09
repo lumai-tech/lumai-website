@@ -59,6 +59,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
 .ghost:hover{border-color:#fff}
 .on .done{display:block}.on form{display:none}
 .err{color:#ff8a80;font-size:14px;margin-top:12px;min-height:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done .mail{margin-top:14px}
 </style>
 </head>
 <body>
@@ -104,7 +106,21 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
         <label><span>Conditions in flight</span><select name="Conditions"><option value="">Choose</option><option>37 °C, powered</option><option>Chilled, 4 °C</option><option>Frozen</option><option>Ambient</option><option>Not sure yet</option></select></label>
         <label><span>Time in orbit</span><span class="unit"><input name="Time in orbit" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 14"><i>days</i></span></label>
       </div>
-      <label><span>Back in your lab within</span><select name="Back in the lab within"><option value="">Choose</option><option>24 hours</option><option>48 hours</option><option>A week</option><option>Flexible</option></select></label>
+      <div class="row">
+        <label><span>Back in your lab within</span><select name="Back in the lab within"><option value="">Choose</option><option>24 hours</option><option>48 hours</option><option>A week</option><option>Flexible</option></select></label>
+        <label><span>Where is your lab?</span><input name="Lab location" placeholder="City, country" autocomplete="address-level2"></label>
+      </div>
+      <div class="lab">What matters most? <em class="opt">(choose any)</em></div>
+      <div class="chips" aria-label="What matters most?">
+        <label><input type="checkbox" name="Priorities" value="Low g on return"><span>Low g on return</span></label>
+        <label><input type="checkbox" name="Priorities" value="Fast hand-over"><span>Fast hand-over</span></label>
+        <label><input type="checkbox" name="Priorities" value="Precise landing site"><span>Precise landing site</span></label>
+        <label><input type="checkbox" name="Priorities" value="Temperature control"><span>Temperature control</span></label>
+        <label><input type="checkbox" name="Priorities" value="Runs autonomously"><span>Runs autonomously</span></label>
+        <label><input type="checkbox" name="Priorities" value="Live data from orbit"><span>Live data from orbit</span></label>
+        <label><input type="checkbox" name="Priorities" value="Signed data record"><span>Signed data record</span></label>
+        <label><input type="checkbox" name="Priorities" value="Price"><span>Price</span></label>
+      </div>
     </fieldset>
 
     <fieldset>
@@ -116,6 +132,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
       <label><span>Anything else <em class="opt">(optional)</em></span><textarea name="Notes" placeholder="The experiment, what you need to measure, how you handle samples today"></textarea></label>
     </fieldset>
 
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="send">
       <button class="pill" type="submit" id="go">Send request</button>
       <span class="fine">We only use this to reply to you.</span>
@@ -136,33 +153,38 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
 
 <script>
 {
-  /* To have requests arrive in your inbox without the visitor's email app, create a free form at formspree.io
-     for christopher@lumai.tech and paste its endpoint here, e.g. "https://formspree.io/f/abcdwxyz". */
+  /* Requests go to a Google Sheet you own, and each one is emailed to you. Paste the web app URL from Apps Script here
+     (Deploy the Lumai flight requests script as a web app). Until it is set, or if sending fails, the visitor's email app opens instead. */
   const ENDPOINT = "";
   const TO = "christopher@lumai.tech";
   const f = document.getElementById("f"), err = document.getElementById("err"), go = document.getElementById("go");
   const units = { Mass: " kg", Volume: " L", "Time in orbit": " days" };
-  const groups = [["Name", "Email", "Organisation", "Role"], ["Payload", "Mass", "Volume", "Conditions", "Time in orbit", "Back in the lab within"], ["When", "Funding"]];
-  const summary = (d) => "Flight request\n\n" + groups.map((g) => g.filter((k) => d.get(k)).map((k) => k + ": " + d.get(k) + (units[k] || "")).join("\n")).join("\n\n") + (d.get("Notes") ? "\n\nNotes:\n" + d.get("Notes") : "") + "\n";
+  const groups = [["Name", "Email", "Organisation", "Role"], ["Payload", "Mass", "Volume", "Conditions", "Time in orbit", "Back in the lab within", "Lab location", "Priorities"], ["When", "Funding"]];
+  const collect = () => { const d = new FormData(f), o = {};
+    for (const [k, v] of d) { if (k === "website") continue; const t = String(v).trim(); if (!t) continue; o[k] = o[k] ? o[k] + ", " + t : t; }
+    Object.keys(units).forEach((k) => { if (o[k]) o[k] += units[k]; }); o.website = d.get("website") || ""; return o; };
+  const summary = (o) => "Flight request\n\n" + groups.map((g) => g.filter((k) => o[k]).map((k) => k + ": " + o[k]).join("\n")).filter(Boolean).join("\n\n") + (o.Notes ? "\n\nNotes:\n" + o.Notes : "") + "\n";
+  const mailto = (o, text) => "mailto:" + TO + "?subject=" + encodeURIComponent("Flight request: " + o.Organisation) + "&body=" + encodeURIComponent(text);
+  const show = (sent, o, text) => {
+    document.getElementById("txt").textContent = text;
+    document.getElementById("done-p").textContent = sent ? "Your request is with us. We will reply personally." : "Your email app should now be open with your request ready. Press send and we will reply personally.";
+    document.getElementById("alt").style.display = sent ? "none" : "";
+    document.body.classList.add("on"); scrollTo(0, 0);
+  };
   f.addEventListener("submit", async (e) => {
     e.preventDefault(); err.textContent = "";
     const bad = [...f.querySelectorAll("[required]")].find((el) => el.type === "radio" ? !f.querySelector('input[name="' + el.name + '"]:checked') : !el.checkValidity());
     if (bad) { err.textContent = bad.type === "radio" ? "Choose what you would fly." : bad.type === "email" ? "Check your email address." : "Please fill in your name, email and organisation."; bad.focus(); return; }
-    const d = new FormData(f), text = summary(d), org = d.get("Organisation");
-    document.getElementById("txt").textContent = text;
+    const o = collect(), text = summary(o);
     if (ENDPOINT) {
-      go.disabled = true;
+      go.disabled = true; go.textContent = "Sending";
       try {
-        d.append("_subject", "Flight request: " + org);
-        const r = await fetch(ENDPOINT, { method: "POST", body: d, headers: { Accept: "application/json" } });
-        if (!r.ok) throw new Error();
-        document.getElementById("done-p").textContent = "Your request is with us. We will reply personally.";
-        document.getElementById("alt").style.display = "none";
-      } catch (x) { go.disabled = false; err.textContent = "That didn't send. Please try again, or email " + TO + "."; return; }
-    } else {
-      location.href = "mailto:" + TO + "?subject=" + encodeURIComponent("Flight request: " + org) + "&body=" + encodeURIComponent(text);
+        const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) });
+        const j = await r.json(); if (!j.ok) throw new Error(j.error || "failed");
+        show(true, o, text); return;
+      } catch (x) { go.disabled = false; go.textContent = "Send request"; }
     }
-    document.body.classList.add("on"); scrollTo(0, 0);
+    location.href = mailto(o, text); show(false, o, text);
   });
   document.getElementById("copy").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(document.getElementById("txt").textContent); e.target.textContent = "Copied"; }
