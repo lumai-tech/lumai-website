@@ -97,12 +97,11 @@
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
       var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                                            // aspect correction for the unwrap
       [[V(5), 0], [V(15), 1]].forEach(function (q) {
-        x.save(); x.translate(U(0.56), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1);
-        if (logo) { var lh = 60, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.7210; x.drawImage(logo, -lw / 2, -lh / 2, lw, lh); }
-        else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 58, 6); }
+        x.save(); x.translate(U(0.54), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1);
+        if (logo) { var lh = 84, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.7210; x.drawImage(logo, -lw / 2, -lh / 2, lw, lh); }
+        else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 80, 8); }
         x.restore(); });
       x.fillStyle = "rgba(0,0,0,.45)"; [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.98), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LR-1", 0, 2, 22, 4); x.restore(); });
-      [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.905), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); flag(x, 44, 22); x.restore(); });
     }
     var hullTex = canvasTex(2048, 1024, function (x, W, H) { drawHull(x, W, H, null); });
     (function () { var img = new Image(); img.onload = function () { drawHull(hullTex.image.getContext("2d"), hullTex.image.width, hullTex.image.height, img); hullTex.needsUpdate = true; }; img.src = opts.logoUrl || "assets/logo-black.svg"; })();
@@ -137,6 +136,8 @@
       var grp = new T.Group(), sg = slabGeo(loc, thick); grp.position.copy(a); grp.add(new T.Mesh(sg, mat)); grp.add(new T.LineSegments(new T.EdgesGeometry(sg, 25), mat === mFlap ? mEdge : mEdgeD));
       grp.userData.axis = new T.Vector3().subVectors(b, a).normalize(); return grp;
     }
+    var flagTex = canvasTex(512, 256, function (x, W, H) { x.save(); x.translate(W / 2, H / 2); flag(x, W, H); x.restore(); });
+    var mFlagTex = new T.MeshStandardMaterial({ map: flagTex, roughness: 0.55, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
     var rudders = [], flaps = [];
     [1, -1].forEach(function (s) {
       var y0 = 0.235 * s, cant = 22 * Math.PI / 180, span = 0.24, sw = Math.tan(46 * Math.PI / 180);
@@ -147,6 +148,16 @@
       veh.add(new T.Mesh(fg, mFin)); veh.add(new T.LineSegments(new T.EdgesGeometry(fg, 25), mEdgeD));
       var le = slabGeo([rp(0.80), rp(0.835), tp(0.80 + span * sw + 0.03), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.0095); veh.add(new T.Mesh(le, mTps)); // leading-edge heat shield
       var rud = hinged([rp(1.10), rp(1.20), tp(1.215), tp(1.135)], rp(1.10), tp(1.135), 0.007, mRud); veh.add(rud); rudders.push(rud);
+      // Union flag on the outer face of the fixed fin, hoist toward the nose (reversed on the right side, as flags fly)
+      var A3 = P.apply(null, rp(0.80)), B3 = P.apply(null, rp(1.10)), D3 = P.apply(null, tp(0.80 + span * sw));
+      var ex = B3.clone().sub(A3).normalize(), dA = D3.clone().sub(A3), ey = dA.clone().sub(ex.clone().multiplyScalar(dA.dot(ex))).normalize();
+      var nf = new T.Vector3().crossVectors(ex, ey).normalize(); if (nf.z * s < 0) nf.negate();
+      var fw = 0.13, fh = 0.065, c = A3.clone().add(ex.clone().multiplyScalar(0.185)).add(ey.clone().multiplyScalar(0.0725)).add(nf.clone().multiplyScalar(0.0054));
+      var q4 = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(function (q) { return { p: c.clone().add(ex.clone().multiplyScalar(q[0] * fw / 2)).add(ey.clone().multiplyScalar(q[1] * fh / 2)), uv: [q[2], q[3]] }; });
+      var fgeo = new T.BufferGeometry(), fp = [], fu = [];
+      [0, 1, 2, 0, 2, 3].forEach(function (i) { fp.push(q4[i].p.x, q4[i].p.y, q4[i].p.z); fu.push(q4[i].uv[0], q4[i].uv[1]); });
+      fgeo.setAttribute("position", new T.Float32BufferAttribute(fp, 3)); fgeo.setAttribute("uv", new T.Float32BufferAttribute(fu, 2)); fgeo.computeVertexNormals();
+      veh.add(new T.Mesh(fgeo, mFlagTex));
     });
     var hx = 1.185, ch = 0.11, hs = S[n - 1];
     [1, -1].forEach(function (s) {
