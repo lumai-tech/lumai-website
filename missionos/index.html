@@ -617,6 +617,8 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   /* access gate */
   const CODES = ["0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", "b6fbc059468ed56965865d921c7d1e0f07728215b1e9921f26c78b10dc30f970"], GATE = "ok1", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };   // SHA-256 of each access code (upper case)
   try { if (sessionStorage.getItem("mos") === GATE) gate.classList.add("off"); } catch (e) {}
+  const qCode = (Q.get("code") || "").trim().toUpperCase(), qOK = !!qCode && CODES.includes(L.sha256hex(qCode));   // one-click link for reviewers: ?code=...
+  if (qOK) { unlock(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);
   $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (CODES.includes(L.sha256hex($("#gate-c").value.trim().toUpperCase()))) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
   if (Q.get("preview")) { document.documentElement.classList.add("pv"); gate.classList.add("off"); speed = 3;
@@ -626,7 +628,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     if (parent === window) go(); }
   reset();
   if (Q.get("speed")) $$(".seg button").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) === speed));
-  if (Q.get("autoplay") && gate.classList.contains("off")) $("#b-run").click();
+  if ((Q.get("autoplay") || qOK) && gate.classList.contains("off") && !playing) $("#b-run").click();
   if (Q.get("record")) document.documentElement.classList.add("rec");
   requestAnimationFrame(frame);
   window.__mos = { get t() { return mt; }, T_B, T_EI, T_L, T_HAND, T_GO };
