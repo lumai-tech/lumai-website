@@ -70,6 +70,15 @@
     function canvasTex(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
     var FONT = '600 {s}px "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif';
     function spaced(x, text, cx, cy, size, track) { x.font = FONT.replace("{s}", size); var ws = text.split("").map(function (ch) { return x.measureText(ch).width; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + track * (text.length - 1), px = cx - tot / 2; text.split("").forEach(function (ch, i) { x.fillText(ch, px, cy); px += ws[i] + track; }); }
+    function flag(x, w, h) { // Union flag, centred on the origin
+      x.save(); x.translate(-w / 2, -h / 2); x.beginPath(); x.rect(0, 0, w, h); x.clip();
+      x.fillStyle = "#012169"; x.fillRect(0, 0, w, h);
+      x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke();
+      x.strokeStyle = "#C8102E"; x.lineWidth = h * 0.067; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke();
+      x.fillStyle = "#fff"; x.fillRect(w / 2 - h * 0.167, 0, h * 0.333, h); x.fillRect(0, h / 2 - h * 0.167, w, h * 0.333);
+      x.fillStyle = "#C8102E"; x.fillRect(w / 2 - h * 0.1, 0, h * 0.2, h); x.fillRect(0, h / 2 - h * 0.1, w, h * 0.2);
+      x.restore(); x.strokeStyle = "rgba(0,0,0,.25)"; x.lineWidth = 1; x.strokeRect(-w / 2, -h / 2, w, h);
+    }
     function drawHull(x, W, H, logo) {
       x.fillStyle = "#dcdde0"; x.fillRect(0, 0, W, H);
       var U = function (m) { return m / G.length_m * W; }, V = function (j) { return H * (1 - j / 20); };
@@ -82,6 +91,7 @@
       [3.5, 16.5].forEach(function (j) { x.beginPath(); x.moveTo(U(0.23), V(j)); x.lineTo(W, V(j)); x.stroke(); });                  // deck chines
       x.fillStyle = "rgba(0,0,0,.2)"; [0.23, 0.48, 0.80, 1.04].forEach(function (m) { for (var yy = 8; yy < H; yy += 22) { x.beginPath(); x.arc(U(m) + 7, yy, 2.1, 0, 7); x.fill(); x.beginPath(); x.arc(U(m) - 7, yy + 11, 2.1, 0, 7); x.fill(); } }); // fasteners
       x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2.5; x.strokeRect(U(0.50), V(12.6), U(0.28), V(7.4) - V(12.6));               // payload bay door
+      [[0.2, 10, 30], [1.14, 7.6, 22], [1.14, 12.4, 22]].forEach(function (q) { x.fillStyle = "rgba(0,0,0,.035)"; x.fillRect(U(q[0]) - q[2] / 2, V(q[1]) - q[2] / 2, q[2], q[2]); x.strokeStyle = "rgba(0,0,0,.18)"; x.lineWidth = 1.5; x.strokeRect(U(q[0]) - q[2] / 2, V(q[1]) - q[2] / 2, q[2], q[2]); }); // flush antenna windows
       x.lineWidth = 2; x.strokeStyle = "rgba(0,0,0,.24)"; (function () { var x0 = U(0.86), x1 = U(1.1), y0 = V(12.4), y1 = V(7.6), r = 18; x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x1, y0, x1, y1, r); x.arcTo(x1, y1, x0, y1, r); x.arcTo(x0, y1, x0, y0, r); x.arcTo(x0, y0, x1, y0, r); x.closePath(); x.stroke(); })(); // parafoil hatch
       x.fillStyle = "rgba(0,0,0,.5)"; [[V(0.6)], [V(19.4)]].forEach(function (q) { x.fillRect(U(0.86), q[0] - 3, U(0.32), 6); });                // array slots at the chine
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
@@ -92,6 +102,7 @@
         else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 58, 6); }
         x.restore(); });
       x.fillStyle = "rgba(0,0,0,.45)"; [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.98), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LR-1", 0, 2, 22, 4); x.restore(); });
+      [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.905), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); flag(x, 44, 22); x.restore(); });
     }
     var hullTex = canvasTex(2048, 1024, function (x, W, H) { drawHull(x, W, H, null); });
     (function () { var img = new Image(); img.onload = function () { drawHull(hullTex.image.getContext("2d"), hullTex.image.width, hullTex.image.height, img); hullTex.needsUpdate = true; }; img.src = opts.logoUrl || "assets/logo-black.svg"; })();
@@ -184,9 +195,15 @@
     var AR = { x0: 0.86, x1: 1.18, L: 0.74 };
     var panelTex = canvasTex(2048, 512, function (x, W, H) {
       x.fillStyle = "#c8a24a"; x.fillRect(0, 0, W, H);                                    // kapton at the root
-      x.fillStyle = "#0b1020"; x.fillRect(W * 0.03, 0, W * 0.94, H);
-      var nu = 22, nv = 6, cw = W * 0.94 / nu, chh = H / nv;
-      for (var a = 0; a < nu; a++) for (var b = 0; b < nv; b++) { var k = 20 + ((a * 7 + b * 13) % 6); x.fillStyle = "rgb(" + (k - 8) + "," + (k - 2) + "," + (k + 18) + ")"; x.fillRect(W * 0.03 + a * cw + 3, b * chh + 4, cw - 6, chh - 8); x.fillStyle = "rgba(170,180,200,.18)"; x.fillRect(W * 0.03 + a * cw + 3, b * chh + chh / 2, cw - 6, 1); }
+      x.fillStyle = "#aeb3bd"; x.fillRect(W * 0.03, 0, W * 0.94, H);                     // silver interconnects show between cells
+      var nu = 24, nv = 6, x0 = W * 0.03, cw = W * 0.94 / nu, chh = H / nv, r = 11;
+      for (var a = 0; a < nu; a++) for (var b = 0; b < nv; b++) {
+        r = (r * 16807) % 2147483647; var k = r % 7, cx = x0 + a * cw + 2.5, cy = b * chh + 3, w = cw - 5, h = chh - 6;
+        var g = x.createLinearGradient(cx, cy, cx + w, cy + h); g.addColorStop(0, "rgb(" + (24 + k) + "," + (30 + k) + "," + (74 + k * 2) + ")"); g.addColorStop(1, "rgb(" + (14 + k) + "," + (18 + k) + "," + (48 + k * 2) + ")");
+        x.fillStyle = g; x.fillRect(cx, cy, w, h);
+        x.fillStyle = "rgba(170,178,196,.55)"; x.fillRect(cx, cy + h * 0.33, w, 1.2); x.fillRect(cx, cy + h * 0.66, w, 1.2);   // busbars
+        x.fillStyle = "#c9ccd2"; x.fillRect(cx, cy, 3, 3); x.fillRect(cx + w - 3, cy, 3, 3); x.fillRect(cx, cy + h - 3, 3, 3); x.fillRect(cx + w - 3, cy + h - 3, 3, 3); // cropped cell corners
+      }
       x.fillStyle = "#e9eaee"; x.fillRect(W * 0.97, 0, W * 0.03, H);                       // tip margin
     });
     var mPanel = new T.MeshPhysicalMaterial({ color: 0xffffff, map: panelTex, roughness: 0.25, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, side: T.DoubleSide });
@@ -211,15 +228,6 @@
         u.span.scale.set(1, 1, Math.max(0.001, f)); u.span.position.z = u.base * (1 - Math.max(0.001, f));
         u.tip.position.set(u.xm.x, u.xm.y, u.base + u.s * AR.L * f + u.s * 0.006); });
     }
-
-    // Flush antennas (indicative): a GNSS patch on the crown and two S-band patches aft, white like the hull.
-    function onDeck(x, y, lift) { var sc = secAt(G, x), z = upperZ(sc, y), dzy = (upperZ(sc, y + 0.01) - upperZ(sc, y - 0.01)) / 0.02, sc2 = secAt(G, x + 0.03), dzx = (upperZ(sc2, y) - z) / 0.03;
-      return { p: P(x, y, z + (lift || 0)), n: new T.Vector3(-dzx, 1, -dzy).normalize() }; }
-    function patchAnt(x, y, w, colA, colB) { var d = onDeck(x, y, 0.0015), g = new T.Group(); g.position.copy(d.p); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.n); veh.add(g);
-      var a = new T.Mesh(new T.BoxGeometry(w, 0.004, w), new T.MeshStandardMaterial({ color: colA, roughness: 0.6 })); g.add(a);
-      var b = new T.Mesh(new T.BoxGeometry(w * 0.55, 0.0045, w * 0.55), new T.MeshStandardMaterial({ color: colB, roughness: 0.3, metalness: 0.8 })); g.add(b); }
-    patchAnt(0.2, 0, 0.042, 0xf2f2ef, 0xe2e2df);
-    patchAnt(1.14, 0.12, 0.03, 0xf0efe9, 0xb8bbc2); patchAnt(1.14, -0.12, 0.03, 0xf0efe9, 0xb8bbc2);
 
     // bay door on the crown (opens away from the viewer), dark cavity beneath
     function patch(x0, x1, j0, j1, lift) { var pos = [], idx = [], nx = 10, nj = j1 - j0;
