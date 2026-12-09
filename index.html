@@ -161,15 +161,14 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 @media(max-width:820px){.med{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- vision ---------- */
-#vision{padding-bottom:clamp(40px,4vw,56px)}
-#founder{padding-top:clamp(40px,4vw,56px)}
+
 #medicine{padding-bottom:clamp(40px,5vw,70px)}
 #vision .wrap{position:relative;width:100%}
 .beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:64px}
-.beats div{border-top:1px solid #c7c7cc;padding-top:20px}
-.beats em{font-style:normal;font-size:14px;color:#6e6e73}
-.beats h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;margin-top:8px}
-.beats p{color:#424245;font-size:16px;margin-top:8px}
+.beats div{border-top:1px solid rgba(255,255,255,.3);padding-top:22px}
+.beats em{font-style:normal;font-size:14px;color:#a1a1a6}
+.beats h3{font-size:clamp(26px,2.9vw,36px);letter-spacing:-.03em;margin-top:8px}
+.beats p{color:#a1a1a6;font-size:17px;margin-top:8px}
 @media(max-width:820px){.beats{grid-template-columns:minmax(0,1fr);gap:26px}}
 
 /* ---------- founder ---------- */
@@ -256,7 +255,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><b><span class="js-g" style="display:inline;font-size:inherit;color:inherit;margin:0">1.2</span><small>g</small></b><span>Peak load on the cells</span></div>
       <div><b>37<small>°C</small></b><span>Payload, all the way home</span></div>
     </div>
-    <p class="note reveal">The payload bay is modular: living cells fly first, and materials or flight-test payloads fit the same bay. Current design, from our own analysis tools. Not yet flown.</p>
+    <p class="note reveal">Current design. Not yet flown.</p>
   </div>
 </section>
 
@@ -301,23 +300,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<section id="medicine">
+<section id="vision">
   <div class="wrap">
-    <div class="reveal"><h2>Medicine, made<br>where gravity isn't.</h2><p class="sub">Cells grow in 3D without settling. <b>We bring them home alive.</b></p></div>
-    <div class="med reveal">
-      <div class="tile"><svg class="ic"><use href="#i-org"/></svg><h3>Healthy tissue</h3><p>Heart, liver and skin, aged in fast-forward.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-blob"/></svg><h3>Tumours</h3><p>Patient tumour tissue, kept alive and returned for analysis.</p></div>
-      <div class="tile"><svg class="ic"><use href="#i-cells"/></svg><h3>Living medicines</h3><p>Liver cells for bioartificial liver support.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="vision" class="paper">
-  <div class="wrap">
-    <div class="reveal"><div class="eyebrow" style="color:#6e6e73">Our mission</div><h2 style="margin-top:12px">Make the human body<br>repairable.</h2><p class="sub">Hearts, livers and joints wear out. In orbit, human tissue grows in 3D and ages in fast-forward. <b>We are building the autonomous labs and the spacecraft to turn that into medicine.</b></p></div>
+    <div class="reveal"><div class="eyebrow">Our mission</div><h2 style="margin-top:12px">Make the human body<br>repairable.</h2><p class="sub">In orbit, human tissue grows in 3D and ages in fast-forward. <b>We bring it home alive.</b></p></div>
     <div class="beats reveal">
-      <div><em>Today</em><h3>Aging in fast-forward.</h3><p>Test therapies on human tissue in weeks, not years.</p></div>
-      <div><em>Next</em><h3>Tissue from your own cells.</h3><p>Grown to order, autonomously, in orbit.</p></div>
+      <div><em>Today</em><h3>Aging in fast-forward.</h3><p>Test therapies on healthy and tumour tissue in weeks, not years.</p></div>
+      <div><em>Next</em><h3>Tissue from your own cells.</h3><p>Grown to order, in orbit.</p></div>
       <div><em>One day</em><h3>New organs.</h3><p>So no one waits for a donor.</p></div>
     </div>
   </div>
