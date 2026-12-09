@@ -49,7 +49,7 @@
     function canvasTex(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
     var FONT = '600 {s}px "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif';
     function spaced(x, text, cx, cy, size, track) { x.font = FONT.replace("{s}", size); var ws = text.split("").map(function (ch) { return x.measureText(ch).width; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + track * (text.length - 1), px = cx - tot / 2; text.split("").forEach(function (ch, i) { x.fillText(ch, px, cy); px += ws[i] + track; }); }
-    var hullTex = canvasTex(2048, 1024, function (x, W, H) {
+    function drawHull(x, W, H, logo) {
       x.fillStyle = "#dcdde0"; x.fillRect(0, 0, W, H);
       var U = function (m) { return m / G.length_m * W; }, V = function (j) { return H * (1 - j / 20); };
       x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 2;
@@ -57,10 +57,16 @@
       [3.5, 16.5].forEach(function (j) { x.beginPath(); x.moveTo(U(0.23), V(j)); x.lineTo(W, V(j)); x.stroke(); });                  // deck chines
       x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2.5; x.strokeRect(U(0.50), V(12.6), U(0.28), V(7.4) - V(12.6));               // payload bay door
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
-      x.fillStyle = "#121214"; var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                       // wordmark aspect correction
-      [[V(5), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.56), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LUMAI", 0, 2, 58, 14); x.restore(); });
+      var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                                            // aspect correction for the unwrap
+      [[V(5), 0], [V(15), 1]].forEach(function (q) {
+        x.save(); x.translate(U(0.56), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1);
+        if (logo) { var lh = 60, lw = lh * logo.naturalWidth / logo.naturalHeight || lh * 3.7210; x.drawImage(logo, -lw / 2, -lh / 2, lw, lh); }
+        else { x.fillStyle = "#121214"; x.textBaseline = "middle"; spaced(x, "Lumai", 0, 2, 58, 6); }
+        x.restore(); });
       x.fillStyle = "rgba(0,0,0,.45)"; [[V(5.0), 0], [V(15), 1]].forEach(function (q) { x.save(); x.translate(U(0.98), q[0]); if (q[1]) x.rotate(Math.PI); x.scale(k, 1); x.textBaseline = "middle"; spaced(x, "LR-1", 0, 2, 22, 4); x.restore(); });
-    });
+    }
+    var hullTex = canvasTex(2048, 1024, function (x, W, H) { drawHull(x, W, H, null); });
+    (function () { var img = new Image(); img.onload = function () { drawHull(hullTex.image.getContext("2d"), hullTex.image.width, hullTex.image.height, img); hullTex.needsUpdate = true; }; img.src = opts.logoUrl || "assets/logo-black.svg"; })();
     var tileTex = canvasTex(1024, 512, function (x, W, H) {
       x.fillStyle = "#0d0d0e"; x.fillRect(0, 0, W, H); var r = 7;
       for (var a = 0; a < 48; a++) for (var b = 0; b < 24; b++) { r = (r * 16807) % 2147483647; var k = 11 + (r % 9); x.fillStyle = "rgb(" + k + "," + k + "," + (k + 1) + ")"; x.fillRect(a * W / 48 + 1, b * H / 24 + 1, W / 48 - 2, H / 24 - 2); }

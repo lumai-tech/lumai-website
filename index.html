@@ -42,7 +42,7 @@ section{padding:clamp(110px,14vw,180px) 0;position:relative}
 
 nav{position:fixed;inset:0 0 auto 0;z-index:60;height:52px;background:rgba(0,0,0,.5);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid rgba(255,255,255,.07)}
 nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1240px}
-.logo{font-weight:600;letter-spacing:.14em;font-size:16px}
+.logo{display:flex;align-items:center}.logo img{display:block;height:19px;width:auto}
 .links{display:flex;gap:30px;font-size:13px;color:#d2d2d7}.links a:hover{color:#fff}
 @media(max-width:820px){.links{display:none}}
 
@@ -175,7 +175,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </svg>
 
 <nav><div class="wrap">
-  <a href="#top" class="logo" aria-label="Lumai, home">LUMAI</a>
+  <a href="#top" class="logo" aria-label="Lumai, home"><img src="assets/logo-white.svg" alt="Lumai" width="72" height="19"></a>
   <div class="links"><a href="#vehicle">Vehicle</a><a href="#missionos">MissionOS</a><a href="#vision">Mission</a></div>
   <a class="pill solid sm" href="#fly">Partner with us</a>
 </div></nav>
@@ -219,7 +219,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><b><span class="js-g" style="display:inline;font-size:inherit;color:inherit;margin:0">1.2</span><small>g</small></b><span>Peak load on the cells</span></div>
       <div><b>37<small>°C</small></b><span>Payload, all the way home</span></div>
     </div>
-    <p class="note reveal">Current design, from our own analysis tools. Not yet flown.</p>
+    <p class="note reveal">The payload bay is modular: living cells fly first, and materials or flight-test payloads fit the same bay. Current design, from our own analysis tools. Not yet flown.</p>
   </div>
 </section>
 
