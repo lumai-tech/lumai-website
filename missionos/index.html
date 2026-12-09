@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MissionOS · Customer view · Lumai</title>
-<meta name="claude:search" content="Interactive MissionOS customer view from Lumai: a simulated orbital liver-cell culture mission on a dark world map, with live culture conditions, an autonomous protocol, an on-board deviation fix, customer return approval, deorbit, entry and landing, and a signed, verifiable release record.">
-<meta name="description" content="MissionOS customer view: watch a simulated orbital cell-culture mission run itself, come home, and hand over a signed, verifiable record.">
+<meta name="claude:search" content="Interactive MissionOS from Lumai: plan an orbital cell-culture mission, have it checked against the LR-1 design and signed, then fly it in simulation on a dark world map, with live culture conditions, an autonomous protocol, an on-board deviation fix, customer return approval, deorbit, entry and landing, and a signed, verifiable release record.">
+<meta name="description" content="MissionOS: plan your own orbital cell-culture mission, sign the protocol, then watch it run itself, come home and hand over a signed, verifiable record.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -92,6 +92,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .gbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;position:relative}
 .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#f5f5f7;width:0}
 .gbar s{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--am);left:40%}
+
+/* vehicle: live 3D model beside its housekeeping */
+.c-veh{grid-column:span 8;display:flex;flex-direction:column}.c-img{grid-column:span 4}
+.c-veh .vwrap{flex:1}
+.vwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.v3d{position:relative;min-height:250px;border-radius:12px;background:radial-gradient(120% 90% at 50% 40%,#17171b,#0a0a0c);border:1px solid var(--ln);overflow:hidden}
+.v3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.v3d .vtag{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--mu2);pointer-events:none}
+.v3d .vph{position:absolute;left:12px;top:10px;font-size:12px;color:#d2d2d7;pointer-events:none}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vt{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:11px 12px}
+.vt span{display:block;font-size:12px;color:var(--mu)}
+.vt b{display:block;font-size:17px;font-weight:500;margin-top:3px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt em{display:block;font-style:normal;font-size:12px;color:var(--mu);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt.hot{border-color:rgba(255,214,10,.45)}.vt.hot b{color:var(--am)}
+@media(max-width:1180px){.c-veh{grid-column:span 7}.c-img{grid-column:span 5}}
+@media(max-width:860px){.c-veh,.c-img{grid-column:span 12}}
+@media(max-width:560px){.vwrap{grid-template-columns:minmax(0,1fr)}.v3d{min-height:230px}.vt b{font-size:15.5px}}
+html.pv .c-veh,html.pv .c-img{display:none!important}
+/* imaging */
+.imw{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--ln);background:#000;aspect-ratio:16/10}
+.imw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.imw .imtag{position:absolute;right:8px;top:8px;font-size:10.5px;color:rgba(255,255,255,.7);pointer-events:none;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px}
+.imrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-top:1px solid var(--ln)}
+.imrow:first-of-type{margin-top:8px}.imrow span{color:var(--mu)}.imrow b{font-weight:400}
+/* commands */
+.cmd{margin-top:12px;border-top:1px solid var(--ln2);padding-top:12px}
+.cmd .opts{margin-top:8px}.opt.sm{min-height:34px;padding:6px 13px;font-size:13px}
+.cmd .k{display:block;margin-top:8px;min-height:16px}
+.opt[disabled]{opacity:.35;cursor:default}
 
 /* protocol */
 .days{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 1.4fr;gap:3px;margin-bottom:14px}
@@ -198,6 +228,43 @@ html.pv .top .back{display:none}
 .gate input:focus{border-color:rgba(255,255,255,.5)}
 .gate .err{color:var(--er);font-size:13px;margin-top:10px;min-height:18px}
 .gate .req{display:inline-block;margin-top:18px;font-size:14px;color:#d2d2d7;border-bottom:1px solid var(--ln2)}
+/* planner: the customer writes the mission, MissionOS checks and compiles it */
+.plan{display:none;max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+html.planning .plan{display:block}
+html.planning .intro,html.planning .fin,html.planning .grid,html.planning .foot,html.planning .met,html.planning .ctl{display:none!important}
+.plan h1{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-.045em;line-height:1.02;margin-top:6px}
+.plan .lead{color:var(--mu);font-size:16px;max-width:640px;margin-top:10px}
+.pgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;margin-top:22px;align-items:start}
+@media(min-width:861px){.pgrid>.pn:last-child{position:sticky;top:66px}}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}.plan{padding:20px 14px 32px}}
+.q{padding:14px 0;border-top:1px solid var(--ln)}.q:first-child{border-top:0;padding-top:2px}
+.q>b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.q>span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opt{border:1px solid var(--ln2);border-radius:980px;padding:8px 15px;font-size:14px;color:#d2d2d7;min-height:40px;transition:background .15s,color .15s,border-color .15s}
+.opt:hover{border-color:rgba(255,255,255,.45)}
+.opt.on{background:#f5f5f7;color:#000;border-color:#f5f5f7}
+.ck{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--ln);font-size:13.5px}
+.ck:first-child{border-top:0}
+.ck i{width:16px;height:16px;border-radius:50%;margin-top:2px;display:grid;place-items:center;background:#f5f5f7}
+.ck i::after{content:"";width:6px;height:3px;border-left:1.6px solid #000;border-bottom:1.6px solid #000;transform:rotate(-45deg) translate(1px,-1px)}
+.ck.no i{background:none;border:1.5px solid var(--er)}
+.ck.no i::after{width:7px;height:1.6px;border:0;background:var(--er);transform:none}
+.ck b{font-weight:500}.ck.no b{color:#ff8a80}
+.ck span{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
+.pl{margin-top:14px;border-top:1px solid var(--ln2);padding-top:12px}
+.pl ol{list-style:none;counter-reset:s;margin-top:4px}
+.pl li{counter-increment:s;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;font-size:13px;padding:4px 0;color:#d2d2d7}
+.pl li::before{content:counter(s);color:var(--mu2);font-size:12px}
+.pl li em{font-style:normal;color:var(--mu);font-size:12px;white-space:nowrap}
+.pl .m{font-family:var(--mono);font-size:11px;color:var(--mu2);word-break:break-all;margin-top:8px}
+.flyb{width:100%;justify-content:center;font-size:15px;min-height:46px;margin-top:16px}
+.pnote{font-size:12px;color:var(--mu);margin-top:10px;text-align:center}
+.chplan{font-size:12px;color:#d2d2d7;border-bottom:1px solid var(--ln2);margin-left:10px;white-space:nowrap}
+html.pv .chplan{display:none}
+.pbar{display:none}
+@media(max-width:860px){html.planning .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.84);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--ln)}
+  html.planning .plan{padding-bottom:110px}.pbar b{font-size:14px;font-weight:500;display:block}.pbar .btn{min-height:42px;padding:9px 20px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 html.pv .gate,html.pv .ctl,html.pv .c-proto,html.pv .c-ev,html.pv .c-rec,html.pv .foot,html.pv .fin,html.pv .chip.cv{display:none!important}html.pv body{pointer-events:none;overflow:hidden}html.pv .grid{padding-bottom:18px}
 html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;padding-bottom:10px}html.rec .foot{display:none}
@@ -209,7 +276,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   <div class="box">
     <span class="logo"><img src="../assets/logo-white.svg" alt="Lumai" style="height:22px;width:auto;display:inline-block"></span>
     <h2 id="gate-h">MissionOS is private.</h2>
-    <p>Enter your access code to fly the demo mission.</p>
+    <p>Enter your access code to plan and fly a demo mission.</p>
     <form id="gate-f" autocomplete="off"><input id="gate-c" type="password" placeholder="Access code" aria-label="Access code"><button class="btn pri" type="submit">Enter</button></form>
     <div class="err" id="gate-e" aria-live="polite"></div>
     <a class="req" href="mailto:christopher@lumai.tech?subject=MissionOS%20access">Request access</a>
@@ -227,9 +294,26 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   </div>
 </div></header>
 
+<section class="plan" id="plan" aria-label="Plan your mission">
+  <div class="k">MissionOS · Mission LR-001</div>
+  <h1>Plan your mission.</h1>
+  <p class="lead">Choose what flies. MissionOS checks your plan against LR-1, writes the protocol and has you sign it before anything leaves the ground.</p>
+  <div class="pgrid">
+    <div class="pn" id="pform"></div>
+    <div class="pn">
+      <div class="hd"><b>MissionOS checks</b><span class="k" id="p-sum"></span></div>
+      <div id="checks"></div>
+      <div class="pl"><div class="hd" style="margin:0"><b>Your protocol</b><span class="k" id="p-id"></span></div><ol id="p-steps"></ol><div class="m" id="p-hash"></div></div>
+      <button class="btn pri flyb" id="b-fly">Sign and fly</button>
+      <p class="pnote">Simulated flight. Checks run against LR-1's current design. Signatures are real.</p>
+    </div>
+  </div>
+  <div class="pbar"><div><b id="pb-sum">All 5 checks pass</b><span class="k" id="pb-id"></span></div><button class="btn pri" id="b-fly2">Sign and fly</button></div>
+</section>
+
 <section class="intro">
   <div>
-    <div class="k">Mission LR-001 · Liver cell spheroids · Day 10 of 11</div>
+    <div class="k"><span id="m-k">Mission LR-001 · Liver cell spheroids · 11 days in orbit</span><a href="#" class="chplan" id="b-plan">Change plan</a></div>
     <h1>Your experiment, live from orbit.</h1>
   </div>
   <div class="status" id="status"><i></i><span id="status-t">On orbit</span></div>
@@ -255,9 +339,35 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     </div>
   </section>
 
+  <section class="pn c-veh" aria-label="Vehicle status">
+    <div class="hd"><b>Vehicle · LR-1</b><span class="k" id="vh-note">All nominal</span></div>
+    <div class="vwrap">
+    <div class="v3d" id="v3d"><span class="vph" id="v3-ph">On orbit</span><span class="vtag">Live model · drag to turn</span></div>
+    <div class="vgrid">
+      <div class="vt" id="vt-pw"><span>Power</span><b id="vh-pw">-</b><em id="vh-pw2">-</em></div>
+      <div class="vt" id="vt-th"><span>Thermal</span><b id="vh-th">-</b><em id="vh-th2">-</em></div>
+      <div class="vt" id="vt-at"><span>Attitude</span><b id="vh-at">-</b><em id="vh-at2">-</em></div>
+      <div class="vt" id="vt-pr"><span>Propulsion</span><b id="vh-pr">-</b><em id="vh-pr2">-</em></div>
+      <div class="vt" id="vt-cm"><span>Comms</span><b id="vh-cm">-</b><em id="vh-cm2">-</em></div>
+      <div class="vt" id="vt-rc"><span>Recovery</span><b id="vh-rc">-</b><em id="vh-rc2">-</em></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="pn c-img" aria-label="Imaging">
+    <div class="hd"><b>Imaging</b><span class="k" id="im-k">-</span></div>
+    <div class="imw"><canvas id="imc"></canvas><span class="imtag">Simulated · on-board camera, no stain</span></div>
+    <div class="imrow"><span id="im-dl">Mean size</span><b id="im-d">-</b></div>
+    <div class="imrow"><span>Growth since launch</span><b id="im-v">-</b></div>
+    <div class="imrow"><span>Frames this pass</span><b>64</b></div>
+  </section>
+
   <section class="pn c-proto" aria-label="Protocol">
     <div class="hd"><b>Protocol</b><span class="k">Run on board</span></div>
     <div class="steps" id="steps"></div>
+    <div class="cmd"><b style="font-size:14px;font-weight:600">Send a command</b>
+      <div class="opts"><button type="button" class="opt sm" data-c="img">Image now</button><button type="button" class="opt sm" data-c="media">Extra media exchange</button></div>
+      <span class="k" id="cmd-st">Signed by you, sent up at the next ground pass, checked on board.</span></div>
   </section>
 
   <section class="pn c-ev" aria-label="Events">
@@ -310,17 +420,20 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   /* ---------- return trajectory, from the repo-derived aero ---------- */
   const ENTRY = SIM.simulateEntry({ ld: 1.26, cd: 0.109, ref_area_m2: 0.78, nose_radius_m: 0.12 });
   const T_BURN = 120, T_COAST = 2150, T_DESC = 600, T_ENTRY = ENTRY.duration_s;
-  const T_L = 11 * DAY + 9 * H + 40 * MIN;                       // touchdown
-  const T_EI = T_L - T_DESC - T_ENTRY, T_B = T_EI - T_COAST, T_GO = T_B - 40 * MIN;
-  const T_REC = T_L + 45 * MIN, T_HAND = T_L + 6 * H, T_END = T_HAND + 20 * MIN;
-  const T0 = 10 * DAY + 16 * H;                                  // demo opens here
+  const CAPG = SIM.simulateEntry({ ld: 0, cd: 1.05, ref_area_m2: Math.PI * 0.325 * 0.325, nose_radius_m: 0.33 }).peak_g;   // ballistic capsule, same entry
+  // mission timeline: set from the customer's plan by setTimes(); touchdown is on day D at 09:40 MET, the demo opens the day before at 16:00
+  let D = 11, T_L, T_EI, T_B, T_GO, T_REC, T_HAND, T_END, T0, OM, T_FINAL;
   const LAND = { lat: -31.9, lon: 133.4, name: "KOONIBBA, SA" };
   const uL = Math.PI - Math.asin(Math.sin(LAND.lat * D2R) / Math.sin(INC));     // descending pass
   const uEI = uL - (ENTRY.downrange_km * 1000 + 10e3) / R, uB = uEI - 145.1 * D2R;
   const lonRel = (u) => Math.atan2(Math.cos(INC) * Math.sin(u), Math.cos(u));
-  const OM = LAND.lon * D2R - lonRel(uL) + WE * T_L;
+  function setTimes(days) {
+    D = days; T_L = D * DAY + 9 * H + 40 * MIN; T_EI = T_L - T_DESC - T_ENTRY; T_B = T_EI - T_COAST; T_GO = T_B - 40 * MIN;
+    T_REC = T_L + 45 * MIN; T_HAND = T_L + 6 * H; T_END = T_HAND + 20 * MIN; T0 = (D - 1) * DAY + 16 * H; T_FINAL = D * DAY + 3 * H;
+    OM = LAND.lon * D2R - lonRel(uL) + WE * T_L;   // place the orbit so the return pass ends over the landing site
+  }
   const STN = [{ n: "GOONHILLY", lat: 50.05, lon: -5.18 }, { n: "SVALBARD", lat: 78.23, lon: 15.41 }, { n: "CEDUNA", lat: -31.87, lon: 133.81 }];
-  const eAt = (dt) => { const s = ENTRY.series; let i = 0; while (i < s.t.length - 1 && s.t[i + 1] < dt) i++; return { h: s.h[i], v: s.v[i], g: s.g[i], s: s.s[i] }; };
+  const eAt = (dt) => { const s = ENTRY.series; let i = 0; while (i < s.t.length - 1 && s.t[i + 1] < dt) i++; return { h: s.h[i], v: s.v[i], g: s.g[i], s: s.s[i], q: s.q[i], bank: s.bank[i] }; };
   function uAt(t) {
     if (t <= T_B) return uB - N * (T_B - t);
     if (t <= T_EI) return uB + (uEI - uB) * (t - T_B) / T_COAST;
@@ -344,12 +457,12 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   const gc = (a, b) => { const p1 = a.lat * D2R, p2 = b.lat * D2R, dl = (b.lon - a.lon) * D2R; return R * Math.acos(clamp(Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dl), -1, 1)); };
 
   /* ---------- culture models (functions of mission time) ---------- */
-  const EXCH = [1, 3, 5, 7, 9].map((d) => d * DAY + 22 * H).concat([10 * DAY + 22 * H]);
-  const T_FINAL = 11 * DAY + 3 * H;
-  let tFault = 10 * DAY + 20 * H + 30 * MIN, faultAuto = true;   // dissolved O2 falls; MissionOS responds at 45 %
+  const exchTimes = (days, every) => { const o = []; for (let d = 1; d < days - 1; d += every) o.push(d * DAY + 22 * H); o.push((days - 1) * DAY + 22 * H); return o; };
+  let EXCH = exchTimes(11, 2), IMG_H = 6 * H, NIMG = 45, DOSE = 0, GLIM = 4, PAYL = "Liver cell spheroids", PAYK = "liver", PROTO = null;
+  let tFault = 0, faultAuto = true;   // dissolved O2 falls; MissionOS responds at 45 %
   const sinceEx = (t) => { let l = 0; EXCH.forEach((e) => { if (t >= e + 20 * MIN) l = e + 20 * MIN; }); return (t - l) / DAY; };
   const DO_RATE = 0.6 / MIN, DO_TRIP = 45;
-  function doBase(t) { return 70 - 0.95 * t / DAY + 0.8 * nz(t, 1.3); }
+  function doBase(t) { return 70 - 9.5 * t / DAY / (D - 1) + 0.8 * nz(t, 1.3); }
   function faultTimes() { const b = doBase(tFault), tTrip = tFault + (b - DO_TRIP) / DO_RATE; return { tTrip, tAct: tTrip + 4 }; }
   function dissolvedO2(t) {
     const b = doBase(t); if (t < tFault) return b;
@@ -366,7 +479,6 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
       ph: 7.4 - 0.045 * ds + 0.008 * nz(t, 3.1),
       glc: 25 - 1.25 * ds + 0.08 * nz(t, 4.2),
       lac: 1.6 + 2.4 * ds + 0.05 * nz(t, 5.3),
-      img: 64 * Math.floor(Math.min(t, T_FINAL + 1) / (6 * H)) + 64,
     };
   };
 
@@ -382,45 +494,57 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   }
   const r1 = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
   const snap = (t) => { const c = cond(t); return { temp_c: r1(c.temp, 2), co2_pct: r1(c.co2, 2), do_pct_sat: r1(c.do2, 1), ph: r1(c.ph, 2), glucose_mm: r1(c.glc, 1), lactate_mm: r1(c.lac, 1) }; };
-  // history before the demo window opens
-  append(-2 * DAY, "CASSETTE_SEALED", { payload: "Liver cell spheroids, 10 mL beads", protocol: "LS-3", cassette: "C-0117", operator: "Lumai ground" });
-  append(-2 * DAY + 30 * MIN, "CUSTODY_TRANSFER", { from: "Lumai cleanroom", to: "Launch integration", seal_intact: true });
-  append(0, "LAUNCH", { vehicle: "Rideshare", orbit: "400 km SSO" });
-  append(2 * H, "PROTOCOL_STEP", { step: "Culture start", setpoints: { temp_c: 37.0, co2_pct: 5.0 } });
-  for (let t = H * 3; t < T0; t += H) {
-    EXCH.forEach((e) => { if (e > t - H && e <= t) append(e, "PROTOCOL_STEP", { step: "Media exchange", fraction: 0.6 }); });
-    if (t % (6 * H) === 0) append(t, "IMAGING_PASS", { frames: 64 });
-    append(t, "TELEMETRY_SUMMARY", snap(t));
+  // history before the demo window opens: the signed protocol first, then everything that happened up to the day before return
+  let hist = 0, sig = {};   // sig: step id -> hash of the entry that closed it
+  function buildHistory() {
+    entries.length = 0; sig = {};
+    sig.plan = append(-3 * DAY, "PROTOCOL_APPROVED", { protocol: PROTO.id, sha256: PROTO.hash, approved_by: PROTO.sig ? "Customer (you)" : "Customer (demo)", key_fingerprint: PROTO.sig ? fp : null, signature: PROTO.sig }).hash;
+    sig.seal = append(-2 * DAY, "CASSETTE_SEALED", { payload: PAYL, protocol: PROTO.id, cassette: "C-0117", operator: "Lumai ground" }).hash;
+    append(-2 * DAY + 30 * MIN, "CUSTODY_TRANSFER", { from: "Lumai cleanroom", to: "Launch integration", seal_intact: true });
+    sig.launch = append(0, "LAUNCH", { vehicle: "Rideshare", orbit: "400 km SSO" }).hash;
+    sig.culture = append(2 * H, "PROTOCOL_STEP", { step: "Culture start", setpoints: { temp_c: 37.0, co2_pct: 5.0 } }).hash;
+    for (let t = H * 3; t < T0; t += H) {
+      EXCH.forEach((e) => { if (e > t - H && e <= t) sig.exch = append(e, "PROTOCOL_STEP", { step: "Media exchange", fresh_ml: 250 }).hash; });
+      if (DOSE && DOSE > t - H && DOSE <= t) sig.dose = append(DOSE, "PROTOCOL_STEP", { step: "Compound added", day: Math.floor(DOSE / DAY), volume_ul: 50 }).hash;
+      if (t % IMG_H === 0) append(t, "IMAGING_PASS", { frames: 64 });
+      append(t, "TELEMETRY_SUMMARY", snap(t));
+    }
+    hist = entries.length;
   }
-  const hist = entries.length;
 
   /* ---------- protocol steps ---------- */
-  const STEPS = [
-    { t: "Cassette loaded, sealed and hashed", a: -2 * DAY, b: -2 * DAY, w: "PRE-FLIGHT" },
-    { t: "Launch and commissioning", a: 0, b: 2 * H, w: "D0", hide: 1 },
-    { t: "Culture, days 0 to 10", a: 2 * H, b: 2 * H + 1, w: "D0–D10", sub: () => "5 media exchanges, 43 imaging passes" },
-    { t: "Media exchanges", a: EXCH[0], b: EXCH[4] + 20 * MIN, w: "D1–D9", hide: 1 },
-    { t: "Imaging every 6 hours", a: 6 * H, b: T_FINAL, w: "D0–D11", hide: 1 },
-    { t: "Media exchange", a: EXCH[5], b: EXCH[5] + 20 * MIN, w: "D10", id: "ex6" },
-    { t: "Seal for return", a: T_FINAL, b: T_FINAL + 30 * MIN, w: "D11" },
-    { t: "Return approved by you", a: T_GO - 90 * MIN, b: T_GO, w: "D11", id: "go" },
-    { t: "Fly home", a: T_B, b: T_L, w: "D11" },
-    { t: "Hand over to your lab", a: T_L, b: T_HAND, w: "D11" },
-  ];
-  const sig = {}; // step index -> short hash of the entry that closed it
-  sig[0] = entries[0].hash; sig[1] = entries[2].hash; sig[2] = entries[3].hash; sig[3] = entries.filter((e) => e.type === "PROTOCOL_STEP").slice(-1)[0].hash;
+  let STEPS = [], stepEls = [];
+  const stepsEl = $("#steps");
+  function buildSteps() {
+    const last = EXCH[EXCH.length - 1], exB = EXCH.filter((e) => e + 20 * MIN <= T0).length, imB = Math.floor(T0 / IMG_H) + 1;
+    STEPS = [
+      { id: "plan", t: "Protocol approved by you", a: -3 * DAY, b: -3 * DAY, w: "PRE-FLIGHT", sub: () => PROTO.id + (PROTO.sig ? " · signed with your key" : ""), nosig: 1 },
+      { id: "seal", t: "Cassette loaded, sealed and hashed", a: -2 * DAY, b: -2 * DAY, w: "PRE-FLIGHT" },
+      { id: "launch", t: "Launch and commissioning", a: 0, b: 2 * H, w: "D0", hide: 1 },
+      { id: "culture", t: "Culture, days 0 to " + (D - 1), a: 2 * H, b: 2 * H + 1, w: "D0–D" + (D - 1), sub: () => exB + " media exchange" + (exB === 1 ? "" : "s") + ", " + imB + " imaging passes" },
+      { id: "exch", t: "Media exchanges", a: EXCH[0], b: EXCH[0] + 20 * MIN, w: "D1", hide: 1 },
+      { id: "img", t: "Imaging every " + IMG_H / H + " hours", a: IMG_H, b: T_FINAL, w: "D0–D" + D, hide: 1 },
+    ];
+    if (DOSE) STEPS.push({ id: "dose", t: "Compound added", a: DOSE, b: DOSE + 1, w: "D" + Math.floor(DOSE / DAY) });
+    STEPS.push(
+      { id: "ex6", t: "Media exchange", a: last, b: last + 20 * MIN, w: "D" + (D - 1) },
+      { id: "fin", t: "Seal for return", a: T_FINAL, b: T_FINAL + 30 * MIN, w: "D" + D },
+      { id: "go", t: "Return approved by you", a: T_GO - 90 * MIN, b: T_GO, w: "D" + D },
+      { id: "fly", t: "Fly home", a: T_B, b: T_L, w: "D" + D },
+      { id: "hand", t: "Hand over to your lab", a: T_L, b: T_HAND, w: "D" + D });
+    stepsEl.innerHTML = "";
+    stepEls = STEPS.map((s) => { const d = document.createElement("div"); d.className = "st todo"; d.innerHTML = '<div class="ic"></div><div><div class="t"></div><div class="s"></div></div><div class="w"></div>'; d.querySelector(".t").textContent = s.t; d.querySelector(".w").textContent = s.w; if (s.hide) d.style.display = "none"; stepsEl.appendChild(d); return d; });
+  }
   let approved = false, approveAt = null;
 
   /* ---------- UI: steps, days ---------- */
-
-  const stepsEl = $("#steps"), stepEls = STEPS.map((s) => { const d = document.createElement("div"); d.className = "st todo"; d.innerHTML = '<div class="ic"></div><div><div class="t"></div><div class="s"></div></div><div class="w"></div>'; d.querySelector(".t").textContent = s.t; d.querySelector(".w").textContent = s.w; if (s.hide) d.style.display = "none"; stepsEl.appendChild(d); return d; });
   let devTag = null;
   function renderSteps(t) {
     STEPS.forEach((s, i) => {
       const el = stepEls[i], done = s.id === "go" ? approved : t >= s.b, run = !done && t >= s.a;
       el.className = "st " + (done ? "done" : run ? "run" : "todo");
       let sub = s.sub ? s.sub(t) : "";
-      if (done && sig[i]) sub = (sub ? sub + " · " : "") + "signed";
+      if (done && sig[s.id] && !s.nosig) sub = (sub ? sub + " · " : "") + "signed";
       if (s.id === "go" && run && !approved) sub = '<div class="approve"><button class="btn pri" id="b-approve">Approve return</button></div>';
       if (s.id === "go" && approved) sub = "Signed by you";
       const se = el.querySelector(".s"); if (se.dataset.v !== sub) { se.innerHTML = sub; se.dataset.v = sub; const b = se.querySelector("#b-approve"); if (b) b.onclick = () => approve(true); }
@@ -513,18 +637,146 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     $("#m-alt").textContent = as.h >= 100 ? as.h.toFixed(0) : as.h.toFixed(1); $("#m-spd").textContent = as.v.toFixed(as.v < 1 ? 3 : 2);
   }
 
+  /* ---------- vehicle status: simulated LR-1 housekeeping, driven by the same timeline and entry model ---------- */
+  const DV0 = 118, DV_BURN = 102;   // m/s available, m/s for the deorbit burn
+  let lastStn = "";
+  const cap = (x) => x.charAt(0) + x.slice(1).toLowerCase();
+  function vehicle(t) {
+    const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+    const ph = (((t % PER) + PER) % PER) / PER, ecl = ph > 0.63, orbit = t < T_B, entry = t >= T_EI && t < T_EI + T_ENTRY, under = t >= T_EI + T_ENTRY && t < T_L, e = entry ? eAt(t - T_EI) : null;
+    // power: body-mounted solar on orbit, battery from the deorbit burn onwards
+    const ob = (x) => { const f = (((x % PER) + PER) % PER) / PER; return f > 0.63 ? 97 - 9 * (f - 0.63) / 0.37 : Math.min(97, 88 + 9 * f / 0.25); };
+    const bat = orbit ? ob(t) : Math.max(60, ob(T_B) - 22 * (t - T_B) / (T_HAND - T_B));
+    put("#vh-pw", "Battery " + Math.round(bat) + " %"); put("#vh-pw2", orbit ? (ecl ? "In Earth's shadow" : "Solar " + Math.round(112 + 6 * nz(t, 5)) + " W") : "On battery");
+    // thermal: the bay is the payload temperature; during entry show stagnation heating from the entry model
+    const bay = "Bay " + cond(t).temp.toFixed(1) + " °C";
+    put("#vh-th", entry ? "Nose " + Math.round(e.q) + " W/cm²" : bay); put("#vh-th2", entry ? bay : orbit ? "Heater " + (ecl ? 9 : 4) + " W" : "Heater " + (t < T_L ? 6 : 11) + " W");
+    $("#vt-th").classList.toggle("hot", entry && e.q > 60);
+    // attitude and guidance
+    const toTarget = under ? (1 - (t - T_EI - T_ENTRY) / T_DESC) * 6 : 0;
+    const at = t < T_GO - 90 * MIN ? ["Sun-pointing", "Pointing error 0.2°"] : t < T_B ? [approved ? "Burn attitude" : "Sun-pointing", approved ? "Retrograde, holding" : "Ready for burn attitude"] : t < T_B + T_BURN ? ["Deorbit burn", "Retrograde, on target"] : t < T_EI ? ["Entry attitude", "Coasting to 80 km"] : entry ? ["Banking " + Math.round(e.bank) + "°", "Steering to " + cap(LAND.name.split(",")[0])] : under ? ["Under parafoil", toTarget.toFixed(1) + " km to target"] : ["On the ground", "140 m from target"];
+    put("#vh-at", at[0]); put("#vh-at2", at[1]);
+    // propulsion
+    const dv = t < T_B ? DV0 : t < T_B + T_BURN ? DV0 - DV_BURN * (t - T_B) / T_BURN : DV0 - DV_BURN;
+    put("#vh-pr", t < T_L ? "Δv " + Math.round(dv) + " m/s" : "Safed"); put("#vh-pr2", t < T_B ? "Deorbit needs " + DV_BURN : t < T_B + T_BURN ? "Burning" : t < T_L ? "Reserve kept" : "Valves closed");
+    // comms
+    const me = geo(t), inv = orbit ? STN.find((s) => gc(me, s) < 2000e3) : null, black = entry && e.q > 60;
+    put("#vh-cm", orbit ? (inv ? "In contact" : lastStn ? Math.max(1, Math.round((t - lastPass) / MIN)) + " min ago" : "Storing records") : black ? "Blackout" : t < T_L ? "Linked" : "Beacon on");
+    put("#vh-cm2", orbit ? (inv ? cap(inv.n) : lastStn ? "Last: " + lastStn : "Sent at next pass") : black ? "Plasma, expected" : t < T_L ? "To the recovery team" : t < T_REC ? "Team on the way" : "Records synced");
+    // recovery
+    put("#vh-rc", t < T_EI + T_ENTRY ? "Parafoil stowed" : t < T_L ? "Parafoil open" : t < T_REC ? "Landed" : "Recovered"); put("#vh-rc2", t < T_EI ? "Safe" : t < T_EI + T_ENTRY ? "Armed" : t < T_L ? "Steering" : "Seal intact");
+    put("#vh-note", black ? "Plasma blackout, expected" : "All nominal");
+  }
+
+  /* ---------- live 3D vehicle: the same LR-1 model as the home page, posed by mission phase ---------- */
+  let V3 = null;
+  const B3 = { camYaw: 40, camPitch: 10, camDist: 1.15, lookY: 0, solar: 0, flame: 0, glow: 0, hl: 0, alpha: 0, roll: 0, flap: 0, chute: 0, rake: 0, cassette: 0 };
+  function v3state(t) {
+    const o = Object.assign({}, B3), now = performance.now() / 1000;
+    if (t < T_B) Object.assign(o, { camYaw: 40 + 12 * Math.sin(now * 0.12), camDist: 1.4, solar: approved || t >= T_GO ? 0 : 1 });
+    else if (t < T_B + T_BURN) Object.assign(o, { camYaw: -52, camPitch: 10, camDist: 1.4, flame: 1 });
+    else if (t < T_EI) Object.assign(o, { camYaw: 20, camPitch: 8, camDist: 1.25 });
+    else if (t < T_EI + T_ENTRY) { const e = eAt(t - T_EI); Object.assign(o, { camYaw: 25, camPitch: 6, camDist: 1.3, glow: Math.min(1.2, 0.25 + e.q / 220), hl: Math.min(1, e.q / 120), alpha: 20, roll: -e.bank, flap: 6 }); }
+    else if (t < T_L) Object.assign(o, { camYaw: 12, camPitch: 8, camDist: 4.6, lookY: -0.3, chute: 1, rake: 9 });
+    else Object.assign(o, { camYaw: 30, camPitch: 22, camDist: 1.05, cassette: t >= T_REC ? 1 : 0 });
+    return o;
+  }
+  const load = (src) => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  if (!Q.get("preview")) load("../assets/geometry.js").then(() => load("../assets/vendor/three.min.js")).then(() => load("../assets/flight3d.js")).then(() => {
+    V3 = window.LumaiFlight ? window.LumaiFlight.mount($("#v3d"), window.LUMAI_GEOMETRY, { logoUrl: "../assets/logo-black.svg", interactive: true }) : null;
+    if (V3) { V3.set(v3state(mt)); V3.snap(); } else $("#v3d").style.display = "none";
+  }).catch(() => { $("#v3d").style.display = "none"; });
+
+  /* ---------- imaging: a simulated brightfield camera frame per pass (no stain, so the cells are untouched), sized by the payload's growth model ---------- */
+  const PROF = { liver: { um: 380, g: 0.025, n: 5, kind: "ball", lbl: "Mean spheroid" }, tumour: { um: 820, g: 0.012, n: 3, kind: "blob", lbl: "Mean fragment" },
+    heart: { um: 520, g: 0.02, n: 4, kind: "ring", lbl: "Mean organoid" }, stem: { um: 140, g: 0.04, n: 16, kind: "cells", lbl: "Mean cluster" } };
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+  const imc = $("#imc"), ix = imc.getContext("2d"); let imLast = null;
+  function showImage(n, t, extra) {
+    imLast = { n, t, extra }; const pr = PROF[PAYK], day = t / DAY, um = pr.um * (1 + pr.g * day), grow = (pr.g * day * 100);
+    $("#im-k").textContent = extra ? "Extra pass, on your command" : "Pass " + n + " of " + NIMG + " · day " + Math.floor(day);
+    $("#im-dl").textContent = pr.lbl + " size"; $("#im-d").textContent = Math.round(um) + " µm"; $("#im-v").textContent = "+" + grow.toFixed(1) + " %";
+    const W = imc.clientWidth, Hc = imc.clientHeight; if (!W || !Hc) return;
+    const dp = Math.min(devicePixelRatio || 1, 2); if (imc.width !== Math.round(W * dp)) { imc.width = Math.round(W * dp); imc.height = Math.round(Hc * dp); }
+    ix.setTransform(dp, 0, 0, dp, 0, 0); ix.globalCompositeOperation = "source-over";
+    // field: uneven grey illumination, as from a small on-board microscope
+    const bg = ix.createRadialGradient(W * 0.46, Hc * 0.44, 0, W / 2, Hc / 2, Math.max(W, Hc) * 0.72); bg.addColorStop(0, "#b9bab7"); bg.addColorStop(0.65, "#9c9d9a"); bg.addColorStop(1, "#5d5e5c");
+    ix.fillStyle = bg; ix.fillRect(0, 0, W, Hc);
+    const k = W / 2000, place = rng(101 + Object.keys(PROF).indexOf(PAYK) * 977), objs = [], jit = rng(n * 7919 + (extra ? 13 : 0)), grain = rng(n * 31 + 5);
+    for (let j = 0; j < 260; j++) { ix.fillStyle = grain() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.06)"; ix.fillRect(grain() * W, grain() * Hc, 1 + grain() * 2, 1 + grain() * 2); }
+    for (let i = 0, tries = 0; objs.length < pr.n && tries < 400; tries++) {   // fixed positions per payload, so the same objects grow pass to pass
+      const r = um / 2 * k * (0.85 + 0.3 * place()), x = r + 6 + place() * (W - 2 * r - 12), y = r + 6 + place() * (Hc - 2 * r - 12);
+      if (objs.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + 4)) objs.push({ x: x + (jit() - 0.5) * 2, y: y + (jit() - 0.5) * 2, r, ph: place() * 6.28 });
+    }
+    // a little floating debris
+    const deb = rng(n * 53 + 3); for (let j = 0; j < 14; j++) { ix.fillStyle = "rgba(40,40,38," + (0.25 + 0.3 * deb()).toFixed(2) + ")"; ix.beginPath(); ix.arc(deb() * W, deb() * Hc, 0.6 + deb() * 1.4, 0, 6.283); ix.fill(); }
+    objs.forEach((o, i) => {
+      const R = (a) => o.r * (pr.kind === "blob" ? 1 + 0.2 * Math.sin(3 * a + o.ph) + 0.1 * Math.sin(5 * a + 2 * o.ph) : 1);
+      const outline = () => { ix.beginPath(); for (let a = 0; a <= 6.30; a += 0.12) { const rr0 = R(a); a === 0 ? ix.moveTo(o.x + rr0, o.y) : ix.lineTo(o.x + Math.cos(a) * rr0, o.y + Math.sin(a) * rr0); } ix.closePath(); };
+      // phase halo just outside the edge
+      ix.save(); ix.shadowColor = "rgba(255,255,255,.55)"; ix.shadowBlur = 6; ix.strokeStyle = "rgba(255,255,255,.45)"; ix.lineWidth = 2; outline(); ix.stroke(); ix.restore();
+      // body: dense, darker towards the middle for spheroids; a pale lumen for organoids
+      const body = ix.createRadialGradient(o.x - o.r * 0.2, o.y - o.r * 0.25, o.r * 0.1, o.x, o.y, o.r);
+      if (pr.kind === "ring") { body.addColorStop(0, "rgba(150,150,146,.9)"); body.addColorStop(0.5, "rgba(120,120,116,.9)"); body.addColorStop(0.62, "rgba(62,62,60,.95)"); body.addColorStop(1, "rgba(48,48,46,.95)"); }
+      else { body.addColorStop(0, "rgba(38,38,36,.95)"); body.addColorStop(0.7, "rgba(60,60,57,.95)"); body.addColorStop(1, "rgba(78,78,74,.95)"); }
+      ix.fillStyle = body; outline(); ix.fill();
+      // cell texture
+      ix.save(); outline(); ix.clip();
+      const rr = rng(n * 131 + i * 17 + 7), cnt = Math.min(700, Math.round(260 * (o.r / 30) * (o.r / 30)) + 30);
+      for (let j = 0; j < cnt; j++) {
+        const a = rr() * 6.283, u = pr.kind === "ring" ? 0.58 + 0.42 * Math.sqrt(rr()) : Math.sqrt(rr()), d = u * R(a);
+        ix.fillStyle = rr() < 0.5 ? "rgba(0,0,0,.22)" : "rgba(255,255,255,.12)"; ix.beginPath(); ix.arc(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 0.8 + rr() * 1.6, 0, 6.283); ix.fill();
+      }
+      ix.restore();
+      ix.strokeStyle = "rgba(20,20,19,.75)"; ix.lineWidth = 1.2; outline(); ix.stroke();
+    });
+    const vg = ix.createRadialGradient(W / 2, Hc / 2, Math.min(W, Hc) * 0.4, W / 2, Hc / 2, Math.max(W, Hc) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); ix.fillStyle = vg; ix.fillRect(0, 0, W, Hc);
+    ix.strokeStyle = "rgba(15,15,15,.9)"; ix.lineWidth = 2.5; ix.beginPath(); ix.moveTo(W - 12 - 200 * k, Hc - 14); ix.lineTo(W - 12, Hc - 14); ix.stroke();
+    ix.font = "600 10px " + getComputedStyle(document.body).getPropertyValue("--mono"); ix.fillStyle = "rgba(15,15,15,.9)"; ix.textAlign = "right"; ix.fillText("200 µm", W - 12, Hc - 20); ix.textAlign = "left";
+  }
+  new ResizeObserver(() => { if (imLast) showImage(imLast.n, imLast.t, imLast.extra); }).observe(imc);
+
+  /* ---------- commands: signed by the customer, sent up at the next ground pass, checked and run on board ---------- */
+  const queue = [], pending = []; let extraEx = 0;
+  async function sendCmd(c) {
+    const st = $("#cmd-st"), name = c === "img" ? "Image now" : "Extra media exchange";
+    if (finished || mt >= T_FINAL) { st.textContent = "Sealed for return. No more commands."; return; }
+    if (c === "media" && (EXCH.length + extraEx + 1) * 250 > 2000) { append(mt, "COMMAND_REFUSED", { command: "EXTRA_MEDIA_EXCHANGE", reason: "reservoir cannot cover the planned exchanges" });
+      ev(mt, "REFUSED", "<b>Not sent.</b> Another exchange would leave too little media for the planned ones", "a"); st.textContent = "Refused: the 2.0 L reservoir can't cover it."; return; }
+    const cmd = { command: c === "img" ? "IMAGE_NOW" : "EXTRA_MEDIA_EXCHANGE", issued_met_s: Math.round(mt) };
+    let sg = null; if (key) { try { const r = await L.sign(key, L.sha256hex(L.canon(cmd))); sg = r ? r.value_b64 : null; } catch (e) {} }
+    append(mt, "COMMAND_SIGNED", Object.assign({ by: "Customer (you)", key_fingerprint: fp, signature: sg }, cmd));
+    if (c === "media") extraEx++;
+    queue.push(cmd); ev(mt, "COMMAND", "<b>You signed: " + name + ".</b> Waiting for a ground pass", "g"); st.textContent = name + ": signed, waiting for the next ground pass.";
+    if (!playing) $("#b-run").click();
+  }
+  $$(".cmd .opt").forEach((b) => b.onclick = () => sendCmd(b.dataset.c));
+  function stepCommands(t) {
+    if (queue.length && t < T_FINAL) { const me = geo(t), stn = STN.find((x) => gc(me, x) < 2000e3);
+      if (stn) queue.splice(0).forEach((c) => { append(t, "COMMAND_UPLINKED", { command: c.command, station: stn.n }); ev(t, "UPLINK", "Command sent up via <b>" + cap(stn.n) + "</b>");
+        pending.push({ t: t + (c.command === "IMAGE_NOW" ? 2 * MIN : 20 * MIN), c }); $("#cmd-st").textContent = "Sent up via " + cap(stn.n) + ". Running on board."; }); }
+    for (let i = pending.length - 1; i >= 0; i--) if (pending[i].t <= t) {
+      const { c, t: tt } = pending.splice(i, 1)[0];
+      if (c.command === "IMAGE_NOW") { append(tt, "IMAGING_PASS", { frames: 64, on_command: true }); ev(tt, "IMAGE", "<b>Extra imaging pass done</b>, on your command", "g"); showImage(0, tt, true); }
+      else { append(tt, "PROTOCOL_STEP", { step: "Media exchange", fresh_ml: 250, on_command: true }); ev(tt, "STEP", "<b>Extra media exchange done</b>, on your command", "g"); }
+      $("#cmd-st").textContent = "Done on board and signed into the record.";
+    }
+    if (queue.length && t >= T_FINAL) queue.splice(0).forEach((c) => { append(t, "COMMAND_CANCELLED", { command: c.command, reason: "not sent up before the seal" }); ev(t, "COMMAND", "Command not sent up before the seal, so cancelled", "a"); });
+  }
+
   /* ---------- scheduled events ---------- */
-  let lastPass = -1e9, lastSum = T0, lastImg = Math.floor(T0 / (6 * H)), done = {};
+  let lastPass = -1e9, lastSum = 0, lastImg = 0, done = {};   // set by reset()
   let cur = 0; const once = (k, t, fn) => { if (!done[k] && cur >= t) { done[k] = true; fn(); } };
   function stepEvents(prevT, t) { for (let x = prevT; x < t;) { x = Math.min(t, x + 300); cur = x; stepAt(x); } }
   function stepAt(t) {
     // hourly signed summaries
     while (lastSum + H <= t) { lastSum += H; if (lastSum < T_B) append(lastSum, "TELEMETRY_SUMMARY", snap(lastSum)); }
     // imaging
-    while ((lastImg + 1) * 6 * H <= Math.min(t, T_FINAL)) { lastImg++; const tt = lastImg * 6 * H; append(tt, "IMAGING_PASS", { frames: 64, pass: lastImg + 1 }); ev(tt, "IMAGE", "Imaging pass " + (lastImg + 1) + " of 45"); }
+    while ((lastImg + 1) * IMG_H <= Math.min(t, T_FINAL)) { lastImg++; const tt = lastImg * IMG_H; append(tt, "IMAGING_PASS", { frames: 64, pass: lastImg + 1 }); ev(tt, "IMAGE", "Imaging pass " + (lastImg + 1) + " of " + NIMG); showImage(lastImg + 1, tt, false); }
     // ground passes
-    if (t < T_B) { const me = geo(t); STN.forEach((s) => { if (gc(me, s) < 2000e3 && t - lastPass > 2.5 * H) { lastPass = t; const n = 180 + Math.round(40 * Math.abs(nz(t, 9)));
+    if (t < T_B) { const me = geo(t); STN.forEach((s) => { if (gc(me, s) < 2000e3 && t - lastPass > 2.5 * H) { lastPass = t; lastStn = cap(s.n); const n = 180 + Math.round(40 * Math.abs(nz(t, 9)));
       append(t, "GROUND_PASS", { station: s.n, records_downlinked: n }); ev(t, "PASS", "Contact with <b>" + s.n.charAt(0) + s.n.slice(1).toLowerCase() + "</b>. " + n + " records downlinked and verified"); } }); }
+    stepCommands(t);
     // dissolved oxygen fault
     const ft = faultTimes();
     once("f1", tFault, () => { if (!faultAuto) ev(tFault, "FAULT", "Fault injected: oxygen supply restricted", "a"); });
@@ -534,28 +786,29 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     once("f4", ft.tAct + 40 * MIN, () => { append(ft.tAct + 40 * MIN, "DEVIATION_CLOSED", { id: "DEV-001", min_do_pct_sat: r1(dissolvedO2(ft.tAct), 1), time_below_limit_s: 4, impact: "none expected", root_cause: "oxygenator flow restriction" });
       ev(ft.tAct + 40 * MIN, "DEV", "Deviation closed. Oxygen back to " + Math.round(dissolvedO2(ft.tAct + 40 * MIN)) + " %", "g"); });
     // protocol steps
-    once("ex6", EXCH[5], () => ev(EXCH[5], "STEP", "Media exchange started"));
-    once("ex6d", EXCH[5] + 20 * MIN, () => { const e = append(EXCH[5] + 20 * MIN, "PROTOCOL_STEP", { step: "Media exchange", fraction: 0.6, fresh_ml: 276 }); sig[5] = e.hash; ev(EXCH[5] + 20 * MIN, "STEP", "Media exchange done"); });
-    once("fin", T_FINAL + 30 * MIN, () => { const e = append(T_FINAL + 30 * MIN, "PROTOCOL_STEP", { step: "Final imaging and seal for return" }); sig[6] = e.hash; ev(T_FINAL + 30 * MIN, "STEP", "Sealed for return at 37 °C"); });
+    const lx = EXCH[EXCH.length - 1];
+    once("ex6", lx, () => ev(lx, "STEP", "Media exchange started"));
+    once("ex6d", lx + 20 * MIN, () => { const e = append(lx + 20 * MIN, "PROTOCOL_STEP", { step: "Media exchange", fresh_ml: 250 }); sig.ex6 = e.hash; ev(lx + 20 * MIN, "STEP", "Media exchange done"); });
+    once("fin", T_FINAL + 30 * MIN, () => { const e = append(T_FINAL + 30 * MIN, "PROTOCOL_STEP", { step: "Final imaging and seal for return" }); sig.fin = e.hash; ev(T_FINAL + 30 * MIN, "STEP", "Sealed for return at 37 °C"); });
     once("goask", T_GO - 90 * MIN, () => ev(T_GO - 90 * MIN, "GO/NO-GO", "<b>Waiting for your go to return</b>", "a"));
     once("burn", T_B, () => { append(T_B, "DEORBIT_BURN", { dv_ms: 102, target: LAND.name }); ev(T_B, "BURN", "Deorbit burn, 102 m/s. Heading for " + LAND.name.split(",")[0].charAt(0) + LAND.name.split(",")[0].slice(1).toLowerCase()); });
     once("ei", T_EI, () => { append(T_EI, "ENTRY_INTERFACE", { altitude_km: 80, speed_kms: 7.5 }); ev(T_EI, "ENTRY", "Entry at 7.5 km/s. Bay held at 37 °C"); });
-    once("pk", T_EI + ENTRY.t_peak_g_s, () => ev(T_EI + ENTRY.t_peak_g_s, "ENTRY", "Peak load on the cells <b>" + ENTRY.peak_g.toFixed(1) + " g</b>. Limit 4 g"));
+    once("pk", T_EI + ENTRY.t_peak_g_s, () => ev(T_EI + ENTRY.t_peak_g_s, "ENTRY", "Peak load on the cells <b>" + ENTRY.peak_g.toFixed(1) + " g</b>. Your limit " + GLIM + " g"));
     once("chute", T_EI + T_ENTRY, () => { append(T_EI + T_ENTRY, "PARAFOIL", { altitude_km: 10 }); ev(T_EI + T_ENTRY, "DESCENT", "Parafoil open"); });
     once("land", T_L, () => { append(T_L, "LANDED", { lat: LAND.lat, lon: LAND.lon, miss_m: 140 }); ev(T_L, "LANDED", "<b>Landed</b>, 140 m from target", "g"); });
     once("rec", T_REC, () => { append(T_REC, "CUSTODY_TRANSFER", { from: "Vehicle", to: "Recovery team", seal_intact: true }); ev(T_REC, "RECOVERY", "Cassette out, seal intact"); });
-    once("hand", T_HAND, () => { const e = append(T_HAND, "CUSTODY_TRANSFER", { from: "Recovery team", to: "Customer lab", seal_intact: true, bay_temp_c: 37.0 }); sig[9] = e.hash;
-      const z = append(T_HAND + 1, "MISSION_CLOSED", { result: "in specification", deviations: [{ id: "DEV-001", status: "closed", impact: "none expected" }], peak_load_g: r1(ENTRY.peak_g, 2) });
-      sig[8] = entries.find((x) => x.type === "LANDED").hash; ev(T_HAND, "HANDOVER", "<b>Handed over to your lab</b>", "g"); finish(); });
+    once("hand", T_HAND, () => { const e = append(T_HAND, "CUSTODY_TRANSFER", { from: "Recovery team", to: "Customer lab", seal_intact: true, bay_temp_c: 37.0 }); sig.hand = e.hash;
+      append(T_HAND + 1, "MISSION_CLOSED", { result: "in specification", protocol: PROTO.id, deviations: [{ id: "DEV-001", status: "closed", impact: "none expected" }], peak_load_g: r1(ENTRY.peak_g, 2), load_limit_g: GLIM });
+      sig.fly = entries.find((x) => x.type === "LANDED").hash; ev(T_HAND, "HANDOVER", "<b>Handed over to your lab</b>", "g"); finish(); });
   }
   function approve(byUser) {
     if (approved) return; approved = true; approveAt = mt;
-    const e = append(mt, "RETURN_APPROVED", { by: byUser ? "Customer (you)" : "Customer (auto, demo)", key_fingerprint: fp }); sig[7] = e.hash;
+    const e = append(mt, "RETURN_APPROVED", { by: byUser ? "Customer (you)" : "Customer (auto, demo)", key_fingerprint: fp }); sig.go = e.hash;
     ev(mt, "GO", byUser ? "<b>You approved the return.</b> Signed with your key" : "<b>Return approved</b> (auto-approved for the demo)", "g");
   }
 
   /* ---------- verify, tamper, certificate ---------- */
-  const bundle = (ents) => ({ format: "lumai.missionos.record/1", mission: "LR-001", payload: "Liver cell spheroids", generated: new Date().toISOString(), ledger: { entries: ents, head: ents[ents.length - 1].hash } });
+  const bundle = (ents) => ({ format: "lumai.missionos.record/1", mission: "LR-001", payload: PAYL, protocol: PROTO.obj, generated: new Date().toISOString(), ledger: { entries: ents, head: ents[ents.length - 1].hash } });
   let signature = null;
   async function signHead() { if (!key) return null; signature = await L.sign(key, entries[entries.length - 1].hash); return signature; }
   const res = $("#res"); const show = (ok, html) => { res.className = "res show " + (ok ? "ok" : "bad"); res.innerHTML = html; };
@@ -568,16 +821,17 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     const r = L.verifyChain(copy);
     show(false, "<b>Tamper caught.</b> We quietly edited entry #" + k + (i >= 0 ? " (made the deviation disappear)" : "") + ". Verification fails at #" + r.at + ": " + r.reason + ". Every later entry is now orphaned.");
   };
-  const dl = async () => { await signHead(); const b = bundle(entries); b.signature = signature; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: "application/json" })); a.download = "LR-001-record.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const dl = async () => { await signHead(); const b = bundle(entries); b.signature = signature; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: "application/json" })); a.download = "LR-001-" + PROTO.id + "-record.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   $("#b-dl").onclick = dl; $("#c-dl").onclick = dl;
   async function openCert() {
     await signHead(); const b = bundle(entries); b.signature = signature; const r = await L.verifyBundle(b);
-    const rows = [["Payload", "Liver cell spheroids, 10 mL alginate beads"], ["Protocol", "LS-3 · 10 of 10 steps executed, all on board"], ["Culture conditions", "In range for 11 days, apart from 4 s of low dissolved O₂ (DEV-001)"],
-      ["Deviations", "1 · DEV-001 dissolved O₂ low, fixed on board in 4 s, closed, no impact expected"], ["Peak load on cells", ENTRY.peak_g.toFixed(2) + " g · limit 4 g"], ["Bay at handover", "37.0 °C · seal intact"],
+    const rows = [["Payload", PAYL + ", cassette C-0117"], ["Protocol", PROTO.id + " · " + PROTO.n + " of " + PROTO.n + " steps executed, all on board"], ["Approved", PROTO.sig ? "By you, before launch · key " + fp : "Demo, before launch"], ["Culture conditions", "In range for " + D + " days, apart from 4 s of low dissolved O₂ (DEV-001)"],
+      ["Deviations", "1 · DEV-001 dissolved O₂ low, fixed on board in 4 s, closed, no impact expected"], ["Peak load on cells", ENTRY.peak_g.toFixed(2) + " g · your limit " + GLIM + " g"], ["Bay at handover", "37.0 °C · seal intact"],
       ["Record", r.chain.n.toLocaleString("en-GB") + " entries · chain " + (r.chain.ok ? "verified" : "BROKEN")], ["Head hash", '<span class="m">' + b.ledger.head + "</span>"], ["Signature", r.sigOk ? "Valid · ECDSA P-256 · key " + fp : r.sigOk === null ? "Not available in this browser" : "INVALID"]];
     $("#c-tab").innerHTML = rows.map((x) => "<tr><td>" + x[0] + "</td><td><b>" + x[1] + "</b></td></tr>").join("");
     const cust = [["Sealed", -2 * DAY], ["Launch", 0], ["Orbit", 2 * H], ["Entry", T_EI], ["Landed", T_L], ["Your lab", T_HAND]];
     $("#c-cust").innerHTML = cust.map((c) => "<div>" + c[0] + "<span>" + fmtS(c[1]) + "</span></div>").join("");
+    $("#cert-h").innerHTML = "Mission LR-001<br>" + PAYL;
     $("#c-stamp").innerHTML = r.ok ? "VERIFIED<b>IN SPEC</b>" : "CHECK<b>FAILED</b>";
     $("#modal").classList.add("show");
   }
@@ -600,19 +854,95 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     $("#met").textContent = fmt(mt);
     const st = $("#status"); st.classList.toggle("warn", (!approved && mt >= T_GO - 90 * MIN) || (mt > tFault && dissolvedO2(mt) < 50));
     if (!finished) $("#status-t").textContent = !approved && mt >= T_GO - 90 * MIN ? "Awaiting your go" : PH(mt);
-    drawMap(mt); tiles(mt); renderSteps(mt); renderLedger();
+    drawMap(mt); tiles(mt); vehicle(mt); renderSteps(mt); renderLedger();
+    if (V3) V3.set(v3state(mt));
+    const ph = finished ? "Handed over" : PH(mt); if ($("#v3-ph").textContent !== ph) $("#v3-ph").textContent = ph;
+    const lockC = finished || mt >= T_FINAL; $$(".cmd .opt").forEach((b) => { if (b.disabled !== lockC) b.disabled = lockC; });
     requestAnimationFrame(frame);
   }
   function reset() {
-    mt = T0; entries.length = hist; ledLen = -1; peakG = 0; done = {}; lastPass = -1e9; lastSum = T0; lastImg = Math.floor(T0 / (6 * H)); approved = false; approveAt = null; approveWait = 0; finished = false; devTag = null; faultAuto = true;
-    tFault = 10 * DAY + 20 * H + 30 * MIN; delete sig[5]; delete sig[6]; delete sig[7]; delete sig[8]; delete sig[9]; evEl.innerHTML = ""; res.className = "res";
+    mt = T0; entries.length = hist; ledLen = -1; peakG = 0; done = {}; lastPass = -1e9; lastStn = ""; lastSum = T0; lastImg = Math.floor(T0 / IMG_H); approved = false; approveAt = null; approveWait = 0; finished = false; devTag = null; faultAuto = true;
+    tFault = T0 + 4 * H + 30 * MIN; ["ex6", "fin", "go", "fly", "hand"].forEach((k) => delete sig[k]); evEl.innerHTML = ""; res.className = "res";
     $("#b-cert").disabled = true; $("#done").classList.remove("show"); $("#r-chain").textContent = "Unbroken"; $("#r-chain").className = "ok";
-    ev(T0, "STATUS", "Day 10. All nominal");
+    ev(T0, "STATUS", "Day " + (D - 1) + ". All nominal");
+    queue.length = 0; pending.length = 0; extraEx = 0; $("#cmd-st").textContent = "Signed by you, sent up at the next ground pass, checked on board.";
+    showImage(Math.floor(T0 / IMG_H) + 1, Math.floor(T0 / IMG_H) * IMG_H, false); if (V3) { V3.set(v3state(T0)); }
   }
   $("#b-run").onclick = () => { if (finished) { reset(); playing = true; } else playing = !playing; $("#b-run").innerHTML = playing ? "&#10074;&#10074; Pause" : "&#9654; Run"; };
   $$(".seg button").forEach((b) => b.onclick = () => { speed = Number(b.dataset.s); $$(".seg button").forEach((x) => x.classList.toggle("on", x === b)); });
   $("#b-fault").onclick = () => { if (mt >= T_B - H || done.f2) return; tFault = mt + 60; faultAuto = false; if (!playing) $("#b-run").click(); };
   $("#b-skip").onclick = () => { if (mt < T_GO - 95 * MIN) { const pt = mt; mt = T_GO - 95 * MIN; stepEvents(pt, mt); } if (!playing) $("#b-run").click(); };
+
+  /* ---------- planner: the customer writes the mission; MissionOS checks it, compiles it and has them sign it ---------- */
+  const PAY = { liver: "Liver cell spheroids", tumour: "Tumour tissue slices", heart: "Heart organoids", stem: "Stem cells" };
+  const OPTS = [
+    { k: "payload", q: "What's flying?", h: "Human cells, kept at 37 °C and 5% CO₂ the whole way.", o: [["liver", "Liver spheroids"], ["tumour", "Tumour tissue"], ["heart", "Heart organoids"], ["stem", "Stem cells"]] },
+    { k: "days", q: "Time in orbit", o: [[7, "7 days"], [11, "11 days"], [14, "14 days"], [21, "21 days"], [28, "28 days"]] },
+    { k: "media", q: "Fresh media", h: "250 mL per exchange, from a 2.0 L reservoir.", o: [[1, "Every day"], [2, "Every 2 days"], [3, "Every 3 days"], [4, "Every 4 days"], [7, "Weekly"]] },
+    { k: "img", q: "Imaging", o: [[3, "Every 3 h"], [6, "Every 6 h"], [12, "Every 12 h"]] },
+    { k: "dose", q: "Add a compound", h: "Dosed on board, logged and signed.", o: [[0, "No"], [3, "Day 3"], [5, "Day 5"], [9, "Day 9"]] },
+    { k: "glim", q: "Most load your cells can take", h: "Peak g on the way home.", o: [[1, "1 g"], [2, "2 g"], [4, "4 g"], [6, "6 g"]] },
+  ];
+  const CFG = { payload: "liver", days: 11, media: 2, img: 6, dose: 5, glim: 4 };
+  const every = (d) => d === 1 ? "every day" : d === 7 ? "weekly" : "every " + d + " days";
+  function plan(c) {
+    const ex = exchTimes(c.days, c.media), nEx = ex.length, litres = nEx * 0.25, nImg = Math.floor((c.days * DAY + 3 * H) / (c.img * H)) + 1, pk = ENTRY.peak_g, ck = [];
+    ck.push(pk <= c.glim ? [1, "Load on cells: " + pk.toFixed(1) + " g peak", "Under your " + c.glim + " g limit. A ballistic capsule on the same entry peaks at " + CAPG.toFixed(1) + " g."]
+      : [0, "Load on cells: " + pk.toFixed(1) + " g peak", "Over your " + c.glim + " g limit. Raise the limit, or fly cells that can take more."]);
+    ck.push(litres <= 2 ? [1, "Media: " + nEx + " exchanges, " + litres.toFixed(2) + " L", "Fits the 2.0 L reservoir."]
+      : [0, "Media: " + nEx + " exchanges need " + litres.toFixed(2) + " L", "The cassette holds 2.0 L. Exchange less often, or fly fewer days."]);
+    ck.push([1, "Imaging: " + nImg + " passes", (nImg * 64).toLocaleString("en-GB") + " frames, sent down at ground passes."]);
+    if (c.dose) ck.push(c.dose <= c.days - 2 ? [1, "Compound: day " + c.dose, (c.days - c.dose) + " days of culture after dosing."]
+      : [0, "Compound: day " + c.dose, "Too late for a " + c.days + "-day flight. Dose by day " + (c.days - 2) + "."]);
+    ck.push([1, "Return: Koonibba, South Australia, day " + c.days, "Bay held at 37 °C until your lab, 6 hours after landing."]);
+    return { nEx, nImg, ck, ok: ck.every((x) => x[0]) };
+  }
+  function protoSteps(c, p) {
+    const s = [["Seal " + PAY[c.payload].toLowerCase() + " in the cassette", "pre-flight"], ["Launch to a 400 km orbit", "day 0"], ["Culture at 37 °C, 5% CO₂", "days 0–" + (c.days - 1)],
+      ["Fresh media " + every(c.media) + ", " + p.nEx + " times", "days 1–" + (c.days - 1)], ["Image every " + c.img + " h, " + p.nImg + " passes", "days 0–" + c.days]];
+    if (c.dose) s.push(["Add compound", "day " + c.dose]);
+    s.push(["Seal for return", "day " + c.days], ["Wait for your go", "day " + c.days], ["Fly home under " + c.glim + " g", "day " + c.days], ["Hand over at 37 °C", "day " + c.days]);
+    return s;
+  }
+  function compile(c) {
+    const p = plan(c), obj = { format: "lumai.missionos.protocol/1", vehicle: "LR-1", payload: PAY[c.payload], culture: { temp_c: 37, co2_pct: 5 }, days_in_orbit: c.days,
+      media: { every_days: c.media, ml_per_exchange: 250, exchanges: p.nEx }, imaging_every_h: c.img, compound_day: c.dose || null, max_load_g: c.glim, landing: "Koonibba, South Australia", steps: protoSteps(c, p) };
+    const hash = L.sha256hex(L.canon(obj));
+    return { id: "P-" + hash.slice(0, 6).toUpperCase(), hash, obj, sig: null, n: obj.steps.length, p };
+  }
+  function configure(c) {
+    setTimes(c.days); EXCH = exchTimes(c.days, c.media); IMG_H = c.img * H; NIMG = Math.floor(T_FINAL / IMG_H) + 1;
+    DOSE = c.dose ? c.dose * DAY + 12 * H : 0; GLIM = c.glim; PAYL = PAY[c.payload]; PAYK = c.payload;
+    buildHistory(); buildSteps();
+    $("#m-k").textContent = "Mission LR-001 · " + PAYL + " · " + D + " days in orbit";
+    $("#t-g .l em").innerHTML = "&le; " + GLIM + " g"; $(".gbar s").style.left = clamp(GLIM / 10, 0, 1) * 100 + "%";
+  }
+  const pform = $("#pform");
+  pform.innerHTML = OPTS.map((g) => '<div class="q"><b>' + g.q + "</b>" + (g.h ? "<span>" + g.h + "</span>" : "") + '<div class="opts" role="group" aria-label="' + g.q + '">' +
+    g.o.map((o) => '<button type="button" class="opt" data-k="' + g.k + '" data-v="' + o[0] + '">' + o[1] + "</button>").join("") + "</div></div>").join("");
+  pform.addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b) return; CFG[b.dataset.k] = b.dataset.k === "payload" ? b.dataset.v : Number(b.dataset.v); renderPlan(); });
+  function renderPlan() {
+    $$(".opt").forEach((b) => { const on = String(CFG[b.dataset.k]) === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const pr = compile(CFG), ck = pr.p.ck, bad = ck.filter((x) => !x[0]).length;
+    $("#checks").innerHTML = ck.map((x) => '<div class="ck' + (x[0] ? "" : " no") + '"><i></i><div><b>' + x[1] + "</b><span>" + x[2] + "</span></div></div>").join("");
+    $("#p-sum").textContent = bad ? bad + " to fix" : "All " + ck.length + " pass"; $("#p-sum").style.color = bad ? "#ff8a80" : "";
+    $("#p-steps").innerHTML = pr.obj.steps.map((x) => "<li><span>" + x[0] + "</span><em>" + x[1] + "</em></li>").join("");
+    $("#p-id").textContent = pr.id + " · " + pr.n + " steps"; $("#p-hash").textContent = "SHA-256 " + pr.hash;
+    const b = $("#b-fly"); b.disabled = !!bad; b.textContent = bad ? "Fix the plan to fly" : "Sign and fly";
+    $("#pb-sum").textContent = bad ? bad + " check" + (bad === 1 ? "" : "s") + " to fix" : "All " + ck.length + " checks pass"; $("#pb-sum").style.color = bad ? "#ff8a80" : "";
+    $("#pb-id").textContent = "Protocol " + pr.id; $("#b-fly2").textContent = bad ? "See what to fix" : "Sign and fly";
+  }
+  $("#b-fly2").onclick = () => { if (compile(CFG).p.ok) $("#b-fly").click(); else { const n = $(".ck.no"); if (n) n.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+  $("#b-fly").onclick = async () => {
+    const pr = compile(CFG); if (!pr.p.ok) return;
+    if (key) { try { const sgn = await L.sign(key, pr.hash); pr.sig = sgn ? sgn.value_b64 : null; } catch (e) {} }
+    PROTO = pr; configure(CFG); document.documentElement.classList.remove("planning"); scrollTo(0, 0);
+    reset(); if (!playing) $("#b-run").click();
+  };
+  $("#b-plan").onclick = (e) => { e.preventDefault(); if (playing && !finished) $("#b-run").click(); document.documentElement.classList.add("planning"); renderPlan(); scrollTo(0, 0); };
+  const PLAN = !Q.get("preview") && !Q.get("autoplay") && !Q.get("record");
+  PROTO = compile(CFG); configure(CFG);
+  if (PLAN) { document.documentElement.classList.add("planning"); renderPlan(); }
 
   /* access gate */
   const CODES = ["0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", "b6fbc059468ed56965865d921c7d1e0f07728215b1e9921f26c78b10dc30f970"], GATE = "ok1", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };   // SHA-256 of each access code (upper case)
@@ -620,7 +950,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   const qCode = (Q.get("code") || "").trim().toUpperCase(), qOK = !!qCode && CODES.includes(L.sha256hex(qCode));   // one-click link for reviewers: ?code=...
   if (qOK) { unlock(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);
-  $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (CODES.includes(L.sha256hex($("#gate-c").value.trim().toUpperCase()))) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
+  $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (CODES.includes(L.sha256hex($("#gate-c").value.trim().toUpperCase()))) { unlock(); if (!PLAN && !playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
   if (Q.get("preview")) { document.documentElement.classList.add("pv"); gate.classList.add("off"); speed = 3;
     const go = () => { if (!playing) $("#b-run").click(); };
     addEventListener("message", (e) => { if (e.origin !== location.origin) return; if (e.data === "mos:play") go(); if (e.data === "mos:pause" && playing && !finished) $("#b-run").click(); });
@@ -628,10 +958,10 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
     if (parent === window) go(); }
   reset();
   if (Q.get("speed")) $$(".seg button").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) === speed));
-  if ((Q.get("autoplay") || qOK) && gate.classList.contains("off") && !playing) $("#b-run").click();
+  if (Q.get("autoplay") && gate.classList.contains("off") && !playing) $("#b-run").click();
   if (Q.get("record")) document.documentElement.classList.add("rec");
   requestAnimationFrame(frame);
-  window.__mos = { get t() { return mt; }, T_B, T_EI, T_L, T_HAND, T_GO };
+  window.__mos = { get t() { return mt; }, get T_B() { return T_B; }, get T_EI() { return T_EI; }, get T_L() { return T_L; }, get T_HAND() { return T_HAND; }, get T_GO() { return T_GO; } };
 })();
 </script>
 </body>
