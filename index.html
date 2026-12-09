@@ -180,6 +180,11 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 .founder p{color:#1d1d1f;margin-top:16px;font-size:18px;max-width:560px}
 .founder .team{color:#6e6e73;font-size:15px;margin-top:14px}
 @media(max-width:600px){.founder{grid-template-columns:minmax(0,1fr);gap:22px}.av{width:140px;height:140px}}
+.crew{margin-top:56px;max-width:920px}.crew-h{font-size:14px;font-weight:600;color:#6e6e73}
+.crew-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.crew-g div{background:#fff;border:1px solid #e5e5ea;border-radius:18px;padding:20px 18px}
+.crew-g b{display:block;font-size:18px;font-weight:600;letter-spacing:-.015em;color:#1d1d1f}.crew-g span{display:block;font-size:14px;color:#6e6e73;margin-top:6px;line-height:1.4}
+@media(max-width:820px){.crew-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- fly ---------- */
 .fly{text-align:center}
@@ -317,8 +322,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="founder reveal">
       <div class="av"><img src="assets/chris.jpg" alt="Dr Chris Law" loading="lazy"></div>
       <div><h3>Dr Chris Law</h3><div class="r">Founder &amp; CEO</div>
-        <p>Medical doctor and biomedical engineer, Imperial College London and Barts.</p>
-        <p class="team">Working with engineers from Orbex, Mercedes-AMG High Performance Powertrains, Vertical Aerospace and the University of Bristol.</p></div>
+        <p>Medical doctor and biomedical engineer, Imperial College London and Barts.</p></div>
+    </div>
+    <div class="crew reveal">
+      <div class="crew-h">Working with</div>
+      <div class="crew-g">
+        <div><b>Aerodynamics</b><span>Ex-Orbex</span></div>
+        <div><b>Structures</b><span>Ex-Mercedes-AMG High Performance Powertrains and Tokamak Energy</span></div>
+        <div><b>Propulsion</b><span>University of Bristol</span></div>
+        <div><b>Flight physics</b><span>Ex-Lilium and Vertical Aerospace</span></div>
+      </div>
     </div>
   </div>
 </section>
