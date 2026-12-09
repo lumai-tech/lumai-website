@@ -297,11 +297,11 @@
       function grid(surf, shade) { var base = pos.length / 3;
         for (var i = 0; i <= ns; i++) { var s = -1 + 2 * i / ns, cell = Math.min(NC - 1, Math.floor((s + 1) / 2 * NC));
           for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, v = cp(s, xi, surf); pos.push(v.x, v.y, v.z);
-            var bl = Math.sin(Math.PI * (((s + 1) / 2 * NC) % 1)), k = surf > 0 ? (cell % 2 ? 0.8 : 0.93) * (0.84 + 0.16 * bl) : (xi < 0.07 ? 0.22 : 0.74); k *= shade; col.push(k, k, k * 1.01); } }
+            var bl = Math.sin(Math.PI * (((s + 1) / 2 * NC) % 1)), k = surf > 0 ? (cell % 2 ? 0.66 : 0.78) * (0.84 + 0.16 * bl) : (xi < 0.07 ? 0.2 : 0.62); k *= shade; col.push(k, k * 0.1, k * 0.016); } }   // recovery orange (linear)
         for (i = 0; i < ns; i++) for (j = 0; j < nc; j++) { var a0 = base + i * (nc + 1) + j, b0 = base + (i + 1) * (nc + 1) + j; idx.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1); } }
       grid(1, 1); grid(-1, 1);
       for (var r = 0; r <= NC; r++) { var s = -1 + 2 * r / NC, base = pos.length / 3;
-        for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, t = cp(s, xi, 1), u = cp(s, xi, -1); pos.push(t.x, t.y, t.z, u.x, u.y, u.z); col.push(0.8, 0.8, 0.81, 0.8, 0.8, 0.81); }
+        for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, t = cp(s, xi, 1), u = cp(s, xi, -1); pos.push(t.x, t.y, t.z, u.x, u.y, u.z); col.push(0.55, 0.055, 0.009, 0.55, 0.055, 0.009); }
         for (j = 0; j < nc; j++) { var q = base + j * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); } }
       var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
       var wing = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: T.DoubleSide })); chute.add(wing);
@@ -321,17 +321,6 @@
       rod(new T.Vector3(0, 0, 0), C0, 0.009);                                                                                  // one riser from the fitting up to the ring
       var fit = new T.Mesh(new T.CylinderGeometry(0.02, 0.026, 0.016, 20), new T.MeshStandardMaterial({ color: 0x55575c, metalness: 0.85, roughness: 0.35 })); fit.position.set(0, 0.006, 0); chute.add(fit);
       var ring = new T.Mesh(new T.TorusGeometry(0.022, 0.007, 8, 20), new T.MeshStandardMaterial({ color: 0x9a9ca2, metalness: 0.8, roughness: 0.3 })); ring.position.copy(C0); chute.add(ring);
-      // Lumai wordmark on the upper skin of each side of the canopy, reading along the chord as you look at that side
-      var lt = canvasTex(1024, 836, function () {}), limg = new Image();
-      limg.onload = function () { var x = lt.image.getContext("2d"), W = lt.image.width, H = lt.image.height, w = W * 0.86, h = w / (limg.naturalWidth / limg.naturalHeight || 3.72); x.clearRect(0, 0, W, H); x.drawImage(limg, (W - w) / 2, (H - h) / 2, w, h); lt.needsUpdate = true; };
-      limg.src = opts.logoUrl || "assets/logo-black.svg";
-      var mLogo = new T.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.85, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-      [[0.48, 0.86, false], [-0.48, -0.86, true]].forEach(function (q) { var P2 = [], U2 = [], I2 = [], NS = 14, NX = 16, x0 = 0.1, x1 = 0.9;
-        for (var a = 0; a <= NS; a++) for (var b2 = 0; b2 <= NX; b2++) { var ss = q[0] + (q[1] - q[0]) * a / NS, xi = x0 + (x1 - x0) * b2 / NX, v = cp(ss, xi, 1), ang = ss * th;
-          v.add(new T.Vector3(0, Math.cos(ang), Math.sin(ang)).multiplyScalar(0.006)); P2.push(v.x, v.y, v.z); U2.push(q[2] ? 1 - b2 / NX : b2 / NX, 1 - a / NS); }
-        for (a = 0; a < NS; a++) for (b2 = 0; b2 < NX; b2++) { var q0 = a * (NX + 1) + b2, q1 = q0 + NX + 1; I2.push(q0, q1, q1 + 1, q0, q1 + 1, q0 + 1); }
-        var lg = new T.BufferGeometry(); lg.setAttribute("position", new T.Float32BufferAttribute(P2, 3)); lg.setAttribute("uv", new T.Float32BufferAttribute(U2, 2)); lg.setIndex(I2); lg.computeVertexNormals();
-        chute.add(new T.Mesh(lg, mLogo)); });
       chute.userData.wing = wing;
     })();
 
