@@ -8,6 +8,8 @@
 <meta name="description" content="MissionOS customer view: watch a simulated orbital cell-culture mission run itself, come home, and hand over a signed, verifiable record.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.20/index.css">
 <style>
 /* VOICE: calm, clinical, exact. IDEA: the customer's own mission, live, with the evidence writing itself.
@@ -183,6 +185,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* access gate: a polite speed bump for a proprietary demo, not security */
 .gate{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
 .gate.off{display:none}
+.gback{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:2px;font-size:15px;color:#d2d2d7;min-height:44px;padding:0 8px}.gback:hover{color:#fff}
+.gback svg,.top .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top .back{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-left:-8px;margin-right:-8px;border-radius:50%;color:#d2d2d7}.top .back:hover{background:rgba(255,255,255,.1);color:#fff}
+html.pv .top .back{display:none}
 .gate .box{max-width:420px;width:100%;text-align:center}
 .gate .logo{display:block;margin-bottom:28px}
 .gate h2{font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
@@ -199,6 +205,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
 </head>
 <body>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
+  <a class="gback" href="../index.html#missionos"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>lumai.tech</a>
   <div class="box">
     <span class="logo"><img src="../assets/logo-white.svg" alt="Lumai" style="height:22px;width:auto;display:inline-block"></span>
     <h2 id="gate-h">MissionOS is private.</h2>
@@ -209,7 +216,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   </div>
 </div>
 <header class="top"><div class="in">
-  <a class="logo" href="../index.html" aria-label="Lumai, home"><img src="../assets/logo-white.svg" alt="Lumai" height="18" style="display:block;height:18px;width:auto"></a><span class="prod">MissionOS</span><span class="chip cv">Customer view</span>
+  <a class="back" href="../index.html#missionos" aria-label="Back to lumai.tech"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></a><a class="logo" href="../index.html" aria-label="Lumai, home"><img src="../assets/logo-white.svg" alt="Lumai" height="18" style="display:block;height:18px;width:auto"></a><span class="prod">MissionOS</span><span class="chip cv">Customer view</span>
   <div class="sp"></div>
   <div class="met"><span class="lbl">MET </span><b id="met">10d 16:00:00</b></div>
   <div class="ctl">
@@ -608,10 +615,10 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   $("#b-skip").onclick = () => { if (mt < T_GO - 95 * MIN) { const pt = mt; mt = T_GO - 95 * MIN; stepEvents(pt, mt); } if (!playing) $("#b-run").click(); };
 
   /* access gate */
-  const GATE = "0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };
+  const CODES = ["0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", "b6fbc059468ed56965865d921c7d1e0f07728215b1e9921f26c78b10dc30f970"], GATE = "ok1", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };   // SHA-256 of each access code (upper case)
   try { if (sessionStorage.getItem("mos") === GATE) gate.classList.add("off"); } catch (e) {}
   if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);
-  $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (L.sha256hex($("#gate-c").value.trim().toUpperCase()) === GATE) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
+  $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (CODES.includes(L.sha256hex($("#gate-c").value.trim().toUpperCase()))) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
   if (Q.get("preview")) { document.documentElement.classList.add("pv"); gate.classList.add("off"); speed = 3;
     const go = () => { if (!playing) $("#b-run").click(); };
     addEventListener("message", (e) => { if (e.origin !== location.origin) return; if (e.data === "mos:play") go(); if (e.data === "mos:pause" && playing && !finished) $("#b-run").click(); });

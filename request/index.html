@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumai · Request a flight</title>
+<meta name="description" content="Tell Lumai what you want to fly and bring home from orbit.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.20/index.css">
+<style>
+:root{--fg:#f5f5f7;--mu:#86868b;--ln:rgba(255,255,255,.14);--field:#111114;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#000;color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;height:52px;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid rgba(255,255,255,.07)}
+nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;max-width:1240px}
+.back{display:inline-flex;align-items:center;gap:2px;font-size:15px;color:#d2d2d7;min-height:44px}.back:hover{color:#fff}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{padding:clamp(56px,8vw,96px) 0 8px}
+h1{font-size:clamp(44px,7vw,72px);font-weight:600;letter-spacing:-.035em;line-height:1.04}
+.sub{font-size:clamp(19px,2.2vw,23px);color:#a1a1a6;line-height:1.35;margin-top:16px;letter-spacing:-.012em}
+form{padding:24px 0 96px}
+fieldset{border:0;border-top:1px solid var(--ln);padding:30px 0 6px;margin-top:30px}
+legend{float:left;width:100%;font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;row-gap:0;clear:both}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+label{display:block;margin-bottom:14px;clear:both}
+label>span,.lab{display:block;font-size:14px;color:#a1a1a6;margin-bottom:7px}
+.opt{color:#6e6e73}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px;outline:none;transition:border-color .2s}
+textarea{min-height:110px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23a1a1a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:40px}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
+.unit{position:relative}.unit input{padding-right:52px}.unit i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:#6e6e73;font-size:15px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;clear:both}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chips label{margin:0;clear:none}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ln);border-radius:980px;font-size:15px;color:#d2d2d7;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.chips input:checked+span{background:#f5f5f7;color:#000;border-color:#f5f5f7}
+.chips input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.send{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:34px}
+.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:980px;padding:12px 26px;font-size:17px;font-weight:500;min-height:48px;background:#f5f5f7;color:#000;border:0;cursor:pointer;transition:background .2s}
+.pill:hover{background:#fff}.pill[disabled]{opacity:.5;cursor:default}
+.fine{font-size:13px;color:#6e6e73}
+.done{display:none;padding:28px 0 96px}
+.done h2{font-size:clamp(32px,4.5vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+.done p{color:#a1a1a6;margin-top:12px;font-size:18px;max-width:560px}
+.done .alt{margin-top:28px;padding-top:24px;border-top:1px solid var(--ln)}
+.done .alt p{font-size:15px;margin-top:6px}
+.done pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-top:14px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d2d2d7;max-height:280px;overflow:auto}
+.ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:980px;border:1px solid rgba(255,255,255,.35);background:none;color:#f5f5f7;cursor:pointer;font-size:15px;margin-top:14px}
+.ghost:hover{border-color:#fff}
+.on .done{display:block}.on form{display:none}
+.err{color:#ff8a80;font-size:14px;margin-top:12px;min-height:20px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="back" href="../index.html#fly"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Back</a>
+  <a href="../index.html" aria-label="Lumai, home"><img src="../assets/logo-white.svg" alt="Lumai" width="72" height="19" style="display:block"></a>
+  <span style="width:60px"></span>
+</div></nav>
+
+<main class="wrap" id="main">
+  <header>
+    <h1>Request a flight.</h1>
+    <p class="sub">We are planning the first missions now. Tell us what you would fly and bring home. A few minutes, and we reply personally.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>You</legend>
+      <div class="row">
+        <label><span>Name</span><input name="Name" autocomplete="name" required></label>
+        <label><span>Work email</span><input name="Email" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="row">
+        <label><span>Organisation</span><input name="Organisation" autocomplete="organization" required></label>
+        <label><span>Role <em class="opt">(optional)</em></span><input name="Role" autocomplete="organization-title"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your payload</legend>
+      <div class="lab">What would you fly?</div>
+      <div class="chips" role="radiogroup" aria-label="What would you fly?">
+        <label><input type="radio" name="Payload" value="Living cells" required><span>Living cells</span></label>
+        <label><input type="radio" name="Payload" value="Tissue or organoids"><span>Tissue or organoids</span></label>
+        <label><input type="radio" name="Payload" value="Other biology"><span>Other biology</span></label>
+        <label><input type="radio" name="Payload" value="Materials or hardware"><span>Materials or hardware</span></label>
+      </div>
+      <div class="row">
+        <label><span>Mass <em class="opt">(estimate)</em></span><span class="unit"><input name="Mass" type="number" inputmode="decimal" min="0" step="any"><i>kg</i></span></label>
+        <label><span>Volume <em class="opt">(estimate)</em></span><span class="unit"><input name="Volume" type="number" inputmode="decimal" min="0" step="any"><i>L</i></span></label>
+      </div>
+      <div class="row">
+        <label><span>Conditions in flight</span><select name="Conditions"><option value="">Choose</option><option>37 °C, powered</option><option>Chilled, 4 °C</option><option>Frozen</option><option>Ambient</option><option>Not sure yet</option></select></label>
+        <label><span>Time in orbit</span><span class="unit"><input name="Time in orbit" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 14"><i>days</i></span></label>
+      </div>
+      <label><span>Back in your lab within</span><select name="Back in the lab within"><option value="">Choose</option><option>24 hours</option><option>48 hours</option><option>A week</option><option>Flexible</option></select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Timing</legend>
+      <div class="row">
+        <label><span>When would you like to fly?</span><select name="When"><option value="">Choose</option><option>As soon as possible</option><option>Within 3 years</option><option>In 3 to 5 years</option><option>Just exploring</option></select></label>
+        <label><span>Is it funded?</span><select name="Funding"><option value="">Choose</option><option>Yes</option><option>Applying for funding</option><option>Not yet</option></select></label>
+      </div>
+      <label><span>Anything else <em class="opt">(optional)</em></span><textarea name="Notes" placeholder="The experiment, what you need to measure, how you handle samples today"></textarea></label>
+    </fieldset>
+
+    <div class="send">
+      <button class="pill" type="submit" id="go">Send request</button>
+      <span class="fine">We only use this to reply to you.</span>
+    </div>
+    <div class="err" id="err" aria-live="polite"></div>
+  </form>
+
+  <section class="done" id="done" aria-live="polite">
+    <h2 id="done-h">Thank you.</h2>
+    <p id="done-p">Your email app should now be open with your request ready. Press send and we will reply personally.</p>
+    <div class="alt" id="alt">
+      <p>Nothing opened? Copy your request and send it to <a href="mailto:christopher@lumai.tech" style="text-decoration:underline">christopher@lumai.tech</a>.</p>
+      <pre id="txt"></pre>
+      <button class="ghost" type="button" id="copy">Copy request</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  /* To have requests arrive in your inbox without the visitor's email app, create a free form at formspree.io
+     for christopher@lumai.tech and paste its endpoint here, e.g. "https://formspree.io/f/abcdwxyz". */
+  const ENDPOINT = "";
+  const TO = "christopher@lumai.tech";
+  const f = document.getElementById("f"), err = document.getElementById("err"), go = document.getElementById("go");
+  const units = { Mass: " kg", Volume: " L", "Time in orbit": " days" };
+  const groups = [["Name", "Email", "Organisation", "Role"], ["Payload", "Mass", "Volume", "Conditions", "Time in orbit", "Back in the lab within"], ["When", "Funding"]];
+  const summary = (d) => "Flight request\n\n" + groups.map((g) => g.filter((k) => d.get(k)).map((k) => k + ": " + d.get(k) + (units[k] || "")).join("\n")).join("\n\n") + (d.get("Notes") ? "\n\nNotes:\n" + d.get("Notes") : "") + "\n";
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); err.textContent = "";
+    const bad = [...f.querySelectorAll("[required]")].find((el) => el.type === "radio" ? !f.querySelector('input[name="' + el.name + '"]:checked') : !el.checkValidity());
+    if (bad) { err.textContent = bad.type === "radio" ? "Choose what you would fly." : bad.type === "email" ? "Check your email address." : "Please fill in your name, email and organisation."; bad.focus(); return; }
+    const d = new FormData(f), text = summary(d), org = d.get("Organisation");
+    document.getElementById("txt").textContent = text;
+    if (ENDPOINT) {
+      go.disabled = true;
+      try {
+        d.append("_subject", "Flight request: " + org);
+        const r = await fetch(ENDPOINT, { method: "POST", body: d, headers: { Accept: "application/json" } });
+        if (!r.ok) throw new Error();
+        document.getElementById("done-p").textContent = "Your request is with us. We will reply personally.";
+        document.getElementById("alt").style.display = "none";
+      } catch (x) { go.disabled = false; err.textContent = "That didn't send. Please try again, or email " + TO + "."; return; }
+    } else {
+      location.href = "mailto:" + TO + "?subject=" + encodeURIComponent("Flight request: " + org) + "&body=" + encodeURIComponent(text);
+    }
+    document.body.classList.add("on"); scrollTo(0, 0);
+  });
+  document.getElementById("copy").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(document.getElementById("txt").textContent); e.target.textContent = "Copied"; }
+    catch (x) { const r = document.createRange(); r.selectNodeContents(document.getElementById("txt")); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  });
+}
+</script>
+</body>
+</html>
