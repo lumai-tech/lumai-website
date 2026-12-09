@@ -216,9 +216,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="cue" id="cue"><span class="drag"><svg><use href="#i-drag"/></svg>Drag to rotate</span><span><svg><use href="#i-down"/></svg>Scroll to fly</span></div>
     <div class="rail" id="rail" role="tablist" aria-label="Flight phases"><button>Deorbit</button><button>Entry</button><button>Steer</button><button>Land</button><button>Hand over</button></div>
-    <div class="chap" data-c="0"><h2>Deorbit.</h2><p>A short burn, timed for the landing site.</p></div>
+    <div class="chap" data-c="0"><h2>Deorbit.</h2><p>A short burn, then the solar arrays fold away.</p></div>
     <div class="chap" data-c="1"><h2>Entry.</h2><p>Belly first, behind the heat shield. <span class="js-g">1.2</span> g on the cells.</p></div>
-    <div class="chap" data-c="2"><h2>It flies.</h2><p>Banking turns steer it to the landing site.</p></div>
+    <div class="chap" data-c="2"><h2>It flies.</h2><p>Flaps and rudders bank it toward the landing site.</p></div>
     <div class="chap" data-c="3"><h2>Land.</h2><p>A guided parafoil, onto land.</p><span class="tag">Concept</span></div>
     <div class="chap" data-c="4"><h2>Hand over.</h2><p>Cells at 37 °C, with a signed record.</p></div>
     <div class="hud" id="hud">
@@ -291,11 +291,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <section id="vision">
   <div class="wrap">
-    <div class="reveal"><div class="eyebrow" style="color:#a1a1a6">Our mission</div><h2 style="margin-top:12px">Make the human body<br>repairable.</h2><p class="sub">Tissue that collapses under its own weight on Earth can grow in orbit. <b>We are building the vehicle, the lab and the record to make it there, and bring it home alive.</b></p></div>
+    <div class="reveal"><div class="eyebrow" style="color:#a1a1a6">Our mission</div><h2 style="margin-top:12px">Make the human body<br>repairable.</h2><p class="sub">Hearts, livers and joints wear out. In orbit, human tissue grows in 3D and ages in fast-forward. <b>We are building the autonomous labs and the spacecraft to turn that into medicine.</b></p></div>
     <div class="beats reveal">
-      <div><em>Today</em><h3>Aging in fast-forward.</h3><p>Human tissue ages in weeks in orbit, so therapies can be tested in weeks, not years.</p></div>
-      <div><em>Next</em><h3>Living medicine, made in orbit.</h3><p>Tissue grown in 3D, without scaffolds.</p></div>
-      <div><em>One day</em><h3>Organs.</h3><p>So no one dies waiting for a donor.</p></div>
+      <div><em>Today</em><h3>Aging in fast-forward.</h3><p>Test therapies on human tissue in weeks, not years.</p></div>
+      <div><em>Next</em><h3>Tissue, grown to order.</h3><p>Living medicine, made autonomously in orbit.</p></div>
+      <div><em>One day</em><h3>New organs.</h3><p>So no one waits for a donor.</p></div>
     </div>
   </div>
 </section>
@@ -375,17 +375,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     chaps.forEach((el, i) => el.classList.toggle("on", i === ci && (p - C[i][0]) > 0.015));
     rail.forEach((el, i) => el.classList.toggle("on", i === ci));
     $("#rail").classList.toggle("on", ci >= 0); $("#hud").classList.toggle("on", p > 0.05);
-    const M = innerWidth < 760, o = { camYaw: 24, camPitch: 10, camDist: M ? 0.85 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
-    if (p < C[0][0]) { hud("Orbit", "400", "km", "Speed", "7.67", "km/s", "Bay", "37.0", "°C"); }
+    const M = innerWidth < 760, o = { solar: 0, camYaw: 24, camPitch: 10, camDist: M ? 0.85 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
+    if (p < C[0][0]) { o.solar = 1; hud("Orbit", "400", "km", "Speed", "7.67", "km/s", "Bay", "37.0", "°C"); }
     else if (ci === 0) { const f = (p - C[0][0]) / (C[0][1] - C[0][0]), k = ss(0.15, 0.9, f);
-      Object.assign(o, { camYaw: 28 + 122 * ss(0, 0.4, f), camPitch: 8, camDist: 1.55, lookY: 0.02, flame: bell(0.15, 0.25, 0.8, 0.95, f) });
+      Object.assign(o, { camYaw: 28 - 80 * ss(0, 0.4, f), camPitch: 10, camDist: 1.45, lookY: 0.02, flame: bell(0.18, 0.28, 0.66, 0.8, f), solar: 1 - ss(0.78, 0.97, f), flap: 4 * bell(0.2, 0.3, 0.6, 0.7, f) });
       hud("Delta-v", fmt(dob.dv_ms * k, 0), "m/s", "Perigee", fmt(400 - 350 * k, 0), "km", "Bay", "37.0", "°C"); }
     else if (ci === 1) { const f = (p - C[1][0]) / (C[1][1] - C[1][0]), s = at(lift, ss(0.05, 1, f) * 0.7);
-      Object.assign(o, { camYaw: 150 - 142 * ss(0, 0.3, f), camPitch: 8 - 14 * ss(0, 0.3, f), camDist: 1.6, lookY: 0.02, alpha: 20 * ss(0, 0.25, f), glow: Math.min(1.2, 0.25 + s.q / 220) * ss(0.05, 0.2, f), flap: 6 });
+      Object.assign(o, { camYaw: -52 + 60 * ss(0, 0.3, f), camPitch: 10 - 16 * ss(0, 0.3, f), camDist: 1.6, lookY: 0.02, alpha: 20 * ss(0, 0.25, f), glow: Math.min(1.2, 0.25 + s.q / 220) * ss(0.05, 0.2, f), flap: 6 });
       hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Load", fmt(s.g, 2), "g"); }
     else if (ci === 2) { const f = (p - C[2][0]) / (C[2][1] - C[2][0]), s = at(lift, 0.7 + 0.3 * f), w = Math.sin(f * Math.PI * 2);
-      Object.assign(o, { camYaw: 8 + 30 * ss(0, 0.3, f), camPitch: -6 + 22 * ss(0, 0.3, f), camDist: 1.6, lookY: 0, alpha: 20 - 8 * f, roll: 55 * w, flap: 6 - 12 * w, rudder: 20 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
-      hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Bank", fmt(Math.abs(55 * w), 0), "°"); }
+      Object.assign(o, { camYaw: 8 - 48 * ss(0, 0.3, f), camPitch: -4 - 6 * ss(0, 0.3, f), camDist: 1.45, lookY: 0.02, alpha: 20 - 8 * f, roll: 30 * w, flap: 6 - 15 * w, rudder: 28 * w, glow: 0.3 * (1 - ss(0, 0.3, f)) });
+      hud("Altitude", fmt(s.h, 1), "km", "Speed", fmt(s.v, 2), "km/s", "Bank", fmt(Math.abs(30 * w), 0), "°"); }
     else if (ci === 3) { const f = (p - C[3][0]) / (C[3][1] - C[3][0]), alt = 10 * (1 - ss(0, 1, f));
       Object.assign(o, { camYaw: 32, camPitch: -10 - 6 * f, camDist: 1.6 + 1.1 * ss(0.15, 0.45, f), lookY: 0.02, alpha: 6 * (1 - f), chute: ss(0.2, 0.45, f), flap: 4 });
       hud("Altitude", fmt(alt, alt < 10 ? 2 : 1), "km", "Speed", fmt(Math.max(6, 450 * (1 - ss(0, 0.5, f)) + 6), 0), "m/s", "Load", "1.00", "g"); }

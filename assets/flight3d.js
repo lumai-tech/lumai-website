@@ -152,6 +152,21 @@
     var wake = new T.Mesh(new T.PlaneGeometry(2.6, 0.42), new T.MeshBasicMaterial({ map: wakeTex, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, side: T.DoubleSide })); wake.position.set(1.55, -0.02, 0); scene.add(wake);
 
     // payload cassette rising from the crown
+    // solar arrays: deploy from shoulder slots in orbit, retract into the body before entry
+    var panelTex = canvasTex(1024, 512, function (x, W, H) {
+      x.fillStyle = "#0a0d13"; x.fillRect(0, 0, W, H);
+      for (var a = 0; a < 16; a++) for (var b = 0; b < 8; b++) { var k = 14 + ((a * 7 + b * 13) % 5); x.fillStyle = "rgb(" + (k - 4) + "," + k + "," + (k + 10) + ")"; x.fillRect(a * W / 16 + 3, b * H / 8 + 3, W / 16 - 6, H / 8 - 6); }
+      x.strokeStyle = "#c9ccd2"; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
+    });
+    var mPanel = new T.MeshPhysicalMaterial({ color: 0xffffff, map: panelTex, roughness: 0.22, metalness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.1 });
+    var panels = [];
+    [1, -1].forEach(function (s) {
+      var root = new T.Group(); root.position.copy(P(0.54, 0.165 * s, 0.045)); veh.add(root);
+      var g = new T.BoxGeometry(0.40, 0.006, 0.34); g.translate(0, 0, 0.17 * s); root.add(new T.Mesh(g, mPanel));
+      var arm = new T.Mesh(new T.BoxGeometry(0.03, 0.01, 0.05), mHinge); arm.position.set(0, 0, 0.02 * s); root.add(arm);
+      root.rotation.x = -0.08 * s; panels.push(root);
+    });
+
     // bay door on the crown (opens away from the viewer), dark cavity beneath
     function patch(x0, x1, j0, j1, lift) { var pos = [], idx = [], nx = 10, nj = j1 - j0;
       for (var a = 0; a <= nx; a++) { var xx = x0 + (x1 - x0) * a / nx, sc = secAt(G, xx); for (var jj = j0; jj <= j1; jj++) { var pp = sc[jj], vv = P(xx, pp[1], pp[2] + lift); pos.push(vv.x, vv.y, vv.z); } }
@@ -197,7 +212,7 @@
     })();
 
     // state
-    var st = { camYaw: 30, camPitch: 14, camDist: 1, lookY: 0, shiftY: 0, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0, t: 0 };
+    var st = { solar: 0, camYaw: 30, camPitch: 14, camDist: 1, lookY: 0, shiftY: 0, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0, t: 0 };
     var cur = Object.assign({}, st), visible = true;
     function apply(dt) {
       var k = 1 - Math.exp(-dt * 6);
@@ -212,6 +227,7 @@
       shock.material.opacity = Math.min(1, cur.glow); shock.position.set(-0.5, -0.16, 0); warm.intensity = cur.glow * 3;
       wake.material.opacity = Math.min(0.9, cur.glow * 0.8); wake.visible = cur.glow > 0.01; wake.quaternion.copy(cam.quaternion); wake.rotation.z = 0; var wd = new T.Vector3(1, 0.36, 0).normalize(); wake.position.set(0.25 + 1.3 * wd.x, -0.05 + 1.3 * wd.y * 0.2, 0);
       chute.visible = cur.chute > 0.01; var c = Math.max(0.001, cur.chute); chute.scale.set(c, Math.max(0.05, c), c); chute.position.set(0, 0.15 + 0.82 * c, 0);
+      panels.forEach(function (pn) { pn.visible = cur.solar > 0.01; pn.scale.set(1, 1, Math.max(0.001, cur.solar)); });
       var cO = Math.min(1, cur.cassette / 0.4), cU = Math.max(0, (cur.cassette - 0.3) / 0.7);
       door.rotation.set(-1.9 * cO * cO * (3 - 2 * cO), 0, 0); cavity.visible = cur.cassette > 0.01;
       cas.visible = cur.cassette > 0.25; cas.position.set(casBase.x, casBase.y + 0.15 * cU * cU * (3 - 2 * cU), casBase.z);
