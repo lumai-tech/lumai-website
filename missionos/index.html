@@ -179,11 +179,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .foot{max-width:1480px;margin:0 auto;padding:6px 20px 40px;font-size:12px;color:var(--mu);line-height:1.55}
 .foot a{color:#d2d2d7;border-bottom:1px solid var(--ln2)}
+
+/* access gate: a polite speed bump for a proprietary demo, not security */
+.gate{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.off{display:none}
+.gate .box{max-width:420px;width:100%;text-align:center}
+.gate .logo{display:block;margin-bottom:28px}
+.gate h2{font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.gate p{color:var(--mu);font-size:15px;margin-top:10px}
+.gate form{display:flex;gap:8px;margin-top:26px}
+.gate input{flex:1;min-width:0;background:#111114;border:1px solid var(--ln2);border-radius:980px;padding:11px 18px;color:var(--fg);font:inherit;font-size:15px;outline:none}
+.gate input:focus{border-color:rgba(255,255,255,.5)}
+.gate .err{color:var(--er);font-size:13px;margin-top:10px;min-height:18px}
+.gate .req{display:inline-block;margin-top:18px;font-size:14px;color:#d2d2d7;border-bottom:1px solid var(--ln2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;padding-bottom:10px}html.rec .foot{display:none}
 </style>
 </head>
 <body>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
+  <div class="box">
+    <span class="logo">LUMAI</span>
+    <h2 id="gate-h">MissionOS is private.</h2>
+    <p>Enter your access code to fly the demo mission.</p>
+    <form id="gate-f" autocomplete="off"><input id="gate-c" type="password" placeholder="Access code" aria-label="Access code"><button class="btn pri" type="submit">Enter</button></form>
+    <div class="err" id="gate-e" aria-live="polite"></div>
+    <a class="req" href="mailto:christopher@lumai.tech?subject=MissionOS%20access">Request access</a>
+  </div>
+</div>
 <header class="top"><div class="in">
   <a class="logo" href="../index.html">LUMAI</a><span class="prod">MissionOS</span><span class="chip cv">Customer view</span>
   <div class="sp"></div>
@@ -582,9 +605,15 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
   $$(".seg button").forEach((b) => b.onclick = () => { speed = Number(b.dataset.s); $$(".seg button").forEach((x) => x.classList.toggle("on", x === b)); });
   $("#b-fault").onclick = () => { if (mt >= T_B - H || done.f2) return; tFault = mt + 60; faultAuto = false; if (!playing) $("#b-run").click(); };
   $("#b-skip").onclick = () => { if (mt < T_GO - 95 * MIN) { const pt = mt; mt = T_GO - 95 * MIN; stepEvents(pt, mt); } if (!playing) $("#b-run").click(); };
+
+  /* access gate */
+  const GATE = "0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };
+  try { if (sessionStorage.getItem("mos") === GATE) gate.classList.add("off"); } catch (e) {}
+  if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);
+  $("#gate-f").addEventListener("submit", (e) => { e.preventDefault(); if (L.sha256hex($("#gate-c").value.trim().toUpperCase()) === GATE) { unlock(); if (!playing) $("#b-run").click(); } else { $("#gate-e").textContent = "That code didn't work."; } });
   reset();
   if (Q.get("speed")) $$(".seg button").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) === speed));
-  if (Q.get("autoplay")) $("#b-run").click();
+  if (Q.get("autoplay") && gate.classList.contains("off")) $("#b-run").click();
   if (Q.get("record")) document.documentElement.classList.add("rec");
   requestAnimationFrame(frame);
   window.__mos = { get t() { return mt; }, T_B, T_EI, T_L, T_HAND, T_GO };

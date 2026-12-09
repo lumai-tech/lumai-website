@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumai · Return from orbit, alive</title>
-<meta name="claude:search" content="Company website for Lumai, a London spacecraft company that brings living cells home from orbit alive, in a reusable lifting-body vehicle. A scroll-driven 3D flight over a real Earth from deorbit to parafoil landing, vehicle specifications, a simple g-load comparison, the MissionOS customer view and real demonstrator, the UK regulatory pathway for space-made medicines, a cells-to-tissue-to-organs vision, and the founder. Black and white, minimal.">
+<meta name="claude:search" content="Company website for Lumai, a London spacecraft company that brings living cells home from orbit alive, in a reusable lifting-body vehicle. A scroll-driven 3D flight over a real Earth from deorbit to parafoil landing, vehicle specifications, a simple g-load comparison, the MissionOS customer view and real demonstrator, a mission to make the human body repairable, from living cells to tissue to organs, and the founder. Black and white, minimal.">
 <meta name="description" content="Lumai builds a reusable spacecraft that brings living cells home from orbit, alive, with every second on the record.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Lumai · Return from orbit. Alive.">
@@ -121,12 +121,10 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 .journey::before{content:"";position:absolute;left:8%;right:8%;top:21px;height:1px;background:rgba(255,255,255,.18)}
 .journey div{text-align:center;position:relative;font-size:12px;color:var(--mu)}
 .journey i{width:42px;height:42px;border-radius:50%;background:#0d0d0f;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;margin:0 auto 8px;color:#f5f5f7}
+.std{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.std span{font-size:12.5px;font-weight:500;color:#e8e8ed;border:1px solid rgba(255,255,255,.22);border-radius:980px;padding:5px 11px}
+.fine{font-size:12px!important;color:#6e6e73!important;margin-top:8px!important}
 .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-
-/* ---------- regulators ---------- */
-.paper{background:var(--paper);color:var(--ink)}
-.paper .sub{color:#6e6e73}.paper .sub b{color:#1d1d1f}
-.lnk{font-size:17px;font-weight:500;color:#1d1d1f;border-bottom:1px solid #c7c7cc;padding-bottom:2px}.lnk:hover{border-color:#1d1d1f}
 
 /* ---------- vision ---------- */
 #vision{background:#000 url(assets/earth-wide.jpg) center bottom/cover no-repeat;min-height:100svh;display:flex;align-items:center}
@@ -178,7 +176,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <nav><div class="wrap">
   <a href="#top" class="logo" aria-label="Lumai, home">LUMAI</a>
-  <div class="links"><a href="#vehicle">Vehicle</a><a href="#missionos">MissionOS</a><a href="#regulators">Regulators</a><a href="#vision">Vision</a></div>
+  <div class="links"><a href="#vehicle">Vehicle</a><a href="#missionos">MissionOS</a><a href="#vision">Mission</a></div>
   <a class="pill solid sm" href="#fly">Partner with us</a>
 </div></nav>
 
@@ -193,7 +191,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="scrim"></div>
     <div class="hero-copy" id="hero">
       <h1>Return from orbit.<br>Alive.</h1>
-      <p class="sub">A reusable spacecraft built for living cells. 37 °C and about <span class="js-g">1.2</span> g, all the way home.</p>
+      <p class="sub">We bring living human cells home from space. Next, tissue. One day, organs.</p>
     </div>
     <div class="cue" id="cue"><span class="drag"><svg><use href="#i-drag"/></svg>Drag to rotate</span><span><svg><use href="#i-down"/></svg>Scroll to fly</span></div>
     <div class="rail" id="rail" role="tablist" aria-label="Flight phases"><button>Deorbit</button><button>Entry</button><button>Steer</button><button>Land</button><button>Hand over</button></div>
@@ -239,32 +237,26 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="duo reveal">
       <figure class="card photo"><img src="assets/demonstrator.jpg" alt="Lumai's subscale demonstrator capsule with its black LUMAI payload cassette and flight electronics" loading="lazy"><figcaption><b>Running for real.</b>MissionOS on our demonstrator, since April 2026.</figcaption></figure>
       <div class="card txt">
-        <div><h3>Every second, signed.</h3><p>One unbroken record from your bench to your lab, designed around ALCOA+.</p></div>
+        <div><h3>Every second, signed.</h3><p>One unbroken record from your bench to your lab.</p>
+          <div class="std" aria-label="Standards MissionOS is designed for"><span>GxP</span><span>ALCOA+ · MHRA</span><span>21 CFR Part 11 · FDA</span></div>
+          <p class="fine">Designed for these standards. Not yet validated.</p></div>
         <div class="journey" aria-label="Custody from loading to the customer's lab">
           <div><i><svg class="ic"><use href="#i-vial"/></svg></i>Load</div><div><i><svg class="ic"><use href="#i-rocket"/></svg></i>Launch</div><div><i><svg class="ic"><use href="#i-orbit"/></svg></i>Orbit</div>
           <div><i><svg class="ic"><use href="#i-flame"/></svg></i>Entry</div><div><i><svg class="ic"><use href="#i-land"/></svg></i>Land</div><div><i><svg class="ic"><use href="#i-scope"/></svg></i>Your lab</div>
         </div>
-        <div><a class="pill solid" href="missionos/index.html">Try MissionOS</a></div>
+        <div><a class="pill solid" href="missionos/index.html">Request access</a></div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="regulators" class="paper">
-  <div class="wrap">
-    <div class="reveal"><div class="eyebrow" style="color:#6e6e73">Regulators</div><h2 style="margin-top:12px">The rules are<br>being written now.</h2>
-      <p class="sub">In 2026 the UK Space Agency and the MHRA set out a pathway for medicines made in space. <b>MissionOS is built so every batch comes home with its evidence.</b></p>
-      <p style="margin-top:22px"><a class="lnk" href="https://www.gov.uk/government/news/uk-sets-out-world-leading-pathway-for-space-manufactured-drugs" target="_blank" rel="noopener">Read the UK announcement &rarr;</a></p></div>
-  </div>
-</section>
-
 <section id="vision">
   <div class="wrap">
-    <div class="reveal"><h2>Medicine, made<br>where gravity isn't.</h2><p class="sub">In orbit, cells grow in 3D without settling or stirring. <b>Some medicines may only ever be made there.</b></p></div>
+    <div class="reveal"><div class="eyebrow" style="color:#a1a1a6">Our mission</div><h2 style="margin-top:12px">Make the human body<br>repairable.</h2><p class="sub">Tissue that collapses under its own weight on Earth can grow in orbit. <b>We are building the vehicle, the lab and the record to make it there, and bring it home alive.</b></p></div>
     <div class="beats reveal">
       <div><em>Today</em><h3>Living cells, home alive.</h3><p>Liver cells, tumour tissue and organoids, returned at 37 °C.</p></div>
-      <div><em>Next</em><h3>Tissue, grown in orbit.</h3><p>Living medicines made in 3D, with less medium and smaller equipment.</p></div>
-      <div><em>One day</em><h3>Organs.</h3><p>The medicine gravity holds back most.</p></div>
+      <div><em>Next</em><h3>Tissue, made in orbit.</h3><p>Living medicine grown in 3D, without scaffolds.</p></div>
+      <div><em>One day</em><h3>Organs.</h3><p>So no one dies waiting for a donor.</p></div>
     </div>
   </div>
 </section>
