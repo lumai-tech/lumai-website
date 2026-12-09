@@ -297,14 +297,14 @@
       function grid(surf, shade) { var base = pos.length / 3;
         for (var i = 0; i <= ns; i++) { var s = -1 + 2 * i / ns, cell = Math.min(NC - 1, Math.floor((s + 1) / 2 * NC));
           for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, v = cp(s, xi, surf); pos.push(v.x, v.y, v.z);
-            var bl = Math.sin(Math.PI * (((s + 1) / 2 * NC) % 1)), k = surf > 0 ? (cell % 2 ? 0.66 : 0.78) * (0.84 + 0.16 * bl) : (xi < 0.07 ? 0.2 : 0.62); k *= shade; col.push(k, k * 0.1, k * 0.016); } }   // recovery orange (linear)
+            var bl = Math.sin(Math.PI * (((s + 1) / 2 * NC) % 1)), k = surf > 0 ? (cell % 2 ? 0.6 : 0.72) * (0.8 + 0.2 * bl) : (xi < 0.07 ? 0.18 : 0.55); k *= shade; col.push(k, k * 0.46, k * 0.045); } }   // gold (linear)
         for (i = 0; i < ns; i++) for (j = 0; j < nc; j++) { var a0 = base + i * (nc + 1) + j, b0 = base + (i + 1) * (nc + 1) + j; idx.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1); } }
       grid(1, 1); grid(-1, 1);
       for (var r = 0; r <= NC; r++) { var s = -1 + 2 * r / NC, base = pos.length / 3;
-        for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, t = cp(s, xi, 1), u = cp(s, xi, -1); pos.push(t.x, t.y, t.z, u.x, u.y, u.z); col.push(0.55, 0.055, 0.009, 0.55, 0.055, 0.009); }
+        for (var j = 0; j <= nc; j++) { var xi = (1 - Math.cos(Math.PI * j / nc)) / 2, t = cp(s, xi, 1), u = cp(s, xi, -1); pos.push(t.x, t.y, t.z, u.x, u.y, u.z); col.push(0.45, 0.2, 0.02, 0.45, 0.2, 0.02); }
         for (j = 0; j < nc; j++) { var q = base + j * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); } }
       var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-      var wing = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: T.DoubleSide })); chute.add(wing);
+      var wing = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.5, envMapIntensity: 1.2, side: T.DoubleSide })); chute.add(wing);   // satin gold
       var L = function (p) { return p.clone().sub(chO); };
       var hF = [], hR = [], C0 = new T.Vector3(0, 0.5, 0), cF = [C0, C0], cR = [C0, C0];
       [1, -1].forEach(function (sd, n) { hF[n] = L(att[n]); hR[n] = L(att[2 + n]); });
