@@ -105,9 +105,9 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 
 /* ---------- missionos ---------- */
 .vid{margin-top:56px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0b0c0e;box-shadow:0 40px 120px rgba(0,0,0,.85)}
-.vid video{display:block;width:100%;height:auto;aspect-ratio:1440/940;object-fit:cover;background:#000}
-.vid.m{max-width:330px;margin-left:auto;margin-right:auto;border-radius:34px}
-.vid.m video{aspect-ratio:600/1170}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:1280/382;object-fit:cover;background:#000}
+.vid.m{margin-top:40px}
+.vid.m video{aspect-ratio:600/964}
 .duo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px}
 @media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
 .card{border-radius:22px;overflow:hidden;background:#0d0d0f;border:1px solid var(--ln);position:relative}
@@ -254,7 +254,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="missionos">
   <div class="wrap">
     <div class="reveal"><div class="eyebrow">MissionOS</div><h2 style="margin-top:12px">The experiment<br>runs itself.</h2><p class="sub">It runs your protocol, fixes faults on board and signs every second.</p></div>
-    <div class="vid reveal"><video id="mosv" muted loop playsinline preload="metadata" poster="assets/missionos-poster.jpg" aria-label="MissionOS customer view running a simulated orbital cell culture mission"><source src="assets/missionos.mp4" type="video/mp4"></video></div>
+    <div class="vid reveal"><video id="mosv" muted loop playsinline preload="metadata" poster="assets/missionos-live-poster.jpg" aria-label="MissionOS customer view: a simulated mission from orbit to landing, with live cell conditions"><source src="assets/missionos-live.mp4" type="video/mp4"></video></div>
     <div class="duo reveal">
       <figure class="card photo"><img src="assets/demonstrator.jpg" alt="Lumai's subscale demonstrator capsule with its black LUMAI payload cassette and flight electronics" loading="lazy"><figcaption><b>Running for real.</b>MissionOS on our demonstrator, since April 2026.</figcaption></figure>
       <div class="card txt">
@@ -375,7 +375,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     chaps.forEach((el, i) => el.classList.toggle("on", i === ci && (p - C[i][0]) > 0.015));
     rail.forEach((el, i) => el.classList.toggle("on", i === ci));
     $("#rail").classList.toggle("on", ci >= 0); $("#hud").classList.toggle("on", p > 0.05);
-    const M = innerWidth < 760, o = { env: 0, solar: 0, camYaw: 24, camPitch: 17, camDist: M ? 1.0 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
+    const M = innerWidth < 760, o = { env: 0, solar: 0, camYaw: 30, camPitch: 27, camDist: M ? 1.35 : 2.2, lookY: 0, shiftY: M ? 0.27 : 0.25, roll: 0, alpha: 0, heading: 0, flap: 0, rudder: 0, glow: 0, flame: 0, chute: 0, cassette: 0, lift: 0 };
     if (p < C[0][0]) { o.solar = 1; hud("Orbit", "400", "km", "Speed", "7.67", "km/s", "Bay", "37.0", "°C"); }
     else if (ci === 0) { const f = (p - C[0][0]) / (C[0][1] - C[0][0]), k = ss(0.15, 0.9, f);
       Object.assign(o, { camYaw: 28 - 80 * ss(0, 0.45, f), camPitch: 10, camDist: 2.1 - 0.65 * ss(0.05, 0.45, f), lookY: 0.02, solar: 1 - ss(0.04, 0.34, f), flame: bell(0.4, 0.5, 0.8, 0.92, f), flap: 4 * bell(0.42, 0.52, 0.76, 0.86, f) });
@@ -416,9 +416,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   };
   new ResizeObserver(draw).observe(gc);
 
-  /* MissionOS video: phone-shaped on phones, plays only on screen */
+  /* MissionOS video: map and live readings only; a taller crop on phones; plays only on screen */
   const mv = $("#mosv");
-  if (matchMedia("(max-width: 700px)").matches) { mv.closest(".vid").classList.add("m"); mv.poster = "assets/missionos-m-poster.jpg"; mv.querySelector("source").src = "assets/missionos-m.mp4"; mv.load(); }
+  if (matchMedia("(max-width: 700px)").matches) { mv.closest(".vid").classList.add("m"); mv.poster = "assets/missionos-live-m-poster.jpg"; mv.querySelector("source").src = "assets/missionos-live-m.mp4"; mv.load(); }
   if (reduce) { mv.controls = true; } else new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const pr = mv.play(); if (pr && pr.catch) pr.catch(() => { mv.controls = true; }); } else mv.pause(); }), { threshold: .25 }).observe(mv);
 }
 </script>

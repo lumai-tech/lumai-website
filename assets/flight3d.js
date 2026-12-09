@@ -73,13 +73,17 @@
     function drawHull(x, W, H, logo) {
       x.fillStyle = "#dcdde0"; x.fillRect(0, 0, W, H);
       var U = function (m) { return m / G.length_m * W; }, V = function (j) { return H * (1 - j / 20); };
+      x.strokeStyle = "rgba(0,0,0,.05)"; x.lineWidth = 1.5;                                                                          // quilted blankets
+      for (var qx = 0.26; qx < G.length_m; qx += 0.052) { x.beginPath(); x.moveTo(U(qx), V(0.4)); x.lineTo(U(qx), V(19.6)); x.stroke(); }
+      for (var qj = 1.4; qj < 19; qj += 1.45) { x.beginPath(); x.moveTo(U(0.26), V(qj)); x.lineTo(W, V(qj)); x.stroke(); }
+      x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(0, 0, U(0.255), H);                                                          // smooth nose cap
       x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 2;
       [0.23, 0.48, 0.80, 1.04].forEach(function (m) { x.beginPath(); x.moveTo(U(m), 0); x.lineTo(U(m), H); x.stroke(); });           // panel seams
       [3.5, 16.5].forEach(function (j) { x.beginPath(); x.moveTo(U(0.23), V(j)); x.lineTo(W, V(j)); x.stroke(); });                  // deck chines
       x.fillStyle = "rgba(0,0,0,.2)"; [0.23, 0.48, 0.80, 1.04].forEach(function (m) { for (var yy = 8; yy < H; yy += 22) { x.beginPath(); x.arc(U(m) + 7, yy, 2.1, 0, 7); x.fill(); x.beginPath(); x.arc(U(m) - 7, yy + 11, 2.1, 0, 7); x.fill(); } }); // fasteners
       x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2.5; x.strokeRect(U(0.50), V(12.6), U(0.28), V(7.4) - V(12.6));               // payload bay door
       x.lineWidth = 2; x.strokeStyle = "rgba(0,0,0,.24)"; (function () { var x0 = U(0.86), x1 = U(1.1), y0 = V(12.4), y1 = V(7.6), r = 18; x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x1, y0, x1, y1, r); x.arcTo(x1, y1, x0, y1, r); x.arcTo(x0, y1, x0, y0, r); x.arcTo(x0, y0, x1, y0, r); x.closePath(); x.stroke(); })(); // parafoil hatch
-      x.fillStyle = "rgba(0,0,0,.5)"; [[V(0.6)], [V(19.4)]].forEach(function (q) { x.fillRect(U(0.84), q[0] - 3, U(0.32), 6); });                // array slots at the chine
+      x.fillStyle = "rgba(0,0,0,.5)"; [[V(0.6)], [V(19.4)]].forEach(function (q) { x.fillRect(U(0.86), q[0] - 3, U(0.32), 6); });                // array slots at the chine
       x.fillStyle = "rgba(0,0,0,.35)"; [0.53, 0.75].forEach(function (m) { x.fillRect(U(m) - 6, V(12.6) - 3, 12, 6); });
       var k = (W / G.length_m) / ((V(4) - V(6)) / 0.11);                                                                            // aspect correction for the unwrap
       [[V(5), 0], [V(15), 1]].forEach(function (q) {
@@ -177,7 +181,7 @@
 
     // Solar arrays: two roll-out blankets (about 0.5 m2 in total) from slots at the aft chines, on rollable booms like ROSA.
     // In orbit they unroll; before the deorbit burn they roll back into the body, so nothing sticks out for entry.
-    var AR = { x0: 0.84, x1: 1.16, L: 0.74 };
+    var AR = { x0: 0.86, x1: 1.18, L: 0.74 };
     var panelTex = canvasTex(2048, 512, function (x, W, H) {
       x.fillStyle = "#c8a24a"; x.fillRect(0, 0, W, H);                                    // kapton at the root
       x.fillStyle = "#0b1020"; x.fillRect(W * 0.03, 0, W * 0.94, H);
@@ -189,7 +193,7 @@
     var mBoom = new T.MeshStandardMaterial({ color: 0xb9bcc3, roughness: 0.35, metalness: 0.7 });
     var panels = [];
     [1, -1].forEach(function (s) {
-      var root = new T.Group(); root.position.copy(P(0, 0, 0)); veh.add(root);
+      var root = new T.Group(); veh.add(root);
       var span = new T.Group(); root.add(span);
       var yr = function (xx) { return secAt(G, xx)[0][1] + 0.004; }, pos = [], uv = [], idx = [], nx = 8, nz = 1;
       for (var i = 0; i <= nx; i++) for (var j = 0; j <= nz; j++) { var xx = AR.x0 + (AR.x1 - AR.x0) * i / nx, v = P(xx, s * (yr(xx) + AR.L * j), 0.004); pos.push(v.x, v.y, v.z); uv.push(j, i / nx); }
@@ -208,22 +212,13 @@
         u.tip.position.set(u.xm.x, u.xm.y, u.base + u.s * AR.L * f + u.s * 0.006); });
     }
 
-    // Flight sensors and antennas (indicative): two star trackers with sun baffles, a GNSS patch on the crown, two S-band patches aft.
+    // Flush antennas (indicative): a GNSS patch on the crown and two S-band patches aft, white like the hull.
     function onDeck(x, y, lift) { var sc = secAt(G, x), z = upperZ(sc, y), dzy = (upperZ(sc, y + 0.01) - upperZ(sc, y - 0.01)) / 0.02, sc2 = secAt(G, x + 0.03), dzx = (upperZ(sc2, y) - z) / 0.03;
       return { p: P(x, y, z + (lift || 0)), n: new T.Vector3(-dzx, 1, -dzy).normalize() }; }
-    var mSens = new T.MeshStandardMaterial({ color: 0x2a2b2f, roughness: 0.5, metalness: 0.6 }), mBlack = new T.MeshStandardMaterial({ color: 0x050506, roughness: 0.9, side: T.DoubleSide });
-    var mGlass = new T.MeshPhysicalMaterial({ color: 0x0a1424, roughness: 0.05, metalness: 0.2, clearcoat: 1 });
-    [[0.42, 0.05, 1], [0.42, -0.05, -1]].forEach(function (q) {
-      var d = onDeck(q[0], q[1]), st = new T.Group(); st.position.copy(d.p); st.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.n.clone().add(new T.Vector3(0.45, 0, 0.18 * q[2])).normalize()); veh.add(st);
-      var bodyM = new T.Mesh(new T.CylinderGeometry(0.016, 0.018, 0.026, 24), mSens); bodyM.position.y = 0.013; st.add(bodyM);
-      var baf = new T.Mesh(new T.CylinderGeometry(0.026, 0.016, 0.034, 24, 1, true), mBlack); baf.position.y = 0.043; st.add(baf);
-      var rimR = new T.Mesh(new T.TorusGeometry(0.026, 0.0016, 6, 28), mHinge); rimR.rotation.x = Math.PI / 2; rimR.position.y = 0.06; st.add(rimR);
-      var lens = new T.Mesh(new T.CircleGeometry(0.011, 20), mGlass); lens.rotation.x = -Math.PI / 2; lens.position.y = 0.028; st.add(lens);
-    });
     function patchAnt(x, y, w, colA, colB) { var d = onDeck(x, y, 0.0015), g = new T.Group(); g.position.copy(d.p); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.n); veh.add(g);
       var a = new T.Mesh(new T.BoxGeometry(w, 0.004, w), new T.MeshStandardMaterial({ color: colA, roughness: 0.6 })); g.add(a);
       var b = new T.Mesh(new T.BoxGeometry(w * 0.55, 0.0045, w * 0.55), new T.MeshStandardMaterial({ color: colB, roughness: 0.3, metalness: 0.8 })); g.add(b); }
-    patchAnt(0.2, 0, 0.042, 0xf0efe9, 0xc9a24a);
+    patchAnt(0.2, 0, 0.042, 0xf2f2ef, 0xe2e2df);
     patchAnt(1.14, 0.12, 0.03, 0xf0efe9, 0xb8bbc2); patchAnt(1.14, -0.12, 0.03, 0xf0efe9, 0xb8bbc2);
 
     // bay door on the crown (opens away from the viewer), dark cavity beneath
