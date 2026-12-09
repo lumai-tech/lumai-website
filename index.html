@@ -107,15 +107,15 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 #missionos{padding-top:clamp(56px,6vw,88px)}
 .gfig{position:relative;height:clamp(240px,32vw,380px);margin-top:48px}
 .gfig canvas{position:absolute;inset:0;width:100%;height:100%}
-.cmp{margin-top:56px;border-top:1px solid var(--ln)}
-.cmp>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--ln);align-items:baseline}
-.cmp span{font-size:15px;color:var(--mu)}
-.cmp b{font-size:clamp(17px,1.6vw,20px);font-weight:600;letter-spacing:-.015em;color:var(--fg)}
-.cmp em{font-style:normal;font-size:clamp(16px,1.5vw,18px);color:var(--mu)}
-.cmp .ch b{font-size:13px;font-weight:600;color:var(--mu);letter-spacing:0}
-.cmp .ch b:first-of-type{color:var(--fg)}
-.cmp b .js-g,.cmp em .js-gc{font:inherit;color:inherit}
-@media(max-width:700px){.cmp>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 16px;padding:16px 0}.cmp>div>span{grid-column:1/-1}.cmp .ch>span{display:none}}
+.cmx{margin-top:56px}
+.cmx>div{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));align-items:stretch;border-bottom:1px solid var(--ln)}
+.cmx>div>*{padding:18px 8px;text-align:center;display:flex;align-items:center;justify-content:center}.cmx>div>span{text-align:left;justify-content:flex-start;padding-left:0;font-size:clamp(15px,1.5vw,18px);color:#e8e8ed;font-weight:500}
+.cmx .hd b{font-size:clamp(12px,1.1vw,14px);font-weight:600;color:var(--mu);line-height:1.25;align-items:flex-end}
+.cmx .me{background:rgba(255,255,255,.06)}.cmx .hd b.me{color:var(--fg);border-radius:14px 14px 0 0}
+.cmx>div:last-child .me{border-radius:0 0 14px 14px}.cmx>div:last-child{border-bottom:0}
+.cmx svg{width:26px;height:26px;fill:none;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle}
+.cmx .ok{stroke:#f5f5f7;stroke-width:2.4}.cmx .no{stroke:#48484a;stroke-width:2}
+@media(max-width:700px){.cmx>div{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}.cmx>div>*{padding:14px 3px}.cmx .hd b{font-size:11px}.cmx svg{width:22px;height:22px}}
 
 /* ---------- missionos ---------- */
 .vid{margin-top:56px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0b0c0e;box-shadow:0 40px 120px rgba(0,0,0,.85)}
@@ -264,16 +264,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap">
     <div class="reveal"><h2><span class="js-g">1.2</span> g. <span style="color:var(--mu)">Not <span class="js-gc">8.8</span>.</span></h2><p class="sub">Same entry, simulated. A ballistic capsule falls. <b>Lumai flies.</b></p></div>
     <div class="gfig reveal"><canvas id="gchart" aria-label="Simulated load on the payload during entry: Lumai peaks near 1.2 g, a ballistic capsule of the same mass near 8.8 g"></canvas></div>
-    <div class="cmp reveal" role="table" aria-label="Lumai Return compared with a ballistic capsule">
-      <div class="ch" role="row"><span role="columnheader"></span><b role="columnheader">Lumai Return</b><b role="columnheader">Ballistic capsule</b></div>
-      <div role="row"><span role="rowheader">Load on the cells</span><b role="cell">About <span class="js-g">1.2</span> g</b><em role="cell">About <span class="js-gc">8.8</span> g</em></div>
-      <div role="row"><span role="rowheader">Way home</span><b role="cell">Flies, and steers itself to the site</b><em role="cell">Falls on a fixed path</em></div>
-      <div role="row"><span role="rowheader">Landing</span><b role="cell">Guided parafoil, onto land</b><em role="cell">Unguided parachutes</em></div>
-      <div role="row"><span role="rowheader">On the way down</span><b role="cell">37 °C, powered, every second on the record</b><em role="cell">Depends on the capsule</em></div>
-      <div role="row"><span role="rowheader">After landing</span><b role="cell">Designed for your lab within 24 hours</b><em role="cell">Depends on recovery</em></div>
-      <div role="row"><span role="rowheader">Next flight</span><b role="cell">Designed to fly again</b><em role="cell">Often single use</em></div>
+    <div class="cmx reveal" role="table" aria-label="Return vehicles compared">
+      <div class="hd" role="row"><span role="columnheader"></span><b role="columnheader" class="me">Lumai Return</b><b role="columnheader">Ballistic capsule</b><b role="columnheader">Lifting capsule</b><b role="columnheader">Winged spaceplane</b></div>
+      <div role="row"><span role="rowheader">Under 2 g on the payload</span><i role="cell" class="me"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i><i role="cell"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i></div>
+      <div role="row"><span role="rowheader">Lands at a chosen spot</span><i role="cell" class="me"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i><i role="cell"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i></div>
+      <div role="row"><span role="rowheader">Fits a rideshare launch</span><i role="cell" class="me"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i></div>
+      <div role="row"><span role="rowheader">No runway needed</span><i role="cell" class="me"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="ok" viewBox="0 0 24 24" aria-label="Yes"><path d="M6 12.5l4 4 8-9"/></svg></i><i role="cell"><svg class="no" viewBox="0 0 24 24" aria-label="No"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg></i></div>
     </div>
-    <p class="note reveal">Lumai figures are design targets from our own analysis. Not yet flown.</p>
+    <p class="note reveal">Lumai figures are design targets, not yet flown. Lifting capsules: Soyuz, Dragon. Spaceplanes: Space Shuttle, Dream Chaser.</p>
   </div>
 </section>
 

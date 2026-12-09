@@ -155,7 +155,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.55)}
 {
   /* Requests go to a Google Sheet you own, and each one is emailed to you. Paste the web app URL from Apps Script here
      (Deploy the Lumai flight requests script as a web app). Until it is set, or if sending fails, the visitor's email app opens instead. */
-  const ENDPOINT = "";
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyTAA8rGRkbl7RD4QmLzfdxVnGMF6cc68WxchO8JvqzGW4YytTzxLRnkOIq7Lg4LgYMtQ/exec";
   const TO = "christopher@lumai.tech";
   const f = document.getElementById("f"), err = document.getElementById("err"), go = document.getElementById("go");
   const units = { Mass: " kg", Volume: " L", "Time in orbit": " days" };
