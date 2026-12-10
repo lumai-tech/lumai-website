@@ -62,7 +62,7 @@ nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-betw
 .hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:108px 24px 0;pointer-events:none}
 .hero-copy h1{font-size:clamp(48px,8vw,108px)}
 .hero-copy .sub{margin:16px auto 0;max-width:640px}
-.hero-copy .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;pointer-events:auto}
+.hero-copy .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;pointer-events:none}.hero-copy .ctas a{pointer-events:auto}
 .cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mu);display:flex;align-items:center;gap:14px;white-space:nowrap}
 .cue span{display:inline-flex;align-items:center;gap:7px}
 .cue svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -233,6 +233,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="hero-copy" id="hero">
       <h1>Return from orbit.<br>Gently.</h1>
       <p class="sub">A reusable spacecraft that brings living medicine home.</p>
+      <div class="ctas" id="hero-ctas"><a class="pill ghost" href="missionos/index.html">Try MissionOS</a></div>
     </div>
     <div class="cue" id="cue"><span class="drag"><svg><use href="#i-drag"/></svg>Drag to rotate</span><span><svg><use href="#i-down"/></svg>Scroll to fly</span></div>
     <div class="rail" id="rail" role="tablist" aria-label="Flight phases"><button>Deorbit</button><button>Entry</button><button>Steer</button><button>Land</button><button>Hand over</button><span class="prog" aria-hidden="true"><i></i></span></div>
@@ -285,8 +286,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="duo reveal">
       <figure class="card photo"><img src="assets/demonstrator.jpg" alt="Lumai's subscale demonstrator capsule with its black LUMAI payload cassette and flight electronics" loading="lazy"><figcaption><b>Running for real.</b>MissionOS on our demonstrator, since April 2026.</figcaption></figure>
       <div class="card txt">
-        <div><h3>Your mission, live.</h3><p>Watch your cells on orbit, approve the return, then verify the record yourself.</p></div>
-        <div><a class="pill solid" href="missionos/index.html">Request access</a></div>
+        <div><h3>Your mission, live.</h3><p>Plan a mission, sign it and fly it. Watch your cells in orbit, approve the return, then verify the record yourself.</p></div>
+        <div><a class="pill solid" href="missionos/index.html">Try MissionOS</a></div>
       </div>
     </div>
   </div>
@@ -393,7 +394,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     $("#bg-sky").style.opacity = bell(0.44, 0.5, 0.66, 0.72, p);
     $("#bg-land").style.opacity = bell(0.64, 0.7, 0.84, 0.9, p);
     $("#bg-lab").style.opacity = ss(0.84, 0.9, p);
-    $("#hero").style.opacity = 1 - ss(0.02, 0.07, p); $("#hero").style.transform = "translateY(" + (-60 * ss(0, 0.07, p)) + "px)";
+    $("#hero").style.opacity = 1 - ss(0.02, 0.07, p); $("#hero-ctas").style.visibility = p > 0.06 ? "hidden" : ""; $("#hero").style.transform = "translateY(" + (-60 * ss(0, 0.07, p)) + "px)";
     $("#cue").style.opacity = 1 - ss(0, 0.03, p);
     let ci = -1; C.forEach((c, i) => { if (p >= c[0] && p < c[1]) ci = i; }); if (p >= 1) ci = 4;
     chaps.forEach((el, i) => el.classList.toggle("on", i === ci && (p - C[i][0]) > 0.015));

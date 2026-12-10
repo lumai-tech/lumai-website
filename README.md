@@ -7,7 +7,7 @@ Lumai brings living human cells home from orbit alive, with proof. LR-1 is a sma
 ## Try it
 
 - Home page: https://lumai.tech
-- MissionOS: https://lumai.tech/missionos/?code=NOEXCUSES (the access gate is a speed bump, not security)
+- MissionOS: https://lumai.tech/missionos/ (open to everyone; old ?code= links still work)
 - Flight request form: https://lumai.tech/request/
 
 ## What's here

@@ -946,7 +946,7 @@ html.rec .intro>div:first-child{display:none}html.rec .intro{padding-top:12px;pa
 
   /* access gate */
   const CODES = ["0a3a48deb7590ce85aa6e80c0d8097928b5dba7a58c4dda41db946287069d08e", "b6fbc059468ed56965865d921c7d1e0f07728215b1e9921f26c78b10dc30f970"], GATE = "ok1", gate = $("#gate"), unlock = () => { gate.classList.add("off"); try { sessionStorage.setItem("mos", GATE); } catch (e) {} };   // SHA-256 of each access code (upper case)
-  try { if (sessionStorage.getItem("mos") === GATE) gate.classList.add("off"); } catch (e) {}
+  gate.classList.add("off");   // MissionOS is open to everyone; old ?code= links still work
   const qCode = (Q.get("code") || "").trim().toUpperCase(), qOK = !!qCode && CODES.includes(L.sha256hex(qCode));   // one-click link for reviewers: ?code=...
   if (qOK) { unlock(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   if (!gate.classList.contains("off")) setTimeout(() => $("#gate-c").focus(), 50);

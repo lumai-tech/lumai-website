@@ -157,7 +157,9 @@
       function tp(x) { return [x, r0[1] + s * Math.sin(cant) * span, r0[2] + Math.cos(cant) * span]; }
       var fg = slabGeo([rp(0.80), rp(1.10), tp(1.135), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.008);
       veh.add(new T.Mesh(fg, mFin)); veh.add(new T.LineSegments(new T.EdgesGeometry(fg, 25), mEdgeD));
-      var le = slabGeo([rp(0.80), rp(0.835), tp(0.80 + span * sw + 0.03), tp(0.80 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.0095); veh.add(new T.Mesh(le, mTps)); // leading-edge heat shield
+      // leading-edge heat shield: wraps 2 mm past the fin's nose and tip so no face shares a plane with the fin (that z-fought and flickered)
+      function tq(x, sp) { return [x, r0[1] + s * Math.sin(cant) * sp, r0[2] + Math.cos(cant) * sp]; }
+      var le = slabGeo([rp(0.798), rp(0.835), tq(0.83 + span * sw, span + 0.002), tq(0.798 + span * sw, span + 0.002)].map(function (p) { return P(p[0], p[1], p[2]); }), 0.0095); veh.add(new T.Mesh(le, mTps));
       var rud = hinged([rp(1.10), rp(1.20), tp(1.215), tp(1.135)], rp(1.10), tp(1.135), 0.007, mRud); veh.add(rud); rudders.push(rud);
       var fq = [rp(0.835), rp(1.10), tp(1.135), tp(0.83 + span * sw)].map(function (p) { return P(p[0], p[1], p[2]); });
       var fuv = [[0.835, 0], [1.10, 0], [1.135, 1], [0.83 + span * sw, 1]].map(function (q) { return [(q[0] - 0.80) / 0.34, q[1]]; });
